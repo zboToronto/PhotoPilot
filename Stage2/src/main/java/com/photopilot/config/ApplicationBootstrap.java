@@ -33,14 +33,23 @@ public final class ApplicationBootstrap implements AutoCloseable {
     private final Optional<LocalizedMessage> storageNotice;
 
     public ApplicationBootstrap(Map<String, String> environment) {
-        this(environment, StorageConfiguration.resolve(environment));
+        this(environment, StorageConfiguration.resolve(environment), ExecutionObserver.NONE, null);
     }
-    private ApplicationBootstrap(Map<String, String> environment, StorageConfiguration configuration) {
-        this(environment, prepare(environment, configuration.scope(), true, configuration.configurationDirectory()), configuration.configurationDirectory(), configuration.legacyDirectory());
+
+    public ApplicationBootstrap(Map<String, String> environment, ExecutionObserver observer,
+                                LLMConfiguration modelConfiguration) {
+        this(environment, StorageConfiguration.resolve(environment), observer, java.util.Objects.requireNonNull(modelConfiguration));
+    }
+
+    private ApplicationBootstrap(Map<String, String> environment, StorageConfiguration configuration,
+                                 ExecutionObserver observer, LLMConfiguration modelConfiguration) {
+        this(environment, prepare(environment, configuration.scope(), true, configuration.configurationDirectory()),
+            configuration.configurationDirectory(), configuration.legacyDirectory(), observer, modelConfiguration);
     }
     /** One fixed scope for every business repository and agent dependency in this application. */
     public ApplicationBootstrap(Map<String, String> environment, StorageScope storageScope) {
-        this(environment, prepare(environment, storageScope, false, null), StorageConfiguration.resolve(environment).configurationDirectory(), Optional.empty());
+        this(environment, prepare(environment, storageScope, false, null), StorageConfiguration.resolve(environment).configurationDirectory(),
+            Optional.empty(), ExecutionObserver.NONE, null);
     }
     /** stableDefault: the registry's default profile, which keeps the preferences saved before they were per profile. */
     private record Selection(StorageScope scope, ProfileAccess access, boolean stableDefault) { }
@@ -80,7 +89,8 @@ public final class ApplicationBootstrap implements AutoCloseable {
     private static JsonLocalePreferenceRepository sharedPreferences(Path configuration) {
         return new JsonLocalePreferenceRepository(configuration.resolve("preferences.json"), configuration.resolve("settings.properties"));
     }
-    private ApplicationBootstrap(Map<String, String> environment, Selection selection, Path configuration, Optional<Path> legacy) {
+    private ApplicationBootstrap(Map<String, String> environment, Selection selection, Path configuration, Optional<Path> legacy,
+                                 ExecutionObserver observer, LLMConfiguration modelConfiguration) {
         this.storageScope = selection.scope(); this.profileAccess = selection.access();
         storageNotice = legacy.map(path -> LocalizedMessage.of("storage.legacyFound", path.toString(), storageScope.directory().toString()));
         var shared = sharedPreferences(configuration);
@@ -99,10 +109,11 @@ public final class ApplicationBootstrap implements AutoCloseable {
         StoreChanges changes = new StoreChanges();
         SessionRepository sessions = changes.observe(profileAccess == null ? new JsonSessionRepository(storageScope.sessionsDirectory()) : profileAccess.sessions());
         InventoryRepository inventory = changes.observe(profileAccess == null ? new JsonInventoryRepository(storageScope.inventoryFile()) : profileAccess.inventory());
-        ToolRegistry tools = new ToolRegistry(Map.of());
-        LLMConfiguration llmConfiguration = LLMConfiguration.load(environment);
+        ToolRegistry tools = new ToolRegistry(Map.of(), observer);
+        LLMConfiguration llmConfiguration = modelConfiguration == null ? LLMConfiguration.load(environment) : modelConfiguration;
         // Constructing the client sends nothing; only user-started AI operations (and CLI ai-test) reach the provider.
-        LLMClient gemini = new GeminiAdapter(geminiEndpoint, geminiModel, http, Duration.ofSeconds(timeoutSeconds(environment)), llmConfiguration);
+        LLMClient gemini = new GeminiAdapter(geminiEndpoint, geminiModel, http, Duration.ofSeconds(timeoutSeconds(environment)),
+            llmConfiguration, observer);
         // Feature requests retry transient provider answers (5xx, 429) a bounded number of times; the connection
         // diagnostic sends exactly one request so it reports the first answer as it is.
         LLMClient model = new LanguageAwareLLMClient(new RetryingLLMClient(gemini, RetryingLLMClient.retries(environment),

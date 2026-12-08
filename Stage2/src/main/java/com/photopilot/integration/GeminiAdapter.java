@@ -42,6 +42,7 @@ public class GeminiAdapter implements LLMClient {
     private HttpClient http;
     private Duration timeout;
     private final LLMConfiguration configuration;
+    private final ExecutionObserver observer;
 
     public GeminiAdapter(URI endpoint, String modelName, HttpClient http, Duration timeout) {
         this(endpoint, modelName, http, timeout, LLMConfiguration.unconfigured());
@@ -49,11 +50,17 @@ public class GeminiAdapter implements LLMClient {
 
     public GeminiAdapter(URI endpoint, String modelName, HttpClient http, Duration timeout,
                          LLMConfiguration configuration) {
+        this(endpoint, modelName, http, timeout, configuration, ExecutionObserver.NONE);
+    }
+
+    public GeminiAdapter(URI endpoint, String modelName, HttpClient http, Duration timeout,
+                         LLMConfiguration configuration, ExecutionObserver observer) {
         this.endpoint = Objects.requireNonNull(endpoint, "endpoint");
         this.modelName = Objects.requireNonNull(modelName, "modelName");
         this.http = Objects.requireNonNull(http, "http");
         this.timeout = Objects.requireNonNull(timeout, "timeout");
         this.configuration = Objects.requireNonNull(configuration, "configuration");
+        this.observer = Objects.requireNonNull(observer, "observer");
     }
 
     public String modelName() { return modelName; }
@@ -70,20 +77,25 @@ public class GeminiAdapter implements LLMClient {
         }
         if (!configuration.isApiKeyConfigured()) return Result.failureKey(keyStatusError(configuration.keyStatus()));
         String apiKey = configuration.requireApiKey();
-        HttpResponse<byte[]> response;
         try {
             // Built inside the try: an unusable GEMINI_MODEL or GEMINI_ENDPOINT must be a failure result, so the
             // callers' Result-based fallbacks still apply, never an exception.
+            String body = requestBody(context);
             HttpRequest request = HttpRequest.newBuilder(generateContentUri())
                 .timeout(timeout)
                 .header("Content-Type", "application/json; charset=UTF-8")
                 // Header, never query string: keeps the key out of URLs, logs and exception messages.
                 .header("x-goog-api-key", apiKey)
-                .POST(HttpRequest.BodyPublishers.ofString(requestBody(context), StandardCharsets.UTF_8))
+                .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
                 .build();
             // Execution feedback: the request is on its way and nothing local remains to do until Gemini answers.
             com.photopilot.progress.Progress.waiting("ai.wait");
-            response = BoundedHttp.send(http, request, MAX_BODY);
+            try (var call = observer.model(modelName, body)) {
+                HttpResponse<byte[]> response = BoundedHttp.send(http, request, MAX_BODY);
+                var result = decode(response.statusCode(), new String(response.body(), StandardCharsets.UTF_8), apiKey);
+                result.value().flatMap(ModelReply::structuredOutput).ifPresent(call::received);
+                return result;
+            }
         } catch (HttpTimeoutException timedOut) {
             return Result.failureKey("ai.error.timeout", String.valueOf(timeout.toSeconds()));
         } catch (BoundedHttp.BodyTooLargeException tooLarge) {
@@ -96,7 +108,6 @@ public class GeminiAdapter implements LLMClient {
             // the other adapters of this package). The exception text is never shown: it may contain the URI.
             return Result.failureKey("ai.error.network");
         }
-        return decode(response.statusCode(), new String(response.body(), StandardCharsets.UTF_8), apiKey);
     }
 
     /** Localization key explaining an unusable local key configuration; never includes the value. */

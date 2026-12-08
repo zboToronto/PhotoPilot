@@ -1,0 +1,104 @@
+package com.photopilot.evaluation;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.photopilot.requirement.FakeGemini;
+import org.junit.jupiter.api.Test;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringReader;
+import java.io.StringWriter;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class PhotoPilotEvalProtocolTest {
+    @Test void clarificationKeepsTheDraftAndConfirmationIsSeparate() throws Exception {
+        try (var gemini = new FakeGemini()) {
+            gemini.reply("""
+                {"subject":"Shorebirds","lensChangesAllowed":false,"clarificationQuestions":["How long is the shoot?"]}
+                """);
+            gemini.reply("""
+                {"subject":"Shorebirds","lensChangesAllowed":false,"durationMinutes":45,"cameraCount":1}
+                """);
+            var environment = Map.of("LLM_API_KEY", FakeGemini.KEY, "GEMINI_ENDPOINT", gemini.endpoint(),
+                "GEMINI_MODEL", "test-model", "PHOTOPILOT_EVAL_ALLOW_LOOPBACK", "1");
+            var replies = evaluate(environment, "Brief: Photograph shorebirds with no lens changes.",
+                "Clarify: Use one camera for 45 minutes.", "Please say 'confirm brief'", "status", "confirm brief", "status");
+            assertTrue(answer(replies, 0).contains("awaiting confirmation"));
+            assertTrue(answer(replies, 0).contains("How long is the shoot?"));
+            assertTrue(answer(replies, 1).contains("45"));
+            assertTrue(answer(replies, 3).contains("Confirmed requirement: no."));
+            assertTrue(answer(replies, 4).contains("Confirmed requirement saved."));
+            assertTrue(answer(replies, 5).contains("Confirmed requirement: yes."));
+            assertEquals(2, gemini.requests.size());
+            assertTrue(gemini.requests.get(1).contains("currentDraft"));
+            assertTrue(gemini.requests.get(1).contains("no lens changes"));
+            assertFalse(gemini.requests.get(1).contains(FakeGemini.KEY));
+        }
+    }
+
+    @Test void aNewCaseHasAFreshSessionAndNoIssuedPlan() throws Exception {
+        var first = evaluate(Map.of(), "status", "approve plan");
+        var second = evaluate(Map.of(), "status");
+        UUID left = UUID.fromString(answer(first, 0).split(" ")[1].replace(".", ""));
+        UUID right = UUID.fromString(answer(second, 0).split(" ")[1].replace(".", ""));
+        assertNotEquals(left, right);
+        assertTrue(answer(first, 1).contains("no issued plan"));
+        assertTrue(answer(second, 0).contains("Approved plan revisions: 0."));
+        assertTrue(answer(second, 0).contains("Pending draft: none."));
+    }
+
+    @Test void rejectsMalformedOrUnterminatedFramesWithoutOutput() {
+        for (String frame : List.of(
+                "{\"id\":\"1\",\"id\":\"2\",\"input\":\"status\",\"otlp\":{}}\n",
+                "{\"id\":1,\"input\":\"status\",\"otlp\":{}}\n",
+                "{\"id\":\"1\",\"input\":\"status\",\"otlp\":{}}",
+                "x".repeat(65_537))) {
+            var output = new StringWriter();
+            assertThrows(IOException.class, () -> PhotoPilotEvalMain.run(
+                new BufferedReader(new StringReader(frame)), new PrintWriter(output), Map.of()));
+            assertEquals("", output.toString());
+        }
+    }
+
+    @Test void runtimeSettingsDoNotInheritUserStorageOrPermitUnapprovedEndpoints() {
+        var wanted = Path.of("temporary-case");
+        var environment = PhotoPilotEvalMain.environment(Map.of("PHOTOPILOT_DATA_DIR", "real-profile",
+            "GEMINI_RETRIES", "3", "KUMA_API_KEY", "unused-fixture"), wanted);
+        assertEquals(wanted.resolve("data").toString(), environment.get("PHOTOPILOT_DATA_DIR"));
+        assertEquals("0", environment.get("GEMINI_RETRIES"));
+        assertFalse(environment.containsKey("KUMA_API_KEY"));
+        assertThrows(IllegalArgumentException.class,
+            () -> PhotoPilotEvalMain.environment(Map.of("GEMINI_ENDPOINT", "http://127.0.0.1:9090/v1beta"), wanted));
+    }
+
+    private static String answer(List<JsonObject> replies, int index) {
+        return replies.get(index).get("output").getAsString();
+    }
+
+    private static List<JsonObject> evaluate(Map<String, String> environment, String... inputs) throws IOException {
+        var frames = new StringBuilder();
+        for (int index = 0; index < inputs.length; index++) {
+            var frame = new JsonObject();
+            frame.addProperty("id", "input-" + index);
+            frame.addProperty("input", inputs[index]);
+            frame.add("otlp", new JsonObject());
+            frames.append(frame).append('\n');
+        }
+        var output = new StringWriter();
+        PhotoPilotEvalMain.run(new BufferedReader(new StringReader(frames.toString())), new PrintWriter(output), environment);
+        var replies = output.toString().lines().map(line -> JsonParser.parseString(line).getAsJsonObject()).toList();
+        assertEquals(inputs.length, replies.size());
+        for (int index = 0; index < inputs.length; index++) {
+            assertEquals("input-" + index, replies.get(index).get("id").getAsString());
+            assertFalse(replies.get(index).get("telemetry_export_ok").getAsBoolean());
+        }
+        return replies;
+    }
+}

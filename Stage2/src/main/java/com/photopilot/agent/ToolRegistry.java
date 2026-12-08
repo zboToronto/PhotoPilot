@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import com.photopilot.common.Result;
+import com.photopilot.integration.ExecutionObserver;
 
 /**
  * Stage 1 UML element 16 (zero-based): {validated allowlist; no arbitrary execution}
@@ -14,9 +15,15 @@ import com.photopilot.common.Result;
  */
 public class ToolRegistry {
     private Map<String, AgentTool> allowedTools;
+    private final ExecutionObserver observer;
 
     public ToolRegistry(Map<String, AgentTool> allowedTools) {
+        this(allowedTools, ExecutionObserver.NONE);
+    }
+
+    public ToolRegistry(Map<String, AgentTool> allowedTools, ExecutionObserver observer) {
         this.allowedTools = new LinkedHashMap<>(Objects.requireNonNull(allowedTools));
+        this.observer = Objects.requireNonNull(observer);
     }
 
     public Result<String> execute(ToolCall call) {
@@ -30,8 +37,12 @@ public class ToolRegistry {
         if (tool == null || permitted == null || !permitted.contains(call.toolName())) return Result.failureKey("ai.error.unknownTool", call.toolName());
         var checked = call.validateAgainst(tool.inputSchema());
         if (!checked.isSuccess()) return Result.failure(checked);
-        var result = tool.execute(call.argumentsJson());
-        return result == null ? Result.failureKey("ai.error.toolFailed", call.toolName(), "no result") : result;
+        try (var observation = observer.tool(call.toolName(), call.argumentsJson())) {
+            var result = tool.execute(call.argumentsJson());
+            if (result == null) return Result.failureKey("ai.error.toolFailed", call.toolName(), "no result");
+            result.value().ifPresent(observation::received);
+            return result;
+        }
     }
 
     /** Input schemas of the registered tools (every registered tool publishes one; see register). */
