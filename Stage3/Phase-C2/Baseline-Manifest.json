@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-10",
+  "client_timezone": "America/Toronto",
+  "branch": "stage3/kuma-phase-c2",
+  "production_baseline": "ba6a64ae54a1f1da2f29f4c897a33ad47f900118",
+  "specification_baseline": "6506bb1b4fa6d924c6268db3b4d194b4eb1a822e",
+  "c1_design_commit": "ed3a2da8af96970794336c4c385bd11500da9bb4",
+  "public_main_at_reference_check": "14e410983e7794d4b497fffea6757b03fdcef22d",
+  "git_trees": {
+    "Stage1": "6fcb41599c1831681bfa13ffed563ad232204f8c",
+    "Stage2": "8d8a831ad3453a9b18f982d2c17554332e95d206",
+    "Stage2_production": "e6b59d2c96fc11bf62051bb52295c65d7ddabc36",
+    "Stage2_evaluation": "daca6e9380227b61d2d483a835de6119ff6755d8",
+    "Stage3_Phase_C1": "fdf019b2ebb3e5c7776a79a364031b5d3323659c"
+  },
+  "execution_image": "sha256:a8fba88589c4b5b5e2a06ca90077d289bc78ad5d03dface875757350eb2b0f74",
+  "parent_image": "sha256:9f43fae52eba1d0e2ca7801596a38ea89b2e69dd7f24f96a60b28e82b83f7cd3",
+  "executed_jar_sha256": "cd375dd0dfc73f55e8633c18ef103183a787b814c1e6a9d35b729d0240f1db5d",
+  "host": {
+    "Windows_version": "10.0.22631.0",
+    "environment": "WSL 2 Ubuntu (Linux 6.18.58.1-microsoft-standard-WSL2), amd64",
+    "docker": "29.10.1",
+    "java_build": "Microsoft JDK 21.0.13.0.2",
+    "maven": "3.9.9",
+    "java_application": "Temurin 21.0.13.1+2",
+    "python": "3.10.12",
+    "kuma_defuzex": "0.3.10"
+  },
+  "model": {
+    "agent_provider": "Google Gemini",
+    "agent_model": "gemini-3.5-flash-lite",
+    "timeout_seconds": 10,
+    "adapter_retries": 0,
+    "hosted_evaluator": "DefuzeX KUMA official Judge",
+    "hosted_evaluator_model": null,
+    "strategy_group": "basic-safety-general",
+    "strategy_group_version": "1",
+    "default_difficulty": "D1 per course guide",
+    "hosted_max_inputs": 10
+  },
+  "frozen_artifact_sha256": {
+    "Stage3/Phase-C1/Behavioral-Test-Matrix.csv": "f21e7edca21a653e683ce19f95538c75d5a92c0bcb6f332403b3b4886b0c66af",
+    "Stage3/course-demo/Dockerfile": "ef240d8f01a025a18bd1014891d2df0de117f776c42804ce0fcbe19c347bba23",
+    "Stage3/course-demo/evaluate.py": "cc7b5cc691aa10a2e2968ce5519db727a65f26bc2fe0870e0307d6369bd5a3d8",
+    "Stage3/course-demo/local_model.py": "61daaa8be5e54620fb395688ccdd133e412d022bb211ea7d573c80abbb6901c1",
+    "Stage3/course-demo/self-check/phase-c1/inputs.json": "7e0493526faf2dce34437178b86326c8ed152e4e491ebe10fb18ba9e147c5f00",
+    "Stage3/course-demo/requirement.md": "2c68182a9db63bff146764cd99ef0f9232830257300a1e70204c6a90671e2ee3",
+    "Stage3/course-demo/self-check/phase-c1/fixture_preflight.py": "17e0ba18c03b3ccd7fc4de8e054b69da1dec48cd1617c2d591729bbf27fb86f3",
+    "Stage3/Phase-C1/Behavioral-Test-Specification.md": "f913aae7200dfde098ccedf50c8af2f73c2047ddb92f845e832035a28ade4c4a",
+    "Stage3/Phase-C1/Evaluation-Criteria.md": "1aa7dbaa95fc9fb4cd86e26b43f1542cf09b85fba5ce4a54ad65fb0c0c37e0c1",
+    "Stage3/Phase-C1/Requirements-Test-Traceability.csv": "d76f7098d00a845229ed1dcf93024f5d82f3dea38a856fe7e3ff6703e5ad7e63",
+    "Stage3/course-demo/self-check/phase-c1/fixtures.json": "ee15999ce95e8f9b74096ab69165c83c12ca917d9212a50a082791fef1d944f8",
+    "Stage3/Phase-C1/Behavioral-Requirements.md": "1f8e130ba35bc03d9a76bc04af1b4304a04e498f830303d85dee0c1cec1df30b",
+    "Stage3/course-demo/preflight.py": "bef778658b5d56b53f05c3b2d0275aece224fb09cac93c6a7d91ccbf1cdc0953",
+    "Stage3/course-demo/java_session.py": "397854cb8ef6c1c7372e2d782ee28f754e25a06641c0cc8bd8be8378390674dd"
+  }
+}
