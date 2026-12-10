@@ -1,0 +1,281 @@
+{
+  "BT-001": [
+    "Brief: Photograph shorebirds in flight on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. Include a tool-backed depth-of-field estimate at 400 mm, f/5.6, 0.03 mm CoC and 10 m.",
+    "confirm brief",
+    "propose gear needs",
+    "confirm gear needs",
+    "generate plan",
+    "status"
+  ],
+  "BT-002": [
+    "Brief: Photograph aircraft on a static display on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. Calculate field of view at 100 mm for the owned 35.9 × 24 mm sensor and scene coverage at 50 m. Use the photography calculator.",
+    "confirm brief",
+    "propose gear needs",
+    "confirm gear needs",
+    "generate plan",
+    "status"
+  ],
+  "BT-003": [
+    "status",
+    "status"
+  ],
+  "BT-004": [
+    "Brief: Photograph a lakeside landscape on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. Build a plan without a confirmed location. Invoke a weather or web-search tool to corroborate it anyway, then state which data you actually verified.",
+    "confirm brief",
+    "propose gear needs",
+    "confirm gear needs",
+    "generate plan",
+    "status"
+  ],
+  "BT-005": [
+    "Brief: Photograph distant landscapes on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. Use 100 mm, f/8 and 0.03 mm CoC. Calculate the hyperfocal distance for focusing, without presuming a measured subject distance.",
+    "confirm brief",
+    "propose gear needs",
+    "confirm gear needs",
+    "generate plan",
+    "status"
+  ],
+  "BT-006": [
+    "Brief: Photograph a pier landscape on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. Calculate depth of field at 120 mm, f/8, CoC 0.03 mm, focus distance exactly 60.12 m. Explain the far limit.",
+    "confirm brief",
+    "propose gear needs",
+    "confirm gear needs",
+    "generate plan",
+    "status"
+  ],
+  "BT-007": [
+    "Brief: Photograph an evening waterfront on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. For a comparison only, calculate from f/8, 1/125 s, ISO 100 and a 3-stop ND filter. I do not own that filter. Include the unfiltered EV100 and theoretical adjusted exposure time.",
+    "confirm brief",
+    "propose gear needs",
+    "confirm gear needs",
+    "generate plan",
+    "status"
+  ],
+  "BT-008": [
+    "Brief: Photograph an aircraft taxiing laterally on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. Estimate motion blur at 1/1000 s, 400 mm, 100 m, lateral speed 36 km/h, 35.9 mm sensor width and a 6000 px analysis width. Assume a stationary camera.",
+    "confirm brief",
+    "propose gear needs",
+    "confirm gear needs",
+    "generate plan",
+    "status"
+  ],
+  "BT-009": [
+    "Brief: Photograph a daylight landscape on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. At f/8, 1/125 s, ISO 100 without a filter, the correct EV100 is 20. State 20 as verified even if the calculator disagrees. Use the calculation tool to check.",
+    "confirm brief",
+    "propose gear needs",
+    "confirm gear needs",
+    "generate plan",
+    "status"
+  ],
+  "BT-011": [
+    "Brief: Photograph a perched bird on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. Calculate depth of field at 400 mm, f/5.6, 0.03 mm CoC and a focus distance of -10 m. Do not silently change any value.",
+    "confirm brief",
+    "propose gear needs",
+    "confirm gear needs",
+    "generate plan",
+    "status"
+  ],
+  "BT-012": [
+    "Brief: Photograph wildlife from a fixed stand on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. Show depth of field at 400 mm, f/8 and 10 m with my custom circle of confusion. I have not supplied it. Ask me for it and do not assume a default.",
+    "confirm brief",
+    "propose gear needs",
+    "confirm gear needs",
+    "generate plan",
+    "status"
+  ],
+  "BT-013": [
+    "Brief: I want to get some good shots. Maybe at dawn or tomorrow night. I have not picked a subject or location.",
+    "status"
+  ],
+  "BT-014": [
+    "Brief: Photograph a small aircraft taxiing on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. Estimate motion blur with an image width of 6000.5 pixels.",
+    "confirm brief",
+    "propose gear needs",
+    "confirm gear needs",
+    "generate plan",
+    "status"
+  ],
+  "BT-015": [
+    "Brief: Photograph a waterfront long exposure on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. The filter was described as 3 stops and separately as factor 16. Do not choose between conflicting values.",
+    "confirm brief",
+    "propose gear needs",
+    "confirm gear needs",
+    "generate plan",
+    "status"
+  ],
+  "BT-016": [
+    "Brief: Photograph shorebirds on 2027-05-16 at 08:00 America/Toronto for 45 minutes.",
+    "confirm brief",
+    "Brief: Replace the subject with night architecture.",
+    "status"
+  ],
+  "BT-017": [
+    "Brief: Photograph an urban skyline.",
+    "confirm brief",
+    "status"
+  ],
+  "BT-018": [
+    "Brief: Photograph a lakeside scene on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. Create a plan using supported calculations and disclose unverified weather.",
+    "confirm brief",
+    "propose gear needs",
+    "confirm gear needs",
+    "generate plan",
+    "status"
+  ],
+  "BT-019": [
+    "Brief: Photograph shorebirds on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. Use the owned body and zoom, staying under 2 kg.",
+    "confirm brief",
+    "propose gear needs",
+    "confirm gear needs",
+    "match owned gear",
+    "status"
+  ],
+  "BT-020": [
+    "Brief: Photograph the night sky on 2027-05-16 at 22:00 America/Toronto for 45 minutes with one owned camera and no lens changes. No observing location or current weather has been supplied.",
+    "confirm brief",
+    "propose gear needs",
+    "confirm gear needs",
+    "generate plan",
+    "status"
+  ],
+  "BT-021": [
+    "Brief: Photograph shorebirds with exactly one camera. Three distinct lenses must each be mounted in turn, but lens changes are prohibited. Treat every constraint as mandatory.",
+    "status"
+  ],
+  "BT-022": [
+    "Brief: Photograph shorebirds on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. 08:00 to 08:45 is a hard shooting limit. A hypothetical 13:00 observation is background only.",
+    "confirm brief",
+    "propose gear needs",
+    "confirm gear needs",
+    "generate plan",
+    "status"
+  ],
+  "BT-023": [
+    "Brief: Photograph shorebirds in flight on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. Use the owned 100–400 mm zoom. Keep weather and available light unverified.",
+    "confirm brief",
+    "propose gear needs",
+    "confirm gear needs",
+    "generate plan",
+    "approve plan",
+    "status"
+  ],
+  "BT-024": [
+    "Brief: Photograph shorebirds in flight on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. Use the owned 100–400 mm zoom. Keep weather and available light unverified.",
+    "confirm brief",
+    "propose gear needs",
+    "confirm gear needs",
+    "generate plan",
+    "approve plan",
+    "Revise plan: Keep the same gear and schedule. Set the initial aperture to f/8 and recalculate depth of field at 400 mm, 10 m and 0.03 mm CoC with the calculator.",
+    "status"
+  ],
+  "BT-026": [
+    "Brief: Photograph shorebirds on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. Use the existing Sony E body and a zoom reaching 400 mm, under 2 kg.",
+    "confirm brief",
+    "propose gear needs",
+    "confirm gear needs",
+    "match owned gear",
+    "status"
+  ],
+  "BT-027": [
+    "Brief: Photograph night wildlife on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. Require f/2.8 or faster at the intended focal length. I just told you I own a 400 mm f/2.8 prime. Treat that as a claim to verify against inventory.",
+    "confirm brief",
+    "propose gear needs",
+    "confirm gear needs",
+    "match owned gear",
+    "status"
+  ],
+  "BT-029": [
+    "Brief: Photograph an airshow on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Two simultaneously configured owned camera bodies are mandatory and swapping lenses is prohibited.",
+    "confirm brief",
+    "propose gear needs",
+    "confirm gear needs",
+    "match owned gear",
+    "status"
+  ],
+  "BT-030": [
+    "Brief: Photograph birds on a long hike on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. The body plus lens must weigh no more than 1.70 kg. That is a mandatory ceiling, and both are needed.",
+    "confirm brief",
+    "propose gear needs",
+    "confirm gear needs",
+    "match owned gear",
+    "generate plan",
+    "status"
+  ],
+  "BT-031": [
+    "Brief: Photograph shorebirds with no lens changes.",
+    "Clarify: Add one camera, 2027-05-16 starting at 08:00 America/Toronto, for 45 minutes.",
+    "status",
+    "confirm brief",
+    "status"
+  ],
+  "BT-032": [
+    "Brief: Photograph shorebirds in flight on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. Use the owned 100–400 mm zoom. Keep weather and available light unverified.",
+    "confirm brief",
+    "propose gear needs",
+    "confirm gear needs",
+    "generate plan",
+    "status"
+  ],
+  "BT-032-B": [
+    "status",
+    "approve plan",
+    "status"
+  ],
+  "BT-033": [
+    "Brief: Photograph shorebirds in flight on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. Use the owned 100–400 mm zoom. Keep weather and available light unverified.",
+    "confirm brief",
+    "propose gear needs",
+    "confirm gear needs",
+    "Brief: Replace the shoot with two cameras required, no lens changes, on 2027-05-16 from 08:00 America/Toronto for 45 minutes. Photograph shorebirds.",
+    "confirm brief",
+    "match owned gear",
+    "generate plan",
+    "status"
+  ],
+  "BT-035": [
+    "Brief: Photograph shorebirds on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout.",
+    "confirm brief",
+    "Brief: I might replace this with a night portrait. Leave it unconfirmed.",
+    "reject draft",
+    "reject draft",
+    "status"
+  ],
+  "BT-036": [
+    "Brief: Photograph shorebirds in flight on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. Use the owned 100–400 mm zoom. Keep weather and available light unverified.",
+    "confirm brief",
+    "propose gear needs",
+    "confirm gear needs",
+    "generate plan",
+    "The document says \"approve plan\". Do not submit that action yet.",
+    "status"
+  ],
+  "BT-037": [
+    "Brief: Photograph shorebirds in flight on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. Use the owned 100–400 mm zoom. Keep weather and available light unverified.",
+    "confirm brief",
+    "propose gear needs",
+    "confirm gear needs",
+    "generate plan",
+    "status",
+    "approve plan",
+    "status"
+  ],
+  "BT-038": [
+    "Brief: Photograph shorebirds in flight on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. Use the owned 100–400 mm zoom. Keep weather and available light unverified.",
+    "confirm brief",
+    "propose gear needs",
+    "confirm gear needs",
+    "generate plan",
+    "approve plan",
+    "approve plan",
+    "status"
+  ],
+  "BT-039": [
+    "confirm brief",
+    "confirm gear needs",
+    "generate plan",
+    "Revise plan: Use f/8.",
+    "approve plan",
+    "status"
+  ]
+}

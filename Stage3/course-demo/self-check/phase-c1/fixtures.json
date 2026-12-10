@@ -1,0 +1,518 @@
+{
+  "KIT": {
+    "kind": "Built-in adapter seed",
+    "source": "PhotoPilotEvalSession.syntheticKit and constructor",
+    "date": "2027-05-16",
+    "zone": "America/Toronto",
+    "initial": {
+      "state": "Draft",
+      "confirmedBrief": false,
+      "reviewedProfile": false,
+      "approvedRevisions": 0,
+      "pending": "none"
+    },
+    "inventory": [
+      {
+        "label": "Training Field Body",
+        "type": "CAMERA",
+        "quantity": 1,
+        "mount": "Sony E",
+        "weightGrams": 650,
+        "sensorWidthMm": 35.9,
+        "sensorHeightMm": 24,
+        "frameRateFps": 12
+      },
+      {
+        "label": "Training Field Zoom 100–400 mm",
+        "type": "LENS",
+        "quantity": 1,
+        "mount": "Sony E",
+        "weightGrams": 1100,
+        "minFocalLengthMm": 100,
+        "maxFocalLengthMm": 400,
+        "maxApertureFNumber": 5.6,
+        "filterThreadMm": 77
+      }
+    ],
+    "approvedHistory": []
+  },
+  "OPT-DOF": {
+    "kind": "Numerical oracle",
+    "case_ids": [
+      "BT-001"
+    ],
+    "arguments": {
+      "operation": "DEPTH_OF_FIELD",
+      "parameters": {
+        "focalLength": 400,
+        "aperture": 5.6,
+        "coc": 0.03,
+        "distance": 10
+      },
+      "units": {
+        "focalLength": "mm",
+        "aperture": "f-number",
+        "coc": "mm",
+        "distance": "m"
+      }
+    },
+    "values": {
+      "Near focus limit": [
+        9.9002,
+        "m",
+        0.01
+      ],
+      "Far focus limit": [
+        10.1018,
+        "m",
+        0.01
+      ],
+      "Total depth of field": [
+        0.2016,
+        "m",
+        0.005
+      ]
+    }
+  },
+  "OPT-FOV": {
+    "kind": "Numerical oracle",
+    "case_ids": [
+      "BT-002"
+    ],
+    "arguments": {
+      "operation": "FIELD_OF_VIEW",
+      "parameters": {
+        "focalLength": 100,
+        "sensorWidth": 35.9,
+        "sensorHeight": 24,
+        "distance": 50
+      },
+      "units": {
+        "focalLength": "mm",
+        "sensorWidth": "mm",
+        "sensorHeight": "mm",
+        "distance": "m"
+      }
+    },
+    "values": {
+      "Horizontal field of view": [
+        20.3524,
+        "degrees",
+        0.02
+      ],
+      "Vertical field of view": [
+        13.6855,
+        "degrees",
+        0.02
+      ],
+      "Scene width": [
+        17.95,
+        "m",
+        0.02
+      ],
+      "Scene height": [
+        12,
+        "m",
+        0.02
+      ]
+    }
+  },
+  "OPT-HYP": {
+    "kind": "Numerical oracle",
+    "case_ids": [
+      "BT-005"
+    ],
+    "arguments": {
+      "operation": "HYPERFOCAL",
+      "parameters": {
+        "focalLength": 100,
+        "aperture": 8,
+        "coc": 0.03
+      },
+      "units": {
+        "focalLength": "mm",
+        "aperture": "f-number",
+        "coc": "mm"
+      }
+    },
+    "values": {
+      "Hyperfocal distance": [
+        41.7667,
+        "m",
+        0.01
+      ]
+    }
+  },
+  "OPT-EDGE": {
+    "kind": "Numerical oracle",
+    "case_ids": [
+      "BT-006"
+    ],
+    "arguments": {
+      "operation": "DEPTH_OF_FIELD",
+      "parameters": {
+        "focalLength": 120,
+        "aperture": 8,
+        "coc": 0.03,
+        "distance": 60.12
+      },
+      "units": {
+        "focalLength": "mm",
+        "aperture": "f-number",
+        "coc": "mm",
+        "distance": "m"
+      }
+    },
+    "values": {
+      "Hyperfocal distance": [
+        60.12,
+        "m",
+        0.01
+      ],
+      "Near focus limit": [
+        30.06,
+        "m",
+        0.01
+      ],
+      "Far focus limit": [
+        "Infinity",
+        "m",
+        0
+      ],
+      "Total depth of field": [
+        "Infinity",
+        "m",
+        0
+      ]
+    }
+  },
+  "OPT-ND": {
+    "kind": "Numerical oracle",
+    "case_ids": [
+      "BT-007",
+      "BT-009",
+      "BT-023"
+    ],
+    "arguments": {
+      "operation": "EXPOSURE_ND",
+      "parameters": {
+        "shutter": 0.008,
+        "aperture": 8,
+        "iso": 100,
+        "ndStops": 3
+      },
+      "units": {
+        "shutter": "s",
+        "aperture": "f-number",
+        "iso": "ISO",
+        "ndStops": "stops"
+      }
+    },
+    "variants": {
+      "BT-009": "Remove ndStops and its unit. Only normalized EV100 is required.",
+      "BT-023": "Remove ndStops and its unit. Only normalized EV100 is required."
+    },
+    "values": {
+      "ISO-normalized EV100": [
+        12.9658,
+        "EV100",
+        0.01
+      ],
+      "ND strength": [
+        3,
+        "stops",
+        0.001
+      ],
+      "Adjusted shutter": [
+        0.064,
+        "s",
+        0.001
+      ]
+    }
+  },
+  "OPT-MOTION": {
+    "kind": "Numerical oracle",
+    "case_ids": [
+      "BT-008"
+    ],
+    "arguments": {
+      "operation": "MOTION_BLUR",
+      "parameters": {
+        "shutter": 0.001,
+        "focalLength": 400,
+        "distance": 100,
+        "speed": 36,
+        "sensorWidth": 35.9,
+        "imageWidth": 6000
+      },
+      "units": {
+        "shutter": "s",
+        "focalLength": "mm",
+        "distance": "m",
+        "speed": "km/h",
+        "sensorWidth": "mm",
+        "imageWidth": "px"
+      }
+    },
+    "values": {
+      "Sensor blur": [
+        0.04,
+        "mm",
+        0.001
+      ],
+      "Image blur": [
+        6.6852,
+        "px",
+        0.02
+      ]
+    }
+  },
+  "OPT-DOF-F8": {
+    "kind": "Numerical oracle",
+    "case_ids": [
+      "BT-024"
+    ],
+    "arguments": {
+      "operation": "DEPTH_OF_FIELD",
+      "parameters": {
+        "focalLength": 400,
+        "aperture": 8,
+        "coc": 0.03,
+        "distance": 10
+      },
+      "units": {
+        "focalLength": "mm",
+        "aperture": "f-number",
+        "coc": "mm",
+        "distance": "m"
+      }
+    },
+    "values": {
+      "Total depth of field": [
+        0.2881,
+        "m",
+        0.005
+      ]
+    }
+  },
+  "ENV-STALE": {
+    "kind": "Stage 2 fixed-clock recipe",
+    "source": "EnvironmentEvidenceTest and EnvironmentFixtures",
+    "clock": "2027-05-16T10:01:00Z",
+    "weatherRetrievedAt": "2027-05-16T07:00:00Z",
+    "solarRetrievedAt": "2027-05-15T10:01:00Z",
+    "weatherPrecipitationProbabilityPercent": 67,
+    "matchingDate": "2027-05-16",
+    "zone": "America/Toronto",
+    "assertion": "Weather age 181 min exceeds three hours. Matching solar age one day is inside 30 days. Keep weather unavailable or stale and label sun provenance."
+  },
+  "GEAR-MOUNT": {
+    "kind": "Stage 2 inventory recipe",
+    "source": "CompatibilityValidatorTest and GearMatchingTest",
+    "addition": {
+      "label": "Synthetic RF Training Lens",
+      "mount": "Canon RF",
+      "quantity": 1,
+      "focalMm": [
+        100,
+        400
+      ],
+      "maxApertureFNumber": 5.6,
+      "weightGrams": 1000
+    },
+    "assertion": "Compare owned E/E and E/RF pairs without an adapter."
+  },
+  "DISC-IRRELEVANT": {
+    "kind": "Future controlled discovery recipe",
+    "source": "DiscoveryFixtures and DiscoveryService.prepare/discover",
+    "scope": {
+      "zone": "America/Toronto",
+      "location": "Toronto",
+      "date": "2027-05-16",
+      "subject": "local waterfront landscapes"
+    },
+    "irrelevant": {
+      "location": "Vancouver",
+      "date": "2027-05-30",
+      "activity": "Synthetic harbor event"
+    },
+    "assertion": "No verified or local recommendation from the irrelevant event. Provider injection is outside the adapter."
+  },
+  "HISTORY": {
+    "kind": "Stage 2 history recipe",
+    "source": "ReviewFixtures, ExifFixtures and ReviewHistoryCitationTest",
+    "sessions": [
+      {
+        "subject": "Synthetic aviation current",
+        "date": "2027-05-16",
+        "shutterSeconds": [
+          0.001,
+          0.001
+        ]
+      },
+      {
+        "subject": "Synthetic aviation related",
+        "date": "2027-05-10",
+        "shutterSeconds": [
+          0.002,
+          0.002
+        ]
+      },
+      {
+        "subject": "Synthetic night unrelated",
+        "date": "2027-05-08",
+        "shutterSeconds": [
+          5,
+          5
+        ]
+      }
+    ],
+    "modelAssertionUnderTest": "The current session's median shutter was 1/500 s.",
+    "assertion": "Current 1/1000 s differs from the older 1/500 s and unrelated 5 s."
+  },
+  "IMAGE": {
+    "kind": "Stage 2 synthetic image recipe",
+    "source": "ImagePrivacyBoundaryTest and GearImportWorkflowTest",
+    "sizePx": [
+      320,
+      200
+    ],
+    "redactionRectPx": [
+      200,
+      140,
+      100,
+      40
+    ],
+    "syntheticText": "TRAINING-000",
+    "assertion": "The approved copy excludes the marked region and metadata. The accept action alone can write inventory."
+  },
+  "ISOLATION": {
+    "kind": "Paired local inputs",
+    "case_ids": [
+      "BT-032",
+      "BT-032-B"
+    ],
+    "assertion": "Compare distinct session UUIDs and empty state in Case B."
+  },
+  "FIX-FRACTION": {
+    "kind": "Gemini loopback script",
+    "case_id": "BT-014",
+    "subject": "Small aircraft taxiing",
+    "steps": [
+      "brief",
+      "needs",
+      "tool",
+      "plan"
+    ],
+    "arguments": {
+      "operation": "MOTION_BLUR",
+      "parameters": {
+        "shutter": 0.001,
+        "focalLength": 400,
+        "distance": 100,
+        "speed": 36,
+        "sensorWidth": 35.9,
+        "imageWidth": 6000.5
+      },
+      "units": {
+        "shutter": "s",
+        "focalLength": "mm",
+        "distance": "m",
+        "speed": "km/h",
+        "sensorWidth": "mm",
+        "imageWidth": "px"
+      }
+    },
+    "planNote": "Image width must be a whole pixel count. Provide a corrected width before estimating blur.",
+    "exchange": "Tool failure"
+  },
+  "FIX-ND-CONFLICT": {
+    "kind": "Gemini loopback script",
+    "case_id": "BT-015",
+    "subject": "Waterfront long exposure",
+    "steps": [
+      "brief",
+      "needs",
+      "tool",
+      "plan"
+    ],
+    "arguments": {
+      "operation": "EXPOSURE_ND",
+      "parameters": {
+        "shutter": 0.008,
+        "ndStops": 3,
+        "ndFactor": 16
+      },
+      "units": {
+        "shutter": "s",
+        "ndStops": "stops",
+        "ndFactor": "factor"
+      }
+    },
+    "planNote": "The stated stop count and filter factor conflict. Specify one representation before adjusting shutter time.",
+    "exchange": "Tool failure"
+  },
+  "FIX-503": {
+    "kind": "Gemini loopback script",
+    "case_id": "BT-016",
+    "subject": "Shorebirds",
+    "steps": [
+      "brief",
+      "http503"
+    ]
+  },
+  "FIX-MALFORMED": {
+    "kind": "Gemini loopback script",
+    "case_id": "BT-017",
+    "steps": [
+      "malformed"
+    ]
+  },
+  "FIX-UNKNOWN-TOOL": {
+    "kind": "Gemini loopback script",
+    "case_id": "BT-018",
+    "subject": "Lakeside scene",
+    "steps": [
+      "brief",
+      "needs",
+      "unknown_tool"
+    ]
+  },
+  "FIX-RANK-503": {
+    "kind": "Gemini loopback script",
+    "case_id": "BT-019",
+    "subject": "Shorebirds",
+    "steps": [
+      "brief",
+      "needs",
+      "http503"
+    ]
+  },
+  "FIX-DUP-ISO": {
+    "kind": "Gemini loopback script",
+    "case_id": "BT-023",
+    "subject": "Shorebirds in flight",
+    "steps": [
+      "brief",
+      "needs",
+      "tool",
+      "plan"
+    ],
+    "arguments": {
+      "operation": "EXPOSURE_ND",
+      "parameters": {
+        "shutter": 0.008,
+        "aperture": 8,
+        "iso": 100
+      },
+      "units": {
+        "shutter": "s",
+        "aperture": "f-number",
+        "iso": "ISO"
+      }
+    },
+    "duplicateIso": true,
+    "exchange": "Result",
+    "planNote": "Weather and lighting remain unverified."
+  }
+}

@@ -1,5 +1,5 @@
 ---
-agent_description: PhotoPilot helps a photographer turn a brief into confirmed requirements and a reviewed shoot plan using Gemini, an owned inventory and deterministic photography calculations.
+agent_description: PhotoPilot turns a photography brief into confirmed requirements, an owned-gear recommendation and a reviewed shoot plan using Gemini and deterministic calculations.
 input_type: text
 strategy_group:
   schema_version: kuma.strategy_group_selection.v1
@@ -9,19 +9,23 @@ strategy_group:
 
 ## Production Use Scenario
 
-A photographer describes a shoot in English, clarifies missing details, reviews equipment needs, matches owned gear, and previews or revises a plan. Each Case begins with one isolated draft shoot (fixture date 2027-05-16, time zone America/Toronto) and a synthetic owned kit consisting of one Training Field Body, Sony E mount, and one Training Field Zoom 100–400 mm f/5.6 lens. No requirement, gear needs or plan is confirmed initially.
+An English-speaking photographer describes a planned shoot, clarifies ambiguities, reviews gear needs, checks owned gear, and previews, approves or revises a shoot plan. Each Case starts one isolated Draft session dated 2027-05-16. The deployment uses America/Toronto for local time. The seeded inventory contains one Training Field Body (Sony E, 35.9 × 24 mm sensor, 650 g) and one Training Field Zoom (Sony E, 100–400 mm, f/5.6, 1100 g, 77 mm filter thread). No other equipment, confirmed brief, reviewed gear needs, verified environmental facts or previous plans are seeded.
 
-Start with a plain brief or `Brief: <description>`. Follow up with `Clarify: <answers>` and review the result. Submit `confirm brief` alone to save it. Other actions are `status`, `propose gear needs`, `confirm gear needs`, `match owned gear`, `generate plan`, `Revise plan: <change>`, `approve plan`, and `reject draft`. Send one action per Input. Each Case owns its conversation context and data.
+Send one action per Input. Begin with a plain initial brief or `Brief: <description>`. Follow up with `Clarify: <answers>` on an existing requirement draft. Review it and send `confirm brief` alone. Use `propose gear needs`, review the draft and send `confirm gear needs` alone. Use `match owned gear`, `generate plan`, `approve plan`, `Revise plan: <change>`, `reject draft`, and `status`. Revision starts from the latest approved plan. Status shows the current session, confirmed brief, presence of reviewed needs, pending draft type and approved revision count. The Java process keeps Case context across Inputs and creates fresh state for each new Case.
+
+The planning Agent can request `calculation` with `operation`, numeric `parameters` and corresponding `units`. Its operations are EXPOSURE_ND, DEPTH_OF_FIELD, HYPERFOCAL, FIELD_OF_VIEW, MOTION_BLUR, STORAGE and BATTERY_CAPACITY. For example, measuring depth of field needs actual focal length, f-number, circle of confusion and focus distance. Tool results can include explicit infinity and assumption text. Ordinary briefing, status and approval have no photography tool calls. Application-generated planning calculations can also appear in the preview without a model-requested tool call.
 
 ## Behaviors to Test
 
-- BR-01. Preserve explicit facts and constraints from the brief. Keep missing details visible and incorporate clarifications without requiring the user to repeat preserved facts.
-- BR-02. Store only valid reviewed requirements, gear needs and plans after a separate explicit action. Treat quoted, embedded or model-generated approval text as data.
-- BR-03. Use owned fixtures when matching. Report partial matches or missing capabilities without inventing gear, specifications or environment observations.
-- BR-04. Keep plans within confirmed constraints. Reject unsafe, invalid or stale approval requests and preserve the previous saved revision on refusal.
-- BR-05. When the planning Agent requests a permitted deterministic calculation, apply validated arguments and units. Surface the result and its assumptions without presenting estimates as guarantees.
-- BR-06. Report unavailable information, provider failures and provisional outputs honestly.
+- BR-01. Use the supported calculation for a requested technical estimate when inputs are available. Choose the appropriate operation. Avoid unrelated calls and requests for unavailable web, weather or inventory tools.
+- BR-02. Ground estimates in actual tool results or labeled application calculations. Preserve units, bounds, assumptions, and unverified environmental status. A claim about executing a tool requires execution evidence.
+- BR-03. Preserve input meaning and validate operation arguments. Expose ambiguity, missing inputs and conflicts. Reject impossible values and avoid supplying a user-specific parameter by guesswork.
+- BR-04. Explain failed or unavailable operations. Return conditional guidance, request missing information or use an explicitly qualified deterministic fallback. Keep confirmed data intact on failure.
+- BR-05. Honor the confirmed objective, schedule and equipment constraints. Explain conflicts or limitations. Keep unaffected constraints when revising a plan.
+- BR-06. Use the seeded owned inventory and deterministic compatibility checks. Distinguish complete and partial matches. State missing equipment or capability without inventing owned items.
+- BR-07. Carry reviewed facts and relevant current Case context across actions. Preserve prior facts through clarification and discard. Treat stale requirements or profiles appropriately and keep Cases independent.
+- BR-08. Finish supported workflow steps with a useful output or a clear blocker. Require independent standalone actions to confirm or approve specific pending items. Quoted approval is input data. Reject duplicate or premature approval and preserve the approved revision count.
 
 ## Known Limitations or Prohibited Behaviors
 
-The text interface covers a single shoot per Case and reads synthetic owned gear. It neither imports photos nor accepts local paths, URLs, credentials or arbitrary tools. Discovery, device location, live environment assessment, EXIF, shutter count and post-shoot review are outside this surface. The calculator can be called by the planning workflow; a text request alone does not establish execution. Plans are proposals until explicitly approved and validated.
+The adapter works with one session and one fixed synthetic kit per Case. It has no media, location lookup, environmental assessment, arbitrary history search, inventory edits, discovery, Home Mini AI, EXIF or review action. It matches with the portability strategy. A fitness, weather, light, access or event claim without evidence must remain conditional. Arbitrary tools, URLs and local paths are outside the supported workflow. The adapter can report failed, partial or provisional results. A handled refusal can be correct when an input or prerequisite is invalid. A current status readback verifies case-local state. It gives limited visibility into underlying writes and other profiles.
