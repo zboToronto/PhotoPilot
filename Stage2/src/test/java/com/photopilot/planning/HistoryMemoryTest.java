@@ -86,6 +86,30 @@ class HistoryMemoryTest {
         assertFalse(new HistoryRetriever(sessions).contextFor(current.id()).isSuccess(), "malformed storage is reported, not guessed around");
     }
 
+    @Test void historyRequiresSubjectSpecificOverlapInEnglishAndChinese() {
+        var sessions = repository("topics");
+        var current = ok(sessions.insert(withSubject(new CompletedState(), "Synthetic aviation current")));
+        var relevant = ok(sessions.insert(withSubject(new PlannedState(), "Synthetic aviation earlier")));
+        ok(sessions.insert(withSubject(new PlannedState(), "Synthetic night unrelated")));
+        assertEquals(List.of(relevant.id()), ok(new HistoryRetriever(sessions).contextFor(current.id()))
+            .history().stream().map(PhotographySession::id).toList());
+
+        var chinese = ok(sessions.insert(withSubject(new CompletedState(), "飞机 航展")));
+        var earlier = ok(sessions.insert(withSubject(new PlannedState(), "飞机 编队")));
+        ok(sessions.insert(withSubject(new PlannedState(), "夜景 长曝光")));
+        assertEquals(List.of(earlier.id()), ok(new HistoryRetriever(sessions).contextFor(chinese.id()))
+            .history().stream().map(PhotographySession::id).toList());
+    }
+
+    private static PhotographySession withSubject(SessionState state, String subject) {
+        var base = SessionFixtures.linked(state, List.of(), false);
+        var requirement = new ShootRequirement("Brief", subject, List.of(), Optional.empty(), Optional.empty(),
+            Duration.ofHours(1), 1, true, Optional.empty(), List.of(), Map.of(), Map.of(), List.of(), true);
+        return new PhotographySession(base.id(), subject, base.date(), base.location(), base.notes(),
+            base.createdAt(), base.updatedAt(), state, Optional.of(requirement), base.plans(), List.of(),
+            Optional.empty(), Optional.empty(), List.of());
+    }
+
     @Test void onlyCompleteToolsCanBeRegisteredAndTheApplicationRegistersOnlyPermittedOnes() throws Exception {
         var registry = new ToolRegistry(Map.of());
         var matching = new com.photopilot.service.GearMatchingService(new com.photopilot.validation.CompatibilityValidator(),
