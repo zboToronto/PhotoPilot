@@ -79,9 +79,10 @@ public final class RequirementForm {
         var review = new HashSet<>(base.reviewFields()); review.removeAll(changed);
         if (!changed.isEmpty()) review.remove(ShootRequirement.CLARIFICATION_PENDING);
         var conflicts = new HashSet<>(base.clarificationConflicts()); conflicts.removeAll(changed);
+        var edited = new HashSet<>(base.manuallyEditedFields()); edited.addAll(changed);
         return Result.success(new ShootRequirement(base.originalText(), values.get("subject"), list(values.get("goals")), time, date,
             values.get("timeWindow"), location, duration, cameras, lens, weight, values.get("portability"), list(values.get("gearConstraints")),
-            priorities, constraints, base.clarificationQuestions(), false).withReviewFields(review, conflicts));
+            priorities, constraints, base.clarificationQuestions(), false).withReviewFields(review, conflicts, edited));
     }
 
     /** Readable summary shared by the CLI and the GUI saved-requirement card. */

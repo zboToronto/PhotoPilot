@@ -170,9 +170,12 @@ public class RequirementService {
             flags.contains("priorities") ? changed.priorities() : mergedMap(current.priorities(), changed.priorities()),
             flags.contains("constraints") ? changed.fixedConstraints() : mergedMap(current.fixedConstraints(), changed.fixedConstraints()),
             changed.clarificationQuestions(), false);
-        if (conflicts.isEmpty() && previous.equals(facts(merged)))
+        // The CLI and GUI let users enter an answer in the form before submitting its clarification.
+        boolean acknowledgedManualAnswer = !current.clarificationQuestions().isEmpty() && changed.clarificationQuestions().isEmpty()
+            && !Collections.disjoint(supplied, current.manuallyEditedFields());
+        if (!acknowledgedManualAnswer && conflicts.isEmpty() && previous.equals(facts(merged)))
             review.add(ShootRequirement.CLARIFICATION_PENDING);
-        return merged.withReviewFields(review, conflicts);
+        return merged.withReviewFields(review, conflicts, Set.of());
     }
 
     private static JsonObject facts(ShootRequirement draft) {

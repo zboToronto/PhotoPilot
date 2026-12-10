@@ -43,6 +43,8 @@ public class ShootRequirement {
     private transient Set<String> reviewFields = Set.of();
     /** Conflicts with existing reviewed facts require correction before confirmation. */
     private transient Set<String> clarificationConflicts = Set.of();
+    /** Fields edited by the user before a model clarification. */
+    private transient Set<String> manuallyEditedFields = Set.of();
 
     /** Original Stage 1 constructor: every value given here counts as specified. */
     public ShootRequirement(String originalText, String subject, List<String> goals, Optional<ZonedDateTime> time, Optional<GeoLocation> location, Duration duration, int cameraCount, boolean lensChangesAllowed, Optional<Double> maxWeightGrams, List<String> gearConstraints, Map<String, Integer> priorities, Map<String, String> fixedConstraints, List<String> clarificationQuestions, boolean confirmed) {
@@ -142,14 +144,15 @@ public class ShootRequirement {
     }
 
     public ShootRequirement withReviewFields(Set<String> fields) {
-        return withReviewFields(fields, clarificationConflicts());
+        return withReviewFields(fields, clarificationConflicts(), manuallyEditedFields());
     }
 
-    public ShootRequirement withReviewFields(Set<String> fields, Set<String> conflicts) {
+    public ShootRequirement withReviewFields(Set<String> fields, Set<String> conflicts, Set<String> editedFields) {
         var copy = new ShootRequirement(originalText, subject, goals, time, date, timeWindow, location, duration, cameraCount,
             lensChangesAllowed, maxWeightGrams, portability, gearConstraints, priorities, fixedConstraints, clarificationQuestions, confirmed);
         copy.reviewFields = Set.copyOf(fields);
         copy.clarificationConflicts = Set.copyOf(conflicts);
+        copy.manuallyEditedFields = Set.copyOf(editedFields);
         return copy;
     }
 
@@ -184,4 +187,5 @@ public class ShootRequirement {
     public boolean confirmed() { return confirmed; }
     public Set<String> reviewFields() { return reviewFields == null ? Set.of() : reviewFields; }
     public Set<String> clarificationConflicts() { return clarificationConflicts == null ? Set.of() : clarificationConflicts; }
+    public Set<String> manuallyEditedFields() { return manuallyEditedFields == null ? Set.of() : manuallyEditedFields; }
 }
