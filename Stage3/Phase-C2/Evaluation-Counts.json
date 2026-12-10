@@ -1,0 +1,64 @@
+{
+  "unique": {
+    "ERROR": 16,
+    "PASS": 19,
+    "FAIL": 4,
+    "NOT_EXECUTED": 1
+  },
+  "local_physical": {
+    "ERROR": 60,
+    "PASS": 18,
+    "FAIL": 3
+  },
+  "local_channel": {
+    "live": 71,
+    "no-model": 3,
+    "fixture": 7
+  },
+  "local_started_by_channel": {
+    "live": 42,
+    "fixture": 7,
+    "no-model": 3
+  },
+  "local_logical_started": 52,
+  "local_physical_replacements": 29,
+  "local_inputs_retained": 499,
+  "local_duration_attempt_seconds": 472,
+  "unexpected_provider_error_attempts": 61,
+  "live_model_spans": 146,
+  "live_tool_spans": 14,
+  "live_tokens": {
+    "gen_ai.usage.input_tokens": {
+      "record_count": 0,
+      "sum": null
+    },
+    "gen_ai.usage.output_tokens": {
+      "record_count": 0,
+      "sum": null
+    }
+  },
+  "hosted_model_spans": 41,
+  "hosted_tokens": {
+    "gen_ai.usage.input_tokens": {
+      "record_count": 0,
+      "sum": null
+    },
+    "gen_ai.usage.output_tokens": {
+      "record_count": 0,
+      "sum": null
+    }
+  },
+  "hosted_inputs_retained": 118,
+  "hosted_duration_attempt_seconds": 3088,
+  "hosted_attempts": 14,
+  "hosted_generated": 12,
+  "hosted_judge": {
+    "issue": 9,
+    "pass": 1
+  },
+  "hosted_complete": 10,
+  "hosted_independent": {
+    "FAIL": 3,
+    "ERROR": 7
+  }
+}

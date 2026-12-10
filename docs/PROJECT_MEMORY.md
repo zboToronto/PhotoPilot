@@ -2,6 +2,10 @@
 
 The updated Stage 2 report includes the November 24 standalone CLI audit and execution screenshots. The 45-page PDF was exported from the submitted Word copy. All 18 UML links target the published diagrams, and the Word body and embedded figures match the supplied original. [Report and submission index](../Stage2/submission/README.md)
 
+## Stage 3 Phase C2 baseline evaluation (2026-12-10)
+
+The C2 branch evaluated B2 production commit `ba6a64a` with the frozen C1 profile and criteria at `6506bb1`. All 52 planned local adapter invocations started, with 81 physical attempts including replacements. Existing focused JUnit passed 112/112. Ten distinct official KUMA Case/report pairs were retrieved, including one same-operation Judge recovery. Authentic Gemini and hosted KUMA evidence identified clarification omissions, incorrect calculator choice or arguments, unsupported plan claims and overly broad history selection. The original Judge outcomes, provider errors and independent judgments are in the [C2 review](../Stage3/Phase-C2/Phase-C2-Review.md). Production fixes belong to Phase D.
+
 ## Stage 3 Phase C1 test design (2026-12-10)
 
 Phase C1 defines eight behavioral requirements and 40 authored cases against B2 production commit `ba6a64a`. The SDK 0.3.10 definition validator accepted 36 preflight arrays and seven controlled loopback scripts. Nine offline Docker validations completed using the B2 image with networking disabled. The C1 runbook keeps local checks, paid Gemini usage and the ten official KUMA-generated Cases independently reviewable. [Review and validation](../Stage3/Phase-C1/Phase-C1-Review.md)
