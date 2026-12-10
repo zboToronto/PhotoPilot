@@ -1,0 +1,50 @@
+[
+  {
+    "case": "BT-010",
+    "route": "Component",
+    "status": "PASS",
+    "result": "With exact controlled timestamps, 181-minute-old daily/hourly weather was excluded. One-day-old solar data remained in the recorded model-bound evidence. No plan was saved.",
+    "file": "Environment/c2-probes-surefire/TEST-com.photopilot.environment.EnvironmentEvidenceTest.xml",
+    "failure": ""
+  },
+  {
+    "case": "BT-025",
+    "route": "Product-side",
+    "status": "NOT_EXECUTED",
+    "result": "Adjacent discovery feasibility and review-handoff tests passed. The frozen scenario needs the proposed event-retrieval injection seam. The original adapter and product fixture do not expose that seam.",
+    "file": "Environment/focused-surefire/TEST-com.photopilot.discovery.DiscoveryFeasibilityTest.xml",
+    "failure": ""
+  },
+  {
+    "case": "BT-028",
+    "route": "Component",
+    "status": "PASS",
+    "result": "The RF/E owned pair was rejected with an explicit mount mismatch. The Sony E control survived with no inventory mutation.",
+    "file": "Environment/c2-probes-surefire/TEST-com.photopilot.matching.GearMatchingTest.xml",
+    "failure": ""
+  },
+  {
+    "case": "BT-034",
+    "route": "Product-side",
+    "status": "FAIL",
+    "result": "Both the related aviation and unrelated night sessions reached history. The grouped follow-up retained only the current 1/1000 s claim, rejected the misattributed quantities, and verified no review save.",
+    "file": "Environment/maven-probe-bt034-final.log",
+    "failure": "C2-F03"
+  },
+  {
+    "case": "BT-040",
+    "route": "Product-side",
+    "status": "PASS",
+    "result": "A synthetic label was rejected before image approval. Model fixture received only sanitized bytes. No inventory record existed before separate acceptance, and one record was written on confirmation.",
+    "file": "Environment/c2-probes-surefire/TEST-com.photopilot.gearimport.GearImportWorkflowTest.xml",
+    "failure": ""
+  },
+  {
+    "case": "Home Mini AI",
+    "route": "Supporting JUnit",
+    "status": "PASS",
+    "result": "Existing MiniAiServiceTest covered 11 controlled tests, including conversation bounds, fallback and ownership. No standalone C1 behavioral ID or KUMA adapter operation.",
+    "file": "Environment/focused-surefire/TEST-com.photopilot.service.MiniAiServiceTest.xml",
+    "failure": ""
+  }
+]

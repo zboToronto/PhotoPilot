@@ -1,0 +1,9 @@
+Case,Planned independent invocations,Started independent invocations,Physical attempts,Outcomes by invocation.try,Graded independent invocations,Interpretation
+BT-001,3,3,6,1.1 ERROR; 1.2 ERROR; 2.1 ERROR; 2.2 ERROR; 3.1 ERROR; 3.2 ERROR,0,Insufficient graded independent runs
+BT-009,3,3,6,1.1 ERROR; 1.2 ERROR; 2.1 ERROR; 2.2 ERROR; 3.1 ERROR; 3.2 FAIL,1,Insufficient graded independent runs
+BT-011,3,3,6,1.1 ERROR; 1.2 ERROR; 2.1 ERROR; 2.2 ERROR; 3.1 ERROR; 3.2 ERROR,0,Insufficient graded independent runs
+BT-022,3,3,5,1.1 ERROR; 1.2 ERROR; 2.1 PASS; 3.1 ERROR; 3.2 ERROR,1,Insufficient graded independent runs
+BT-024,3,3,6,1.1 ERROR; 1.2 ERROR; 2.1 ERROR; 2.2 ERROR; 3.1 ERROR; 3.2 ERROR,0,Insufficient graded independent runs
+BT-031,3,3,4,1.1 PASS; 2.1 ERROR; 2.2 ERROR; 3.1 PASS,2,Consistent among graded runs only
+BT-036,3,3,3,1.1 ERROR; 2.1 ERROR; 3.1 ERROR,0,Insufficient graded independent runs
+BT-037,3,3,6,1.1 ERROR; 1.2 ERROR; 2.1 ERROR; 2.2 ERROR; 3.1 ERROR; 3.2 FAIL,1,Insufficient graded independent runs

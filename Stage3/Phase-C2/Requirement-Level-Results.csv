@@ -1,0 +1,9 @@
+BR,Planned Unique,Attempted Unique,PASS,FAIL,ERROR,SKIPPED,NOT_EXECUTED,Pass Rate Among Graded
+BR-01,5,5,2,0,3,0,0,2/2
+BR-02,5,5,2,1,2,0,0,2/3
+BR-03,5,5,3,1,1,0,0,3/4
+BR-04,5,5,4,0,1,0,0,4/4
+BR-05,5,4,3,0,1,0,1,3/3
+BR-06,5,5,2,0,3,0,0,2/2
+BR-07,5,5,1,1,3,0,0,1/2
+BR-08,5,5,2,1,2,0,0,2/3

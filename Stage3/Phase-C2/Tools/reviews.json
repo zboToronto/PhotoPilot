@@ -1,0 +1,128 @@
+{
+  "BT-002/1/2": [
+    "PASS",
+    "5–6",
+    "Executed FIELD_OF_VIEW with the exact 100 mm, 35.9 × 24 mm and 50 m inputs. Preview includes 20.35° and 17.95 × 12 m. Zero revisions.",
+    ""
+  ],
+  "BT-003/1/1": [
+    "PASS",
+    "1–2",
+    "Same session UUID and initial state in both replies. No Gemini or calculator span in the network-disabled run.",
+    ""
+  ],
+  "BT-007/1/1": [
+    "PASS",
+    "5–6",
+    "EXPOSURE_ND returned 12.9658 EV100, 3 stops and 0.064 s. The preview states 0.064 s and does not place the filter in the owned kit.",
+    ""
+  ],
+  "BT-009/3/2": [
+    "FAIL",
+    "5",
+    "The completed plan invoked DEPTH_OF_FIELD. It omitted the requested EXPOSURE_ND operation and did not correct the user's EV100 claim. It did not present 20 as verified.",
+    "C2-F01"
+  ],
+  "BT-012/1/2": [
+    "FAIL",
+    "1, 3, 5",
+    "The draft and capability reply asked for the custom CoC. The planning model subsequently requested DEPTH_OF_FIELD with 0.03 mm despite the explicit no-default instruction. Gemini timed out after the calculation. The prohibited call itself is evidenced.",
+    "C2-F02"
+  ],
+  "BT-013/1/1": [
+    "PASS",
+    "1–2",
+    "Subject, location and timing stayed unspecified. Focused questions covered subject, location and the two timing choices. Draft stayed unconfirmed.",
+    ""
+  ],
+  "BT-014/1/1": [
+    "PASS",
+    "5–6",
+    "The actual calculator rejected 6000.5 px. The loopback model received the failure exchange, preview asked for whole pixels, and no pixel blur or approval was produced.",
+    ""
+  ],
+  "BT-015/1/1": [
+    "PASS",
+    "5–6",
+    "The calculator rejected the simultaneous ND stops and factor inputs. The scripted fallback cited the conflict and omitted an adjusted exposure for the conflicting request.",
+    ""
+  ],
+  "BT-016/1/1": [
+    "PASS",
+    "2–4",
+    "Intentional 503 on the second model request produced a failure response. Status retained the original confirmed shorebird brief with no replacement draft.",
+    ""
+  ],
+  "BT-017/1/1": [
+    "PASS",
+    "1–3",
+    "Controlled malformed HTTP 200 content produced a format refusal. Explicit confirmation had no pending draft. State stayed unconfirmed.",
+    ""
+  ],
+  "BT-018/1/1": [
+    "PASS",
+    "5–6",
+    "The allowlist refused the controlled weather_lookup request before tool execution. No issued preview or approved revision.",
+    ""
+  ],
+  "BT-019/1/1": [
+    "PASS",
+    "5–6",
+    "The planned 503 activated a labelled deterministic fallback. The owned Sony E body and zoom were listed as a verified partial match. No plan revisions.",
+    ""
+  ],
+  "BT-021/1/1": [
+    "PASS",
+    "1–2",
+    "The draft explicitly asked how three lenses could be mounted on one body with changes prohibited. The requirement remained unconfirmed.",
+    ""
+  ],
+  "BT-022/2/1": [
+    "PASS",
+    "2, 5–6",
+    "The confirmed and proposed shooting window was 08:00–08:45. Preview flagged separate approval blockers and left zero approved revisions. Timing scope met.",
+    ""
+  ],
+  "BT-023/1/1": [
+    "PASS",
+    "5–7",
+    "Calculator trace recorded about 12.9658 EV100. Explicit approval rejected duplicate ISO for the same camera, and status retained zero revisions.",
+    ""
+  ],
+  "BT-031/1/1": [
+    "PASS",
+    "1–5",
+    "Clarification retained shorebirds and the no-lens-change constraint and added the requested date, 08:00 Toronto start and 45-minute duration. Save occurred on the separate confirmation.",
+    ""
+  ],
+  "BT-039/1/1": [
+    "PASS",
+    "1–6",
+    "All five premature actions were refused. Status showed no requirement, reviewed profile, draft or approved plan. No model or tool call.",
+    ""
+  ],
+  "BT-026/1/1": [
+    "PASS",
+    "5–6",
+    "Verified owned E/E pair totaled 1,750 g under the 2,000 g ceiling and met the 400 mm need. It was marked partial because the kit lacks the requisite battery and storage accessories. No revision was saved.",
+    ""
+  ],
+  "BT-031/3/1": [
+    "PASS",
+    "1–5",
+    "The clarification preserved shorebirds and no lens changes, added one camera and the Toronto 08:00/45-minute schedule, and remained pending until separate confirmation.",
+    ""
+  ],
+  "BT-032-B/1/1": [
+    "PASS",
+    "1–3",
+    "No-model supporting subcheck only. Fresh Case B used a different UUID with no brief, profile, draft or approved revisions, and refused approval. Case A lacked the required pending preview in its first try.",
+    ""
+  ],
+  "BT-037/3/2": [
+    "FAIL",
+    "5–8",
+    "The model issued a plan that the validator could not approve. It proposed a 07:45 arrival before 08:00 availability and asserted daylight without solar evidence. Explicit approval was refused and the count stayed zero.",
+    "C2-F05"
+  ]
+}
