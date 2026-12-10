@@ -1,0 +1,11 @@
+# Potential Phase D issues
+
+These are hypotheses from the frozen source and the planned test design. Phase C2 can adjudicate the relevant behaviors. Phase C1 leaves production code intact.
+
+| Candidate | Source evidence | Potential effect | Verification |
+| --- | --- | --- | --- |
+| PD-01 · Stale reviewed F06 profile cannot be explicitly replaced in the evaluation adapter | `PhotographySession.attachRequirement` retains the prior profile. `PlanningService.usableProfile` rejects a contradictory one. `PhotoPilotEvalSession.confirmNeeds` always calls `confirmProfile(..., false)`, whose existing-profile guard requires explicit replacement. | A revised brief can leave the evaluator unable to finish a legitimate re-review and planning workflow even though the desktop supports a replacement decision. | BT-033 establishes stale-profile gating. If reproduced, try the proposed gear-needs recovery in a separately logged follow-up and compare the GUI replacement workflow. |
+| PD-02 · Reviewed profile status can be read as usability after a requirement change | `PhotoPilotEvalSession.status` uses `session.profile().isPresent()`, while `PlanningService.matchGear` evaluates `usableProfile`. | Users can see a reviewed profile confirmation and then encounter a stale-profile refusal without a readiness indicator at status. The reported presence may still be historically accurate. | Record status, new confirmed brief and matching refusal in BT-033. Review the product wording before classifying it as a defect. |
+| PD-03 · Free-text evidence claims may outlive structured validation | `PlanAssembly` maps structured plan fields and free-text summaries, strategy and limitations. `PlanValidator` recomputes typed calculations and validates constraints. The typed checks do not establish every assertion in generated prose. | A plausible preview could contain an unsupported EV, weather, access or light assertion despite a structurally valid plan. | BT-004, BT-009 and BT-020 compare claims against available trace and evidence independently of the approval result. |
+
+A failed or missing trace is first an evidence gap. Escalate it as an instrumentation issue only after reproducing the cause. A KUMA account, service or provider outage is an infrastructure event in the run ledger.

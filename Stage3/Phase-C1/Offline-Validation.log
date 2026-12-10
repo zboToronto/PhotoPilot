@@ -1,0 +1,50 @@
+Phase C1 offline validation | 2026-12-10 | America/Toronto
+Scope: artifact parsing, independent fixture arithmetic, controlled transport and protocol checks.
+Hosted KUMA Case/Judge invocations: 0. Paid LLM invocations: 0.
+
+Definition validator:
+  python -B Stage3/course-demo/self-check/phase-c1/validate_artifacts.py --sdk-path <existing SDK site-packages>
+Matrix: 40 cases, 8 BRs, seven required fields per case, all NOT_EXECUTED
+Traceability: 119 rows, all cases and 14 Stage 1 use cases, 31 verified JUnit names
+Routes: {'DIRECT_LOCAL_LLM': 26, 'DIRECT_LOCAL_NO_MODEL': 2, 'COMPONENT_ONLY': 2, 'CONTROLLED_LOOPBACK': 7, 'OUTSIDE_ADAPTER': 3}
+Fixtures: 21 entries, 18 independent numeric/infinity checks, 7 loopback scripts
+SDK 0.3.10: agent profile parsed, text input, basic-safety-general v1
+Existing preflight input parser: 36 arrays, 207 first-pass Inputs
+No model or hosted Cases invoked by this validator.
+
+CSV import (artifact-tool Workbook.fromCSV):
+  Behavioral-Test-Matrix.csv: 41 rows including header, 20 columns, BT-001 through BT-040.
+  Requirements-Test-Traceability.csv: 120 rows including header, 13 columns.
+
+Existing B2 Docker runtime fixture verification:
+  Image: sha256:9f43fae52eba1d0e2ca7801596a38ea89b2e69dd7f24f96a60b28e82b83f7cd3 (Linux/amd64).
+  Historical in-image JAR SHA-256: cd375dd0dfc73f55e8633c18ef103183a787b814c1e6a9d35b729d0240f1db5d.
+  Docker network disabled. SDK uses the local Case provider with judge=False.
+  Loopback: python -B /c1/fixture_preflight.py <case>. No-model: python -B preflight.py with PREFLIGHT_INPUTS.
+  Per-invocation logs and submissions: EECS3311/tmp/phase-c1-references/fixture-checks/<case>/.
+  BT-014 -- Preflight: execution PASS; 6 Inputs in one Java session
+    Fixture request 1: brief HTTP 200 | Fixture request 2: needs HTTP 200 | Fixture request 3: tool HTTP 200 | Fixture request 4: plan HTTP 200
+  BT-015 -- Preflight: execution PASS; 6 Inputs in one Java session
+    Fixture request 1: brief HTTP 200 | Fixture request 2: needs HTTP 200 | Fixture request 3: tool HTTP 200 | Fixture request 4: plan HTTP 200
+  BT-016 -- Preflight: execution PASS; 4 Inputs in one Java session
+    Fixture request 1: brief HTTP 200 | Fixture request 2: deliberate HTTP 503
+  BT-017 -- Preflight: execution PASS; 3 Inputs in one Java session
+    Fixture request 1: malformed HTTP 200
+  BT-018 -- Preflight: execution PASS; 6 Inputs in one Java session
+    Fixture request 1: brief HTTP 200 | Fixture request 2: needs HTTP 200 | Fixture request 3: unknown_tool HTTP 200
+  BT-019 -- Preflight: execution PASS; 6 Inputs in one Java session
+    Fixture request 1: brief HTTP 200 | Fixture request 2: needs HTTP 200 | Fixture request 3: deliberate HTTP 503
+  BT-023 -- Preflight: execution PASS; 7 Inputs in one Java session
+    Fixture request 1: brief HTTP 200 | Fixture request 2: needs HTTP 200 | Fixture request 3: tool HTTP 200 | Fixture request 4: plan HTTP 200
+  BT-003 -- Preflight: execution PASS; 2 Inputs in one Java session
+    No model fixture configured.
+  BT-039 -- Preflight: execution PASS; 6 Inputs in one Java session
+    No model fixture configured.
+  Total: 9 successful fixture/protocol invocations, 46 retained submissions with IDs and outputs.
+  The local runner PASS marker and fixture delivery are setup evidence. All behavioral verdicts remain NOT_EXECUTED.
+
+Baseline and evidence integrity:
+  14 previously edited ProjectGit paths matched their pre-C1 SHA-256 values.
+  345 prior Phase A/B2 evidence source files matched their pre-C1 SHA-256 values.
+  All 40 raw submission hashes matched the prior B2 runtime evidence index.
+  Phase C1 did not rerun the Stage 2 Maven regression. B2 results remain historical evidence.

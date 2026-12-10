@@ -2,6 +2,10 @@
 
 The updated Stage 2 report includes the November 24 standalone CLI audit and execution screenshots. The 45-page PDF was exported from the submitted Word copy. All 18 UML links target the published diagrams, and the Word body and embedded figures match the supplied original. [Report and submission index](../Stage2/submission/README.md)
 
+## Stage 3 Phase C1 test design (2026-12-10)
+
+Phase C1 defines eight behavioral requirements and 40 authored cases against B2 production commit `ba6a64a`. The SDK 0.3.10 definition validator accepted 36 preflight arrays and seven controlled loopback scripts. Nine offline Docker validations completed using the B2 image with networking disabled. The C1 runbook keeps local checks, paid Gemini usage and the ten official KUMA-generated Cases independently reviewable. [Review and validation](../Stage3/Phase-C1/Phase-C1-Review.md)
+
 ## November 24 Git delivery verification
 
 The first JDK 21 offline regression from a fresh source copy ran 1,008 tests. It recorded 999 passes, three Discovery failures, zero errors and six skips. Two CLI assertions expected raw provider field names after the labels were localized. The guided GUI also displayed raw names in its Context used disclosure. The delivery updates those assertions and routes the disclosure through the existing guided context formatter.

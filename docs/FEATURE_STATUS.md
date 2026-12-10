@@ -1,5 +1,7 @@
 # Stage 1 feature status
 
+Stage 3 Phase C1 maps behavioral coverage to F01–F11 and all 14 Stage 1 use cases. The evaluation adapter directly exercises F03, F06, F07 and F10, with F08 available through F10. F09 has missing-evidence coverage through F10. Discovery, photo import, EXIF review and Home Mini AI require product-side checks. [Coverage and testability](../Stage3/Phase-C1/Known-Limitations.md)
+
 The Stage 2 report now includes the November 24 CLI audit. The audit records signed-out visibility of F01–F11 video filenames. Per-feature links or timestamps and playback verification remain outstanding. [Report and submission index](../Stage2/submission/README.md)
 
 November 24 delivery verification covered 1,008 tests in the initial full run. The three Discovery failures were addressed and all 59 affected tests passed on rerun. Packaging and the GUI startup smoke test passed. [Results and scope](PROJECT_MEMORY.md#november-24-git-delivery-verification)
