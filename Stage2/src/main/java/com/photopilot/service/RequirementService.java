@@ -141,20 +141,16 @@ public class RequirementService {
     private static ShootRequirement mergeClarification(ShootRequirement current, ShootRequirement changed) {
         Set<String> review = new TreeSet<>(current.reviewFields());
         review.remove(ShootRequirement.CLARIFICATION_PENDING);
-        review.remove(ShootRequirement.CLARIFICATION_CONFLICT);
-        var previous = RequirementExtraction.from(current);
-        var update = RequirementExtraction.from(changed);
-        JsonObject values = JSON.toJsonTree(update).getAsJsonObject();
-        values.remove("flaggedFields");
-        values.remove("clarificationQuestions");
-        values.entrySet().stream().filter(entry -> !entry.getValue().isJsonNull()
-            && (!entry.getValue().isJsonArray() || !entry.getValue().getAsJsonArray().isEmpty())
-            && (!entry.getValue().isJsonPrimitive() || !entry.getValue().getAsString().isBlank()))
-            .forEach(entry -> review.remove(RequirementExtraction.SCHEMA_NAMES.getOrDefault(entry.getKey(), entry.getKey())));
+        var conflicts = new TreeSet<>(current.clarificationConflicts());
+        var previous = facts(current);
+        var stated = statedFields(previous);
+        var supplied = statedFields(facts(changed));
         var flags = changed.reviewFields();
+        review.removeAll(supplied);
         review.addAll(flags);
-        if (!flags.isEmpty() || current.reviewFields().contains(ShootRequirement.CLARIFICATION_CONFLICT) && !review.isEmpty())
-            review.add(ShootRequirement.CLARIFICATION_CONFLICT);
+        conflicts.removeAll(supplied);
+        flags.stream().filter(field -> stated.contains(field) || supplied.contains(field)
+            || current.clarificationConflicts().contains(field)).forEach(conflicts::add);
 
         Optional<LocalDate> date = clarified("date", current.date(), changed.date(), flags);
         Optional<ZonedDateTime> time = flags.contains("date") || flags.contains("time") ? Optional.empty()
@@ -174,18 +170,24 @@ public class RequirementService {
             flags.contains("priorities") ? changed.priorities() : mergedMap(current.priorities(), changed.priorities()),
             flags.contains("constraints") ? changed.fixedConstraints() : mergedMap(current.fixedConstraints(), changed.fixedConstraints()),
             changed.clarificationQuestions(), false);
-        if (flags.isEmpty() && sameFacts(previous, RequirementExtraction.from(merged)))
+        if (conflicts.isEmpty() && previous.equals(facts(merged)))
             review.add(ShootRequirement.CLARIFICATION_PENDING);
-        return merged.withReviewFields(review);
+        return merged.withReviewFields(review, conflicts);
     }
 
-    private static boolean sameFacts(RequirementExtraction before, RequirementExtraction after) {
-        JsonObject a = JSON.toJsonTree(before).getAsJsonObject(), b = JSON.toJsonTree(after).getAsJsonObject();
-        for (String key : List.of("flaggedFields", "clarificationQuestions")) {
-            a.remove(key);
-            b.remove(key);
-        }
-        return a.equals(b);
+    private static JsonObject facts(ShootRequirement draft) {
+        var values = JSON.toJsonTree(RequirementExtraction.from(draft)).getAsJsonObject();
+        values.remove("flaggedFields");
+        values.remove("clarificationQuestions");
+        return values;
+    }
+
+    private static Set<String> statedFields(JsonObject facts) {
+        return facts.entrySet().stream().filter(entry -> !entry.getValue().isJsonNull()
+            && (!entry.getValue().isJsonArray() || !entry.getValue().getAsJsonArray().isEmpty())
+            && (!entry.getValue().isJsonPrimitive() || !entry.getValue().getAsString().isBlank()))
+            .map(entry -> RequirementExtraction.SCHEMA_NAMES.getOrDefault(entry.getKey(), entry.getKey()))
+            .collect(java.util.stream.Collectors.toUnmodifiableSet());
     }
 
     private static <T> Optional<T> clarified(String field, Optional<T> current, Optional<T> changed, Set<String> flags) {

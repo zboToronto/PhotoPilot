@@ -17,7 +17,6 @@ public class ShootRequirement {
     public static final int MAX_CAMERAS = 10, MAX_PRIORITY_RANK = 10, MAX_TEXT = 500, MAX_ORIGINAL_TEXT = 8000;
     public static final Duration MAX_DURATION = Duration.ofDays(14);
     public static final String CLARIFICATION_PENDING = "clarificationPending";
-    public static final String CLARIFICATION_CONFLICT = "clarificationConflict";
     public static final double MAX_WEIGHT_GRAMS = 100_000;
     /** Editable field names shared by validation findings, review hints, GUI and CLI. */
     public static final List<String> FIELDS = List.of("subject", "goals", "date", "time", "timeWindow", "location", "duration",
@@ -42,6 +41,8 @@ public class ShootRequirement {
     private boolean confirmed;
     /** Draft-only review hints (ambiguous/contradictory fields); never persisted. */
     private transient Set<String> reviewFields = Set.of();
+    /** Conflicts with existing reviewed facts require correction before confirmation. */
+    private transient Set<String> clarificationConflicts = Set.of();
 
     /** Original Stage 1 constructor: every value given here counts as specified. */
     public ShootRequirement(String originalText, String subject, List<String> goals, Optional<ZonedDateTime> time, Optional<GeoLocation> location, Duration duration, int cameraCount, boolean lensChangesAllowed, Optional<Double> maxWeightGrams, List<String> gearConstraints, Map<String, Integer> priorities, Map<String, String> fixedConstraints, List<String> clarificationQuestions, boolean confirmed) {
@@ -127,7 +128,7 @@ public class ShootRequirement {
     /** Validated, explicitly confirmed copy. Clarification state belongs to the draft and is cleared. */
     public Result<ShootRequirement> confirm() {
         if (reviewFields().contains(CLARIFICATION_PENDING)) return Result.failureKey("requirement.error.clarificationPending");
-        if (reviewFields().contains(CLARIFICATION_CONFLICT)) return Result.failureKey("requirement.error.clarificationConflict");
+        if (!clarificationConflicts().isEmpty()) return Result.failureKey("requirement.error.clarificationConflict");
         var valid = validate();
         if (!valid.isSuccess()) return valid;
         return Result.success(new ShootRequirement(originalText, subject, goals, time, date, timeWindow, location, duration,
@@ -141,9 +142,14 @@ public class ShootRequirement {
     }
 
     public ShootRequirement withReviewFields(Set<String> fields) {
+        return withReviewFields(fields, clarificationConflicts());
+    }
+
+    public ShootRequirement withReviewFields(Set<String> fields, Set<String> conflicts) {
         var copy = new ShootRequirement(originalText, subject, goals, time, date, timeWindow, location, duration, cameraCount,
             lensChangesAllowed, maxWeightGrams, portability, gearConstraints, priorities, fixedConstraints, clarificationQuestions, confirmed);
         copy.reviewFields = Set.copyOf(fields);
+        copy.clarificationConflicts = Set.copyOf(conflicts);
         return copy;
     }
 
@@ -177,4 +183,5 @@ public class ShootRequirement {
     public List<String> clarificationQuestions() { return clarificationQuestions; }
     public boolean confirmed() { return confirmed; }
     public Set<String> reviewFields() { return reviewFields == null ? Set.of() : reviewFields; }
+    public Set<String> clarificationConflicts() { return clarificationConflicts == null ? Set.of() : clarificationConflicts; }
 }

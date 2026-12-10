@@ -154,6 +154,26 @@ class RequirementWorkflowTest {
         assertTrue(ok(app.facade().planning().confirm(session.id(), repaired)).confirmed());
     }
 
+    @Test void clarifiedDateAndDurationCanBeConfirmedWithAnOptionalLocationStillUnknown() {
+        var session = session();
+        gemini.reply(output("""
+            {"subject":"shorebirds","lensChangesAllowed":false,"flaggedFields":["date","location"]}
+            """));
+        var draft = ok(app.facade().parse(session.id(), "Photograph shorebirds with no lens changes."));
+        gemini.reply(output("""
+            {"date":"2027-05-16","startTime":"08:00","durationMinutes":45,"cameraCount":1,
+             "flaggedFields":["location"],"clarificationQuestions":["Where will you be taking these photographs?"]}
+            """));
+        var reviewed = ok(app.facade().planning().clarify(session.id(), draft,
+            "May 16, 2027 at 08:00 America/Toronto for 45 minutes. Use one camera."));
+        assertEquals(Set.of("location"), reviewed.reviewFields());
+        var saved = ok(app.facade().planning().confirm(session.id(), reviewed));
+        assertEquals("shorebirds", saved.subject());
+        assertEquals(Optional.of(false), saved.lensChangesAllowed());
+        assertEquals(Optional.of(Duration.ofMinutes(45)), saved.duration());
+        assertTrue(saved.location().isEmpty());
+    }
+
     @Test void conflictingClarificationLeavesTheAffectedFieldUnresolvedUntilCorrected() {
         var session = session();
         gemini.reply(output("{\"subject\":\"Airshow\",\"cameraCount\":1,\"lensChangesAllowed\":false}"));

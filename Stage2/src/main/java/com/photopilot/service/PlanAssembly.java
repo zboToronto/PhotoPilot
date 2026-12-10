@@ -61,7 +61,7 @@ final class PlanAssembly {
            timing.windowsFrom and timing.windowsUntil are given (the confirmed start time and duration), every window must
            also lie between them; only an arrival may be earlier, still inside the availability. The sum of all
            window durations must not exceed timing.maxTotalWindowMinutes: choose the best part of the availability for the
-           subject instead of filling it, and express arrival or setup as a window's arrival time, never as a window. Use
+           subject instead of filling it, and express arrival or setup as a window's arrival time, never as a window.
            omit arrival when there is no valid preparation time inside availability (the application uses the window start).
            Set light to "mixed" and describe light as unverified when environment.sun is missing or empty. In that
            situation do not describe the conditions, strategy or summary as daylight, golden hour or any known light.
