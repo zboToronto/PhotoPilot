@@ -43,11 +43,14 @@ final class PlanAssembly {
            lenses to camera bodies using gear labels (G1, G2, ...) of the chosen candidate only. When lens changes are to be
            avoided, mount every lens. Never mention equipment that is not in the chosen candidate.
         3. Fixed constraints are final. Never relax or reinterpret them; if they cannot all be met, explain in limitations.
-        4. Numbers: for depth of field, hyperfocal distance, field of view, exposure/ND, storage or battery estimates use the
-           calculation tool instead of computing yourself, and quote only numbers from tool results or the calculations
-           evidence. Before finishing, request DEPTH_OF_FIELD for the main telephoto focal length and aperture you recommend
-           at a representative subject distance, and state that assumed distance (and any other assumption you pass to a
-           tool, for example an estimated shot count) in limitations.
+        4. Use the calculation tool for specifically requested calculations. Use EXPOSURE_ND for camera exposure value,
+           ISO-normalized EV100 and ND-adjusted shutter time; use DEPTH_OF_FIELD for focus limits, HYPERFOCAL for the
+           hyperfocal distance, FIELD_OF_VIEW for angle or framing, and MOTION_BLUR for subject movement on the sensor.
+           Do not substitute a different operation. Keep explicit inputs, compare any user-claimed answer against the
+           tool, and quote only its results or the application calculations. Ask about ambiguous operations or missing
+           required inputs. Never infer a custom circle of confusion from a camera model. If the user authorizes a
+           sensor-based CoC estimate and the sensor dimensions are known, state the convention and input value.
+           Explain unsupported requests in limitations without claiming verification.
         5. settings: starting values or ranges with units (shutterSpeed like 1/1000-1/2000 s, aperture like f/5.6-f/8,
            iso like 100-3200, exposureCompensation like -1/3 EV, focalLength in mm). An aperture must not be wider than the
            mounted lens's maxAperture. camera is a camera gear label or "all". They are starting points to adjust on site,
@@ -59,7 +62,10 @@ final class PlanAssembly {
            also lie between them; only an arrival may be earlier, still inside the availability. The sum of all
            window durations must not exceed timing.maxTotalWindowMinutes: choose the best part of the availability for the
            subject instead of filling it, and express arrival or setup as a window's arrival time, never as a window. Use
-           light "mixed" unless the sun evidence supports the category. When environment evidence is present, cite its
+           omit arrival when there is no valid preparation time inside availability (the application uses the window start).
+           Set light to "mixed" and describe light as unverified when environment.sun is missing or empty. In that
+           situation do not describe the conditions, strategy or summary as daylight, golden hour or any known light.
+           When environment evidence is present, cite its
            evidence ids for every window and quote only provider values. Without timing evidence return an empty schedule
            and explain why in limitations.
         8. preparation: practical preparation and precautions for the chosen equipment. checklist: only non-equipment items
@@ -356,7 +362,7 @@ final class PlanAssembly {
         var provisional = new ArrayList<String>();
         if (loadout.isEmpty()) provisional.add(EnglishMessages.text("plan.provisional.noLoadout"));
         var settings = settings(out.settings(), loadout, offers, problems);
-        var windows = windows(out.schedule(), timing, problems);
+        var windows = windows(out.schedule(), timing, problems, Optional.of(notes));
         var checklist = checklist(out.checklist(), notes);
         var priorities = new ArrayList<String>(); var tradeOffs = new ArrayList<String>();
         priorities(out.shotPriorities(), priorities, tradeOffs);
@@ -389,7 +395,8 @@ final class PlanAssembly {
                 loadout.ifPresent(l -> commands.add(new ReplaceLoadoutCommand(l, notes)));
             }
         }
-        if (sections.contains("schedule")) commands.add(new ReviseScheduleCommand(windows(change.schedule(), timing, problems)));
+        if (sections.contains("schedule"))
+            commands.add(new ReviseScheduleCommand(windows(change.schedule(), timing, problems, Optional.empty())));
         var strategySections = new LinkedHashSet<String>();
         for (String section : List.of("settings", "strategy", "shotPriorities", "preparation", "checklist")) if (sections.contains(section)) strategySections.add(section);
         if (!strategySections.isEmpty()) {
@@ -442,7 +449,8 @@ final class PlanAssembly {
         }
         return settings;
     }
-    private static List<ShootingWindow> windows(List<PlanGeneration.Window> proposed, Timing timing, List<LocalizedMessage> problems) {
+    private static List<ShootingWindow> windows(List<PlanGeneration.Window> proposed, Timing timing,
+            List<LocalizedMessage> problems, Optional<List<LocalizedMessage>> generationNotes) {
         var windows = new ArrayList<ShootingWindow>();
         if (proposed == null || proposed.isEmpty()) return windows;
         if (timing.zone().isEmpty()) { problems.add(LocalizedMessage.of("plan.violation.noTiming")); return windows; }
@@ -454,10 +462,20 @@ final class PlanAssembly {
             var arrival = Objects.toString(w.arrival(), "").isBlank() ? start : FeasibilityValidator.parseProposed(w.arrival(), zone);
             for (var parsed : List.of(start, end, arrival)) if (!parsed.isSuccess()) parsed.messages().forEach(m -> problems.add(LocalizedMessage.of("plan.violation.window", label, m)));
             if (!start.isSuccess() || !end.isSuccess() || !arrival.isSuccess()) continue;
+            var starts = start.value().orElseThrow();
+            var ends = end.value().orElseThrow();
+            var proposedArrival = arrival.value().orElseThrow();
+            var arrives = proposedArrival;
+            // Without F09, the reviewed brief is the complete availability. A generated preparation time may not extend it.
+            if (generationNotes.isPresent() && timing.source().equals("requirement") && timing.availability()
+                    .filter(available -> proposedArrival.isBefore(available.start()) && available.contains(starts, ends)).isPresent()) {
+                generationNotes.get().add(LocalizedMessage.of("plan.note.arrivalAdjusted", arrives.toLocalTime(), starts.toLocalTime()));
+                arrives = starts;
+            }
             String light = Objects.toString(w.light(), "mixed").strip(), conditions = Objects.toString(w.conditions(), "").strip();
             boolean estimated = timing.environment().isEmpty() || light.equals("goldenHour") || light.equals("blueHour");
             try {
-                windows.add(new ShootingWindow(start.value().orElseThrow(), end.value().orElseThrow(), arrival.value().orElseThrow(),
+                windows.add(new ShootingWindow(starts, ends, arrives,
                     label.isEmpty() ? conditions : conditions.isEmpty() ? label : label + ": " + conditions, estimated, label, light, "",
                     w.evidence() == null ? List.of() : w.evidence().stream().filter(Objects::nonNull).map(String::strip).toList(), List.of()));
             } catch (IllegalArgumentException chronology) { problems.add(LocalizedMessage.of("plan.violation.window", label, LocalizedMessage.of("env.reject.order"))); }

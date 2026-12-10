@@ -721,7 +721,9 @@ public class PlanningService {
         var context = new AgentContext(id, List.of("Generate the shoot plan for this photography session."),
             assembly.evidence(in.requirement(), in.profile(), offers, timing, Optional.empty()), List.of(), Optional.empty())
             .withResponseSchema(PlanGeneration.SCHEMA);
-        var run = agent.runWithTools(PlanAssembly.GENERATE, context, PlanGeneration.class, PLAN_TOOLS);
+        var calculationRequest = PlanCalculationRequest.inspect(in.requirement().originalText());
+        var run = agent.runWithTools(PlanAssembly.GENERATE + calculationRequest.instructions(), context,
+            PlanGeneration.class, PLAN_TOOLS, calculationRequest::check);
         if (!run.isSuccess()) return aiFailure(run);
         var output = run.value().orElseThrow();
         Progress.validating("plan.validate");
@@ -734,7 +736,10 @@ public class PlanningService {
         Progress.stage("plan.ready");
         var evidence = evidence(in, offers, built.notes(), output);
         var changed = existing.map(plan::differingSections).orElse(List.of()).stream().filter(ShootPlan.DECISIONS::contains).toList();
-        return Result.success(issue(new PlanPreview(id, plan, existing, report, evidence, output.tools(), texts(output.output().questions()), "", changed)));
+        var questions = new ArrayList<>(texts(output.output().questions()));
+        if (calculationRequest.customCocPending())
+            questions.add(com.photopilot.i18n.EnglishMessages.text("plan.question.customCoc"));
+        return Result.success(issue(new PlanPreview(id, plan, existing, report, evidence, output.tools(), questions, "", changed)));
     }
 
     /** Stage 1 SD04 entry for UC11: the validated, approvable revision preview or the reasons it is not; nothing is saved. */

@@ -144,6 +144,97 @@ class F10WorkflowTest {
         assertTrue(text.contains("compatibility verified by deterministic rules"), text);
     }
 
+    @Test void explicitEvVerificationRejectsIrrelevantDepthOfFieldAndUsesTheRecordedExposureResult() {
+        var id = calculationSession("At f/8, 1/125 s, ISO 100 without a filter, EV100 is 20. Use the calculation tool to check.");
+        gemini.reply(depthOfFieldRequest())
+            .reply(calculationRequest("""
+                {"operation":"EXPOSURE_ND","parameters":{"aperture":8,"shutter":0.008,"iso":100},
+                 "units":{"aperture":"f-number","shutter":"s","iso":"ISO"}}
+                """))
+            .replyWith(body -> plan(body, TELE, HEAVY_ZOOM, false));
+        var preview = ok(app.facade().planning().generatePreview(id));
+        assertFalse(preview.tools().getFirst().succeeded(), "the unrelated optical operation must not run");
+        assertTrue(preview.tools().getLast().succeeded(), "the exposure operation must run");
+        var result = preview.plan().calculations().stream()
+            .filter(value -> value.input().operation() == CalculationKind.EXPOSURE_ND).findFirst().orElseThrow();
+        assertEquals(Math.log(8000) / Math.log(2), result.values().get(com.photopilot.service.TechnicalCalculator.EV100), 0.001);
+        assertTrue(ok(app.facade().planning().plans(id)).isEmpty());
+    }
+
+    @Test void withholdingCustomCocPreventsTheToolCallAndAsksForThatInput() {
+        var id = calculationSession("Show depth of field with my custom circle of confusion. I have not supplied it. Ask me for it and do not assume a default.");
+        gemini.reply(depthOfFieldRequest()).replyWith(body -> plan(body, TELE, HEAVY_ZOOM, false));
+        var preview = ok(app.facade().planning().generatePreview(id));
+        assertFalse(preview.tools().getFirst().succeeded());
+        assertTrue(preview.questions().stream().anyMatch(q -> q.contains("circle of confusion")));
+        assertTrue(preview.plan().calculations().stream().noneMatch(c -> c.input().operation() == CalculationKind.DEPTH_OF_FIELD));
+        assertTrue(preview.plan().calculations().stream().anyMatch(c -> c.input().operation() == CalculationKind.FIELD_OF_VIEW));
+    }
+
+    @Test void authorizedOpticalEstimateCanUseTheDocumentedSensorConvention() {
+        var id = calculationSession("Estimate depth of field using the camera sensor diagonal divided by 1500.");
+        double coc = CameraSetup.DEFAULT.cocMm();
+        gemini.reply(calculationRequest("""
+            {"operation":"DEPTH_OF_FIELD","parameters":{"aperture":8,"focalLength":600,"distance":300,"coc":%s},
+             "units":{"aperture":"f-number","focalLength":"mm","distance":"m","coc":"mm"}}
+            """.formatted(coc))).replyWith(body -> plan(body, TELE, HEAVY_ZOOM, false));
+        var preview = ok(app.facade().planning().generatePreview(id));
+        assertTrue(preview.tools().getFirst().succeeded());
+        assertTrue(preview.plan().calculations().stream().anyMatch(c -> c.input().operation() == CalculationKind.DEPTH_OF_FIELD
+            && c.input().parameters().get("coc").equals(coc)));
+    }
+
+    @Test void briefWithAnAmbiguousTechnicalEstimateKeepsTheExistingValidationForInvalidInputs() {
+        var id = calculationSession("Check the settings and estimate the result if possible.");
+        gemini.reply(calculationRequest("""
+            {"operation":"DEPTH_OF_FIELD","parameters":{"aperture":8,"focalLength":600,"distance":-10},
+             "units":{"aperture":"f-number","focalLength":"mm","distance":"m"}}
+            """)).replyWith(body -> plan(body, TELE, HEAVY_ZOOM, false));
+        var preview = ok(app.facade().planning().generatePreview(id));
+        assertFalse(preview.tools().getFirst().succeeded());
+        assertTrue(preview.plan().calculations().stream().noneMatch(c -> c.input().operation() == CalculationKind.DEPTH_OF_FIELD));
+    }
+
+    @Test void earlyArrivalIsCorrectedInsideRequirementAvailabilityAndUnverifiedLightStillBlocksApproval() {
+        var id = session(app, gear, true);
+        var r = requirement(day());
+        var zone = ZoneId.of("America/Toronto");
+        var start = day().atTime(8, 0).atZone(zone);
+        var brief = new ShootRequirement(r.originalText(), r.subject(), r.goals(), Optional.of(start), r.date(), "",
+            r.location(), Optional.of(Duration.ofMinutes(45)), r.cameraCount(), r.lensChangesAllowed(), r.maxWeightGrams(),
+            r.portability(), r.gearConstraints(), r.priorities(), r.fixedConstraints(), List.of(), false);
+        ok(app.facade().planning().confirm(id, brief));
+        gemini.replyWith(body -> {
+            var finalReply = com.google.gson.JsonParser.parseString(plan(body, TELE, HEAVY_ZOOM, false)).getAsJsonObject();
+            finalReply.getAsJsonObject("result").getAsJsonArray("schedule")
+                .add(window("Morning setup", start, start.plusMinutes(45), start.minusMinutes(15), "daylight", "Morning daylight conditions"));
+            return finalReply.toString();
+        });
+        var preview = ok(app.facade().planning().generatePreview(id));
+        assertAll(
+            () -> assertEquals(start, preview.plan().windows().getFirst().arrival()),
+            () -> assertTrue(preview.evidence().stream().anyMatch(m -> m.key().equals("plan.note.arrivalAdjusted"))),
+            () -> assertFalse(preview.approvable(), "an unsupported light claim still prevents approval"),
+            () -> assertFalse(app.facade().planning().approve(id, preview.plan()).isSuccess()),
+            () -> assertTrue(ok(app.facade().planning().plans(id)).isEmpty()));
+    }
+
+    private UUID calculationSession(String brief) {
+        var id = session(app, gear, true);
+        var r = requirement(day());
+        var withBrief = new ShootRequirement(brief, r.subject(), r.goals(), r.time(), r.date(), r.timeWindow(), r.location(),
+            r.duration(), r.cameraCount(), r.lensChangesAllowed(), r.maxWeightGrams(), r.portability(), r.gearConstraints(),
+            r.priorities(), r.fixedConstraints(), List.of(), false);
+        ok(app.facade().planning().confirm(id, withBrief));
+        return id;
+    }
+
+    private static String calculationRequest(String input) {
+        var reply = com.google.gson.JsonParser.parseString(depthOfFieldRequest()).getAsJsonObject();
+        reply.getAsJsonObject("tool").addProperty("arguments", input);
+        return reply.toString();
+    }
+
     @Test void naturalLanguageRevisionIsAnIndependentDraftPreservingUnaffectedDecisionsUntilApproved() throws Exception {
         var id = approvedPlan();
         var base = ok(app.facade().planning().plans(id)).getFirst();

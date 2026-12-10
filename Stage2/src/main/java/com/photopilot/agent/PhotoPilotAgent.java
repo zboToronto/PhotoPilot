@@ -77,6 +77,12 @@ public class PhotoPilotAgent {
      * model requests are made.
      */
     public <T> Result<Run<T>> runWithTools(String task, AgentContext context, Class<T> type, Set<String> permittedTools) {
+        return runWithTools(task, context, type, permittedTools, call -> Result.success(call));
+    }
+
+    /** Applies the calling workflow's input restrictions before registry dispatch. */
+    public <T> Result<Run<T>> runWithTools(String task, AgentContext context, Class<T> type, Set<String> permittedTools,
+            java.util.function.Function<ToolCall, Result<ToolCall>> checkRequest) {
         if (task == null || task.isBlank() || context == null || type == null || maxSteps < 1 || context.responseSchema().isBlank())
             return Result.failureKey("ai.error.emptyPrompt");
         var permitted = new LinkedHashSet<>(Objects.requireNonNull(permittedTools));
@@ -115,7 +121,11 @@ public class PhotoPilotAgent {
             if (!permitted.contains(call.toolName())) return Result.failureKey("ai.error.unauthorizedTool", call.toolName());
             Result<String> outcome;
             if (!seen.add(call.fingerprint())) outcome = Result.failureKey("ai.error.repeatedTool", call.toolName());
-            else { Progress.stage("agent.tool", call.toolName()); outcome = tools.execute(call, permitted); }
+            else {
+                var checked = checkRequest.apply(call);
+                if (!checked.isSuccess()) outcome = Result.failure(checked);
+                else { Progress.stage("agent.tool", call.toolName()); outcome = tools.execute(call, permitted); }
+            }
             boolean ok = outcome.isSuccess();
             String text = ok ? outcome.value().orElseThrow() : String.join("; ", outcome.errors());
             request = request.withToolResult(call, ok, text); // appendToolResult on a fresh copy; earlier requests stay unchanged

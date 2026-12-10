@@ -109,7 +109,7 @@ public class PlanValidator {
         loadout(plan, req, context, violations, missing, limitations);
         settings(plan, violations, unverified);
         violations.addAll(calculationProblems(plan));
-        schedule(plan, req, context, violations, unverified, limitations);
+        schedule(plan, req, context, violations, limitations);
         text(plan, violations, unverified);
         if (!plan.provisionalReasons().isEmpty()) plan.provisionalReasons().forEach(reason -> missing.add(LocalizedMessage.of("plan.missing.provisional", reason)));
         return new Report(distinct(violations), distinct(missing), distinct(unverified), distinct(limitations));
@@ -288,7 +288,7 @@ public class PlanValidator {
         return found;
     }
 
-    private void schedule(ShootPlan plan, ShootRequirement req, Context context, List<LocalizedMessage> violations, List<LocalizedMessage> unverified, List<LocalizedMessage> limitations) {
+    private void schedule(ShootPlan plan, ShootRequirement req, Context context, List<LocalizedMessage> violations, List<LocalizedMessage> limitations) {
         var windows = plan.windows();
         if (windows.isEmpty()) return;
         if (windows.size() > MAX_WINDOWS) violations.add(LocalizedMessage.of("plan.violation.tooMany", LocalizedMessage.of("plan.section.schedule"), MAX_WINDOWS));
@@ -320,7 +320,7 @@ public class PlanValidator {
                     if (!available.contains(window.start(), window.end())) violations.add(LocalizedMessage.of("plan.violation.availability", window.label().isBlank() ? window.conditions() : window.label()));
                     if (window.arrival().isBefore(available.start())) violations.add(LocalizedMessage.of("env.reject.arrival"));
                     if (window.duration().compareTo(FeasibilityValidator.MIN_WINDOW) < 0) violations.add(LocalizedMessage.of("env.reject.short", FeasibilityValidator.MIN_WINDOW.toMinutes()));
-                    if (!window.light().equals("mixed")) unverified.add(LocalizedMessage.of("plan.unverified.light", LocalizedMessage.of("plan.light." + window.light())));
+                    if (!window.light().equals("mixed")) violations.add(LocalizedMessage.of("plan.unverified.light", LocalizedMessage.of("plan.light." + window.light())));
                 }
                 limitations.add(LocalizedMessage.of("plan.limit.noEnvironment"));
             }
