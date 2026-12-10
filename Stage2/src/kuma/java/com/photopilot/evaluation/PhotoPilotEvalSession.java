@@ -28,6 +28,8 @@ final class PhotoPilotEvalSession {
     private static final String ACTIONS = "Use Brief: <description>, Clarify: <answers>, confirm brief, "
         + "propose gear needs, confirm gear needs, match owned gear, generate plan, Revise plan: <change>, "
         + "approve plan, reject draft, or status.";
+    private static final Set<String> STANDALONE_ACTIONS = Set.of("status", "confirm brief", "propose gear needs",
+        "confirm gear needs", "match owned gear", "generate plan", "approve plan", "reject draft");
 
     private final PhotoPilotFacade app;
     private final LocalizationService language;
@@ -72,6 +74,8 @@ final class PhotoPilotEvalSession {
             return change.isEmpty() ? "Describe the plan change. " + ACTIONS : preview(change);
         }
         if (input.isEmpty()) return ACTIONS;
+        // A command with a trailing payload is neither a standalone action nor an implicit shoot description.
+        if (STANDALONE_ACTIONS.contains(action.lines().findFirst().orElse("").strip())) return ACTIONS;
         var stored = app.sessions().open(sessionId);
         if (!stored.isSuccess()) return refused(stored);
         if (brief == null && stored.value().orElseThrow().requirements().isEmpty()) return draftBrief(input, false);
