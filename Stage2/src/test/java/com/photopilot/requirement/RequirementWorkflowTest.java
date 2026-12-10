@@ -98,6 +98,78 @@ class RequirementWorkflowTest {
         assertEquals(2, gemini.requests.size(), "blank answers are rejected before any request");
     }
 
+    @Test void partialClarificationsPreserveUnrelatedFieldsAndAnExplicitEditSurvivesRestart() {
+        var session = session();
+        gemini.reply(output("""
+            {"subject":"Songbirds","goals":["Sharp wings"],"location":"Lakeshore Park","lensChangesAllowed":false,
+             "fixedConstraints":[{"name":"handling","value":"handheld"}]}
+            """));
+        var draft = ok(app.facade().parse(session.id(), "Sharp wings on songbirds at Lakeshore Park, handheld, no lens changes."));
+        gemini.reply(output("""
+            {"fixedConstraints":[{"name":"distance","value":"20–30 m"}],"goals":["Blur the background"]}
+            """));
+        var first = ok(app.facade().planning().clarify(session.id(), draft, "They fly 20–30 m away. Also blur the background."));
+        assertAll(() -> assertEquals("Songbirds", first.subject()),
+            () -> assertEquals("Lakeshore Park", first.location().orElseThrow().label()),
+            () -> assertEquals(Optional.of(false), first.lensChangesAllowed()),
+            () -> assertEquals(Map.of("distance", "20–30 m", "handling", "handheld"), first.fixedConstraints()),
+            () -> assertEquals(List.of("Sharp wings", "Blur the background"), first.goals()));
+        gemini.reply(output("""
+            {"fixedConstraints":[{"name":"distance","value":"10 m"}],"cameraCount":1}
+            """));
+        var second = ok(app.facade().planning().clarify(session.id(), first, "Correction: the distance is 10 m. One camera."));
+        assertEquals(Map.of("distance", "10 m", "handling", "handheld"), second.fixedConstraints());
+        assertEquals(first.goals(), second.goals());
+        assertTrue(second.originalText().contains("20–30 m away."));
+        assertFalse(second.confirmed());
+        var otherSession = session();
+        assertTrue(ok(app.facade().sessions().open(otherSession.id())).requirements().isEmpty());
+        var saved = ok(app.facade().planning().confirm(session.id(), second));
+        app.close();
+        app = new ApplicationBootstrap(gemini.environment(root));
+        assertEquals(saved.fixedConstraints(), ok(app.facade().planning().requirement(session.id())).fixedConstraints());
+        assertTrue(ok(app.facade().sessions().open(otherSession.id())).requirements().isEmpty());
+    }
+
+    @Test void staleClarificationCannotBeSilentlyConfirmedAndCanBeRepaired() {
+        var session = session();
+        String stale = output("""
+            {"subject":"Songbirds","lensChangesAllowed":false,"clarificationQuestions":["How far away are they?"]}
+            """);
+        gemini.reply(stale);
+        var draft = ok(app.facade().parse(session.id(), "Photograph songbirds with no lens changes."));
+        gemini.reply(stale);
+        var unresolved = ok(app.facade().planning().clarify(session.id(), draft,
+            "The birds are small songbirds, about 15 cm long, flying 20–30 meters away. I want sharp images with a blurred background. I will shoot handheld."));
+        assertTrue(unresolved.originalText().contains("15 cm"));
+        assertFalse(app.facade().planning().confirm(session.id(), unresolved).isSuccess());
+        assertTrue(ok(app.facade().sessions().open(session.id())).requirements().isEmpty());
+        gemini.reply(output("""
+            {"goals":["Sharp images","Blurred background"],
+             "fixedConstraints":[{"name":"bird size","value":"15 cm"},{"name":"distance","value":"20–30 m"},{"name":"handling","value":"handheld"}]}
+            """));
+        var repaired = ok(app.facade().planning().clarify(session.id(), unresolved, "Please incorporate the previous details."));
+        assertEquals("20–30 m", repaired.fixedConstraints().get("distance"));
+        assertTrue(gemini.requests.getLast().contains("15 cm"));
+        assertTrue(ok(app.facade().planning().confirm(session.id(), repaired)).confirmed());
+    }
+
+    @Test void conflictingClarificationLeavesTheAffectedFieldUnresolvedUntilCorrected() {
+        var session = session();
+        gemini.reply(output("{\"subject\":\"Airshow\",\"cameraCount\":1,\"lensChangesAllowed\":false}"));
+        var draft = ok(app.facade().parse(session.id(), "Airshow, one body and no lens changes."));
+        gemini.reply(output("""
+            {"flaggedFields":["cameraCount"],"clarificationQuestions":["One body or two?"]}
+            """));
+        var conflict = ok(app.facade().planning().clarify(session.id(), draft, "Use one body but carry two camera bodies."));
+        assertEquals("Airshow", conflict.subject());
+        assertTrue(conflict.cameraCount().isEmpty());
+        assertTrue(conflict.reviewFields().contains("cameraCount"));
+        assertFalse(app.facade().planning().confirm(session.id(), conflict).isSuccess());
+        var corrected = ok(RequirementForm.apply(conflict, Map.of("cameraCount", "2"), ZoneId.systemDefault()));
+        assertEquals(Optional.of(2), ok(app.facade().planning().confirm(session.id(), corrected)).cameraCount());
+    }
+
     @Test void manualCorrectionsUseSharedParsingAndRejectInvalidValues() {
         var session = session(); gemini.reply(output("{\"subject\":\"Aircraft\",\"cameraCount\":2,\"flaggedFields\":[\"location\",\"cameraCount\"]}"));
         var draft = ok(app.facade().parse(session.id(), AIRSHOW_REQUEST));

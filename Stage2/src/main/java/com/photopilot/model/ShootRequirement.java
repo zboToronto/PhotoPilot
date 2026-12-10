@@ -16,6 +16,8 @@ public class ShootRequirement {
     /** Deterministic bounds; values outside them are rejected rather than clamped. */
     public static final int MAX_CAMERAS = 10, MAX_PRIORITY_RANK = 10, MAX_TEXT = 500, MAX_ORIGINAL_TEXT = 8000;
     public static final Duration MAX_DURATION = Duration.ofDays(14);
+    public static final String CLARIFICATION_PENDING = "clarificationPending";
+    public static final String CLARIFICATION_CONFLICT = "clarificationConflict";
     public static final double MAX_WEIGHT_GRAMS = 100_000;
     /** Editable field names shared by validation findings, review hints, GUI and CLI. */
     public static final List<String> FIELDS = List.of("subject", "goals", "date", "time", "timeWindow", "location", "duration",
@@ -124,6 +126,8 @@ public class ShootRequirement {
 
     /** Validated, explicitly confirmed copy. Clarification state belongs to the draft and is cleared. */
     public Result<ShootRequirement> confirm() {
+        if (reviewFields().contains(CLARIFICATION_PENDING)) return Result.failureKey("requirement.error.clarificationPending");
+        if (reviewFields().contains(CLARIFICATION_CONFLICT)) return Result.failureKey("requirement.error.clarificationConflict");
         var valid = validate();
         if (!valid.isSuccess()) return valid;
         return Result.success(new ShootRequirement(originalText, subject, goals, time, date, timeWindow, location, duration,

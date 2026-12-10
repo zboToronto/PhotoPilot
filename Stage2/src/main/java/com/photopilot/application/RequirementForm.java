@@ -77,6 +77,8 @@ public final class RequirementForm {
             : base.location().filter(existing -> existing.label().equals(place)).or(() -> Optional.of(GeoLocation.manual(place)));
         var changed = new HashSet<String>(); values.forEach((key, value) -> { if (!value.equals(current.get(key))) changed.add(key); });
         var review = new HashSet<>(base.reviewFields()); review.removeAll(changed);
+        if (!changed.isEmpty()) review.remove(ShootRequirement.CLARIFICATION_PENDING);
+        if (review.stream().noneMatch(ShootRequirement.FIELDS::contains)) review.remove(ShootRequirement.CLARIFICATION_CONFLICT);
         return Result.success(new ShootRequirement(base.originalText(), values.get("subject"), list(values.get("goals")), time, date,
             values.get("timeWindow"), location, duration, cameras, lens, weight, values.get("portability"), list(values.get("gearConstraints")),
             priorities, constraints, base.clarificationQuestions(), false).withReviewFields(review));
