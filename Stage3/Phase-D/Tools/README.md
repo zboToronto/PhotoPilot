@@ -1,0 +1,12 @@
+# Phase D evidence tooling
+
+Use the Phase D checkout as the root. Keep raw traces in the separate course evidence directory. A shell should load the existing Gemini and KUMA environment variables without printing or storing their values.
+
+- `python Stage3/Phase-D/Tools/reconcile.py . ../Phase-C2-Evidence` regenerates the baseline counts, matching original Case reports, and hash reconciliation. Use a Python environment that includes the standard library.
+- `bash Stage3/Phase-D/Tools/run_frozen_local.sh BT-031 1` invokes the existing Phase C2 wrapper with the verified Phase D Docker image. It requires `C2_IMAGE`, a fresh `C2_EVIDENCE` evidence path and the existing Gemini credential. The wrapper copies the frozen input array verbatim and uses the original preflight runner.
+- `bash Stage3/Phase-D/Tools/run_hosted_replay.sh 02 1` loads a copy of the original signed Case from the C2 archive. This uses SDK 0.3.10 `case_path`, obtains a new Run with an official Judge request, and preserves the Case, submissions and Judge report. Set `C2_EVIDENCE` to the private Phase D evidence root and use the existing KUMA course credential.
+- To retrieve a pending accepted Judge, run `kuma requests resume <client-request-id> --repo-path /workspace --storage-path /results` with the same mounted evidence folder and course credential. This retrieves the named operation. Keep the original timeout receipt and the recovery receipt.
+- `replay_stale_clarification.py` runs with networking disabled inside a verified course image. Mount the original signed Case directory at `/baseline`, the frozen C1 fixture directory at `/c1` and a fresh results directory at `/results`. It uses the original first three Inputs, adds an explicit readback, and supplies the two archived Gemini replies from the preserved evidence. This is a deterministic replay, with no hosted Judge call.
+- `python Stage3/Phase-D/Tools/index_runtime.py ../Phase-D/Evidence Stage3/Phase-D/Runtime-Evidence-Index.json --verify` checks the archived Phase D sizes and hashes. Use `--candidate <SHA>` without `--verify` to index a new, finalized evidence directory.
+
+Phase D's image derives from the recorded C2 image using an offline Docker build that replaces only `/workspace/my-agent.jar`. Prepare the opt-in JDK 21 Maven package with `-Pkuma-eval`. Capture the parent image, application JAR, profile and runner hashes. [Regression commands](../Regression-Test-Results.md) · [Resource limits](../Resource-Usage.md)

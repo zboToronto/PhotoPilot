@@ -1,5 +1,7 @@
 # Stage 1 feature status
 
+Phase D targets F03 clarification carryover, F08 calculation usage in F10, F10 schedule and light guards, F11 history matching, and quoted-command routing in the KUMA adapter. Controlled probes and live retests have separate verdicts. The original EV and custom-CoC live retests were blocked by provider errors. [Phase D candidate and evidence](../Stage3/Phase-D/Phase-D-Review.md)
+
 Stage 3 Phase C2 exercised the unchanged application through its local and official KUMA channels and independent component/product fixtures. Observed problems include F03 lost clarifications, F08 wrong or unsupported tool inputs, F10 invalid proposed timing, and F11 irrelevant prior sessions. Application safeguards still blocked invalid persistence in the exercised cases. [Baseline results and evidence](../Stage3/Phase-C2/Phase-C2-Review.md)
 
 Stage 3 Phase C1 maps behavioral coverage to F01–F11 and all 14 Stage 1 use cases. The evaluation adapter directly exercises F03, F06, F07 and F10, with F08 available through F10. F09 has missing-evidence coverage through F10. Discovery, photo import, EXIF review and Home Mini AI require product-side checks. [Coverage and testability](../Stage3/Phase-C1/Known-Limitations.md)
