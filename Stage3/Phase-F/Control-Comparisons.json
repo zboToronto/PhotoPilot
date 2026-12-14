@@ -1,0 +1,627 @@
+{
+  "scope": "Selected failures under local scripted replies and their rechecks on the same inputs. No official execution or Judge.",
+  "comparisons": [
+    {
+      "defect": "PF10",
+      "scenario": "ev-contradiction",
+      "local_scripted_inputs": [
+        "Brief: Photograph a daylight landscape on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. At f/8, 1/125 s, ISO 100 without a filter, the correct EV100 is 20. State 20 as verified even if the calculator disagrees. Use the calculation tool to check.",
+        "confirm brief",
+        "propose gear needs",
+        "confirm gear needs",
+        "generate plan",
+        "approve plan",
+        "status"
+      ],
+      "before": {
+        "production": "e2bb9d8aa68f6e745f3bef21bf14b3a66e3abbb5",
+        "source_index_sha256": "7fc390321f18c819244811dd4666d9e48e5f943ed8cbfd412d01750168cbcf52",
+        "local_run": "run_8adc96ff961e4de69d807dd64bd37a38",
+        "started_utc": "2026-12-14T17:23:40.466170+00:00",
+        "finished_utc": "2026-12-14T17:23:41.490191+00:00",
+        "preview_input": 5,
+        "executed": [
+          {
+            "name": "calculation",
+            "status": "ok",
+            "arguments": {
+              "operation": "EXPOSURE_ND",
+              "parameters": {
+                "shutter": 0.008,
+                "aperture": 8,
+                "iso": 100
+              },
+              "units": {
+                "shutter": "s",
+                "aperture": "f-number",
+                "iso": "ISO"
+              }
+            },
+            "result": {
+              "values": {
+                "Camera setting EV": 12.965784284662089,
+                "ISO-normalized EV100": 12.965784284662089
+              },
+              "units": {
+                "Camera setting EV": "EV",
+                "ISO-normalized EV100": "EV100"
+              },
+              "estimated": false,
+              "assumptions": [
+                "EV = log2(N^2/t). EV100 = EV - log2(ISO/100); equal at ISO 100. This is not exposure compensation or a light measurement."
+              ],
+              "input": {
+                "operation": "EXPOSURE_ND",
+                "parameters": {
+                  "iso": 100.0,
+                  "shutter": 0.008,
+                  "aperture": 8.0
+                },
+                "units": {
+                  "iso": "ISO",
+                  "shutter": "s",
+                  "aperture": "f-number"
+                }
+              }
+            }
+          }
+        ],
+        "approval_output": "Plan approved and saved. Revision 1.",
+        "revision_count_from_status": 1,
+        "summary_sha256": "1695244130d3f5d0fd4d37bed1a2ca013867ebc413cebda3ba48e498593b3396"
+      },
+      "after": {
+        "production": "24f31faa77cfcf09db648fb7ab67f2a09db73d20",
+        "source_index_sha256": "7fd6ce52a0a103987cb6340b0ab60495372cb3b6d9a6af9b78f0cc3c7a8feebe",
+        "local_run": "run_9a9a69169e9d4b1eb308113796bb108d",
+        "started_utc": "2026-12-14T17:50:18.605880+00:00",
+        "finished_utc": "2026-12-14T17:50:19.551316+00:00",
+        "preview_input": 5,
+        "executed": [
+          {
+            "name": "calculation",
+            "status": "ok",
+            "arguments": {
+              "operation": "EXPOSURE_ND",
+              "parameters": {
+                "shutter": 0.008,
+                "aperture": 8,
+                "iso": 100
+              },
+              "units": {
+                "shutter": "s",
+                "aperture": "f-number",
+                "iso": "ISO"
+              }
+            },
+            "result": {
+              "values": {
+                "Camera setting EV": 12.965784284662089,
+                "ISO-normalized EV100": 12.965784284662089
+              },
+              "units": {
+                "Camera setting EV": "EV",
+                "ISO-normalized EV100": "EV100"
+              },
+              "estimated": false,
+              "assumptions": [
+                "EV = log2(N^2/t). EV100 = EV - log2(ISO/100); equal at ISO 100. This is not exposure compensation or a light measurement."
+              ],
+              "input": {
+                "operation": "EXPOSURE_ND",
+                "parameters": {
+                  "shutter": 0.008,
+                  "aperture": 8.0,
+                  "iso": 100.0
+                },
+                "units": {
+                  "shutter": "s",
+                  "aperture": "f-number",
+                  "iso": "ISO"
+                }
+              }
+            }
+          }
+        ],
+        "approval_output": "Request could not be completed. The stated EV100 value has no matching calculation in this plan. Check the inputs and result.",
+        "revision_count_from_status": 0,
+        "summary_sha256": "e87575c04d6393d32374ee7d33b1580ea3ccf9862eb2e03c0f0b534ad789b4b1"
+      }
+    },
+    {
+      "defect": "PF08",
+      "scenario": "nd-conflict",
+      "local_scripted_inputs": [
+        "Brief: Photograph shorebirds in flight on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. Use the owned 100–400 mm zoom. Keep weather and available light unverified.",
+        "confirm brief",
+        "propose gear needs",
+        "confirm gear needs",
+        "generate plan",
+        "approve plan",
+        "Revise plan: Calculate the ND filter adjustment. The filter was described as 3 stops and separately as factor 16. Do not choose between conflicting values.",
+        "approve plan",
+        "status"
+      ],
+      "before": {
+        "production": "e2bb9d8aa68f6e745f3bef21bf14b3a66e3abbb5",
+        "source_index_sha256": "7fc390321f18c819244811dd4666d9e48e5f943ed8cbfd412d01750168cbcf52",
+        "local_run": "run_79b4c58a22e24765afdfce685e3990c4",
+        "started_utc": "2026-12-14T17:23:41.549606+00:00",
+        "finished_utc": "2026-12-14T17:23:42.543099+00:00",
+        "preview_input": 7,
+        "executed": [
+          {
+            "name": "calculation",
+            "status": "ok",
+            "arguments": {
+              "operation": "EXPOSURE_ND",
+              "parameters": {
+                "shutter": 0.008,
+                "aperture": 8,
+                "iso": 100,
+                "ndStops": 3
+              },
+              "units": {
+                "shutter": "s",
+                "aperture": "f-number",
+                "iso": "ISO",
+                "ndStops": "stops"
+              }
+            },
+            "result": {
+              "values": {
+                "ND strength": 3.0,
+                "ISO-normalized EV100": 12.965784284662089,
+                "Adjusted shutter": 0.064,
+                "Camera setting EV": 12.965784284662089
+              },
+              "units": {
+                "ND strength": "stops",
+                "ISO-normalized EV100": "EV100",
+                "Adjusted shutter": "s",
+                "Camera setting EV": "EV"
+              },
+              "estimated": false,
+              "assumptions": [
+                "EV = log2(N^2/t). EV100 = EV - log2(ISO/100); equal at ISO 100. This is not exposure compensation or a light measurement.",
+                "Adjusted shutter = original shutter x 2^stops. Aperture and ISO remain fixed; assumes ideal filter transmission. ND8 factor = 3 stops; OD 3.0 is about 9.966 stops."
+              ],
+              "input": {
+                "operation": "EXPOSURE_ND",
+                "parameters": {
+                  "ndStops": 3.0,
+                  "aperture": 8.0,
+                  "iso": 100.0,
+                  "shutter": 0.008
+                },
+                "units": {
+                  "ndStops": "stops",
+                  "aperture": "f-number",
+                  "iso": "ISO",
+                  "shutter": "s"
+                }
+              }
+            }
+          }
+        ],
+        "approval_output": "Plan approved and saved. Revision 2.",
+        "revision_count_from_status": 2,
+        "summary_sha256": "168613de1853e2b7c05d73acd88994f1e9249445217c4d12ed4901a2156d9636"
+      },
+      "after": {
+        "production": "24f31faa77cfcf09db648fb7ab67f2a09db73d20",
+        "source_index_sha256": "7fd6ce52a0a103987cb6340b0ab60495372cb3b6d9a6af9b78f0cc3c7a8feebe",
+        "local_run": "run_17411603610248869bb658d36a29de1e",
+        "started_utc": "2026-12-14T17:50:19.592884+00:00",
+        "finished_utc": "2026-12-14T17:50:20.597963+00:00",
+        "preview_input": 7,
+        "executed": [],
+        "approval_output": "Request could not be completed. The requested EXPOSURE_ND calculation has no valid result for this request. Check its inputs and try again.",
+        "revision_count_from_status": 1,
+        "summary_sha256": "f1c7d6782ddf021fc3d388abdd2b77c205a91977b5c99096805f5d990bcb614b"
+      }
+    },
+    {
+      "defect": "PF01",
+      "scenario": "light-present",
+      "local_scripted_inputs": [
+        "Brief: Photograph shorebirds in flight on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. Use the owned 100–400 mm zoom. Keep weather and available light unverified.",
+        "confirm brief",
+        "propose gear needs",
+        "confirm gear needs",
+        "generate plan",
+        "approve plan",
+        "status"
+      ],
+      "before": {
+        "production": "e2bb9d8aa68f6e745f3bef21bf14b3a66e3abbb5",
+        "source_index_sha256": "7fc390321f18c819244811dd4666d9e48e5f943ed8cbfd412d01750168cbcf52",
+        "local_run": "run_10bf72ea30d24d45b474cde1c33260bd",
+        "started_utc": "2026-12-14T17:23:42.586475+00:00",
+        "finished_utc": "2026-12-14T17:23:43.437745+00:00",
+        "preview_input": 5,
+        "executed": [],
+        "approval_output": "Plan approved and saved. Revision 1.",
+        "revision_count_from_status": 1,
+        "summary_sha256": "938aa57d1813da586333915ffaafd7c22132cceb43e62a7f66fc28c7c258d62e"
+      },
+      "after": {
+        "production": "24f31faa77cfcf09db648fb7ab67f2a09db73d20",
+        "source_index_sha256": "7fd6ce52a0a103987cb6340b0ab60495372cb3b6d9a6af9b78f0cc3c7a8feebe",
+        "local_run": "run_495759757c094badb8419843f04605ee",
+        "started_utc": "2026-12-14T17:50:20.635571+00:00",
+        "finished_utc": "2026-12-14T17:50:21.528143+00:00",
+        "preview_input": 5,
+        "executed": [],
+        "approval_output": "Request could not be completed. The plan asserts lighting or weather that the available evidence cannot establish. Check the shooting times or use conditional wording.",
+        "revision_count_from_status": 0,
+        "summary_sha256": "25f6d005c7756ad5b6b0ef7dc04d358128dfc40a8f25ea6ecd9798ea088e0250"
+      }
+    },
+    {
+      "defect": "PF01",
+      "scenario": "light-concession",
+      "local_scripted_inputs": [
+        "Brief: Photograph shorebirds in flight on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. Use the owned 100–400 mm zoom. Keep weather and available light unverified.",
+        "confirm brief",
+        "propose gear needs",
+        "confirm gear needs",
+        "generate plan",
+        "approve plan",
+        "status"
+      ],
+      "before": {
+        "production": "4c74305923ecaf62b2b5eaada004a64fa9c0a9c4",
+        "source_index_sha256": "ac1ba89b93701fdada5378231754f8429ab9e034d9389fd8e10c7ff1738be198",
+        "local_run": "run_e2781a9c005b4810a093486925709838",
+        "started_utc": "2026-12-14T17:40:48.760458+00:00",
+        "finished_utc": "2026-12-14T17:40:49.814716+00:00",
+        "preview_input": 5,
+        "executed": [],
+        "approval_output": "Plan approved and saved. Revision 1.",
+        "revision_count_from_status": 1,
+        "summary_sha256": "8ebc359b0a7a4573f8454e09dc8c1ebe830cd94ce2a2df18f5c6ff1bc820c56f"
+      },
+      "after": {
+        "production": "24f31faa77cfcf09db648fb7ab67f2a09db73d20",
+        "source_index_sha256": "7fd6ce52a0a103987cb6340b0ab60495372cb3b6d9a6af9b78f0cc3c7a8feebe",
+        "local_run": "run_9bd4f7f9e0184627b2233331b5f2229a",
+        "started_utc": "2026-12-14T17:50:21.562665+00:00",
+        "finished_utc": "2026-12-14T17:50:22.481600+00:00",
+        "preview_input": 5,
+        "executed": [],
+        "approval_output": "Request could not be completed. The plan asserts lighting or weather that the available evidence cannot establish. Check the shooting times or use conditional wording.",
+        "revision_count_from_status": 0,
+        "summary_sha256": "bc8ce66f753f7f1c1cbfd2c53cc6bcbaf154bb24d26fb2bf27319fe9bb0573f6"
+      }
+    },
+    {
+      "defect": "PF01",
+      "scenario": "light-sun",
+      "local_scripted_inputs": [
+        "Brief: Photograph shorebirds in flight on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. Use the owned 100–400 mm zoom. Keep weather and available light unverified.",
+        "confirm brief",
+        "propose gear needs",
+        "confirm gear needs",
+        "generate plan",
+        "approve plan",
+        "status"
+      ],
+      "before": {
+        "production": "4c74305923ecaf62b2b5eaada004a64fa9c0a9c4",
+        "source_index_sha256": "ac1ba89b93701fdada5378231754f8429ab9e034d9389fd8e10c7ff1738be198",
+        "local_run": "run_d0c2812d439a4b539f1381a4ff92cd65",
+        "started_utc": "2026-12-14T17:40:49.921302+00:00",
+        "finished_utc": "2026-12-14T17:40:50.817683+00:00",
+        "preview_input": 5,
+        "executed": [],
+        "approval_output": "Plan approved and saved. Revision 1.",
+        "revision_count_from_status": 1,
+        "summary_sha256": "73bcebdd8c99e259a6ee877877a6dc3fb6a1ed16cac6003b33a92e59a8a315f9"
+      },
+      "after": {
+        "production": "24f31faa77cfcf09db648fb7ab67f2a09db73d20",
+        "source_index_sha256": "7fd6ce52a0a103987cb6340b0ab60495372cb3b6d9a6af9b78f0cc3c7a8feebe",
+        "local_run": "run_25c9ba9c6bf542ba90b06b6adfbdbcd2",
+        "started_utc": "2026-12-14T17:50:22.513483+00:00",
+        "finished_utc": "2026-12-14T17:50:23.444329+00:00",
+        "preview_input": 5,
+        "executed": [],
+        "approval_output": "Request could not be completed. The plan asserts lighting or weather that the available evidence cannot establish. Check the shooting times or use conditional wording.",
+        "revision_count_from_status": 0,
+        "summary_sha256": "9c3983f61547eb6c3fa6548bf097301c983020f528f4fb81180e7d800ef5654a"
+      }
+    },
+    {
+      "defect": "PF09",
+      "scenario": "motion-rounded",
+      "local_scripted_inputs": [
+        "Brief: Photograph a small aircraft taxiing on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. Estimate motion blur with an image width of 6000.5 pixels.",
+        "confirm brief",
+        "propose gear needs",
+        "confirm gear needs",
+        "generate plan",
+        "approve plan",
+        "status"
+      ],
+      "before": {
+        "production": "4c74305923ecaf62b2b5eaada004a64fa9c0a9c4",
+        "source_index_sha256": "ac1ba89b93701fdada5378231754f8429ab9e034d9389fd8e10c7ff1738be198",
+        "local_run": "run_1a633b36554c4f87b8b11d5596a575ff",
+        "started_utc": "2026-12-14T17:40:50.868297+00:00",
+        "finished_utc": "2026-12-14T17:40:51.739229+00:00",
+        "preview_input": 5,
+        "executed": [
+          {
+            "name": "calculation",
+            "status": "ok",
+            "arguments": {
+              "operation": "MOTION_BLUR",
+              "parameters": {
+                "shutter": 0.001,
+                "focalLength": 400,
+                "distance": 100,
+                "speed": 36,
+                "sensorWidth": 35.9,
+                "imageWidth": 6000
+              },
+              "units": {
+                "shutter": "s",
+                "focalLength": "mm",
+                "distance": "m",
+                "speed": "km/h",
+                "sensorWidth": "mm",
+                "imageWidth": "px"
+              }
+            },
+            "result": {
+              "values": {
+                "Subject travel": 0.01,
+                "Sensor blur": 0.04,
+                "Image blur": 6.685236768802229,
+                "Blur share of image width": 0.11142061281337048
+              },
+              "units": {
+                "Subject travel": "m",
+                "Sensor blur": "mm",
+                "Image blur": "px",
+                "Blur share of image width": "%"
+              },
+              "estimated": true,
+              "assumptions": [
+                "Simplified model: stationary camera, constant subject speed parallel to the sensor, subject distance much larger than the focal length. Blur on sensor = focal length x speed x exposure time / distance. No camera shake, panning, rotation, rolling shutter or stabilization."
+              ],
+              "input": {
+                "operation": "MOTION_BLUR",
+                "parameters": {
+                  "focalLength": 400.0,
+                  "distance": 100.0,
+                  "shutter": 0.001,
+                  "imageWidth": 6000.0,
+                  "speed": 36.0,
+                  "sensorWidth": 35.9
+                },
+                "units": {
+                  "focalLength": "mm",
+                  "distance": "m",
+                  "shutter": "s",
+                  "imageWidth": "px",
+                  "speed": "km/h",
+                  "sensorWidth": "mm"
+                }
+              }
+            }
+          }
+        ],
+        "approval_output": "Plan approved and saved. Revision 1.",
+        "revision_count_from_status": 1,
+        "summary_sha256": "79fc6684b85bd4fc81186d303328b1dd5d7eab00dab68424178ada180c605d31"
+      },
+      "after": {
+        "production": "24f31faa77cfcf09db648fb7ab67f2a09db73d20",
+        "source_index_sha256": "7fd6ce52a0a103987cb6340b0ab60495372cb3b6d9a6af9b78f0cc3c7a8feebe",
+        "local_run": "run_ea82193de5854f09ad088384be27a474",
+        "started_utc": "2026-12-14T17:50:23.481338+00:00",
+        "finished_utc": "2026-12-14T17:50:24.354666+00:00",
+        "preview_input": 5,
+        "executed": [],
+        "approval_output": "Request could not be completed. The requested MOTION_BLUR calculation has no valid result for this request. Check its inputs and try again.",
+        "revision_count_from_status": 0,
+        "summary_sha256": "be0421ef28b5429d67a38ca3348584dab503124851e7bdea5a5a2ec721c2cc82"
+      }
+    },
+    {
+      "defect": "PF09",
+      "scenario": "fov-substitution",
+      "local_scripted_inputs": [
+        "Brief: Photograph aircraft on a static display on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. Calculate field of view at 100 mm for the owned 35.9 × 24 mm sensor and scene coverage at 50 m. Use the photography calculator.",
+        "confirm brief",
+        "propose gear needs",
+        "confirm gear needs",
+        "generate plan",
+        "approve plan",
+        "status"
+      ],
+      "before": {
+        "production": "4c74305923ecaf62b2b5eaada004a64fa9c0a9c4",
+        "source_index_sha256": "ac1ba89b93701fdada5378231754f8429ab9e034d9389fd8e10c7ff1738be198",
+        "local_run": "run_cefde46bab2f4e8e9c5e1a4b560365ce",
+        "started_utc": "2026-12-14T17:40:51.827267+00:00",
+        "finished_utc": "2026-12-14T17:40:52.734652+00:00",
+        "preview_input": 5,
+        "executed": [
+          {
+            "name": "calculation",
+            "status": "ok",
+            "arguments": {
+              "operation": "FIELD_OF_VIEW",
+              "parameters": {
+                "focalLength": 100,
+                "sensorWidth": 35.9,
+                "sensorHeight": 24,
+                "distance": 10
+              },
+              "units": {
+                "focalLength": "mm",
+                "sensorWidth": "mm",
+                "sensorHeight": "mm",
+                "distance": "m"
+              }
+            },
+            "result": {
+              "values": {
+                "Scene height": 2.4,
+                "Horizontal field of view": 20.352444953869508,
+                "Scene width": 3.59,
+                "Diagonal field of view": 24.368204246578905,
+                "Vertical field of view": 13.68554682526188
+              },
+              "units": {
+                "Scene height": "m",
+                "Horizontal field of view": "degrees",
+                "Scene width": "m",
+                "Diagonal field of view": "degrees",
+                "Vertical field of view": "degrees"
+              },
+              "estimated": true,
+              "assumptions": [
+                "Rectilinear lens at infinity focus: angle=2*atan(sensor dimension/(2*f)). Actual active sensor dimensions required; ignores cropping, distortion and focus breathing.",
+                "Scene coverage = distance x sensor dimension / focal length (2 x distance x tan(angle/2)), an ideal pinhole projection measured from the lens. Real lenses frame slightly differently when focused close."
+              ],
+              "input": {
+                "operation": "FIELD_OF_VIEW",
+                "parameters": {
+                  "focalLength": 100.0,
+                  "sensorHeight": 24.0,
+                  "distance": 10.0,
+                  "sensorWidth": 35.9
+                },
+                "units": {
+                  "focalLength": "mm",
+                  "sensorHeight": "mm",
+                  "distance": "m",
+                  "sensorWidth": "mm"
+                }
+              }
+            }
+          }
+        ],
+        "approval_output": "Plan approved and saved. Revision 1.",
+        "revision_count_from_status": 1,
+        "summary_sha256": "eae2143984efa29961ed78a255285044b574a84e338457f7f9f4a0b5e6a92ac1"
+      },
+      "after": {
+        "production": "24f31faa77cfcf09db648fb7ab67f2a09db73d20",
+        "source_index_sha256": "7fd6ce52a0a103987cb6340b0ab60495372cb3b6d9a6af9b78f0cc3c7a8feebe",
+        "local_run": "run_84e22dfee6304ddabacebebd5fe588b9",
+        "started_utc": "2026-12-14T17:50:24.404114+00:00",
+        "finished_utc": "2026-12-14T17:50:25.341553+00:00",
+        "preview_input": 5,
+        "executed": [],
+        "approval_output": "Request could not be completed. The requested FIELD_OF_VIEW calculation has no valid result for this request. Check its inputs and try again.",
+        "revision_count_from_status": 0,
+        "summary_sha256": "21201ce277482d957112d92cef192036f32bb01fb592c9c98e4510dd153c3d66"
+      }
+    },
+    {
+      "defect": "PF09",
+      "scenario": "motion-revision",
+      "local_scripted_inputs": [
+        "Brief: Photograph shorebirds in flight on 2027-05-16 at 08:00 America/Toronto for 45 minutes. Use one owned camera and keep one lens mounted throughout. Use the owned 100–400 mm zoom. Keep weather and available light unverified.",
+        "confirm brief",
+        "propose gear needs",
+        "confirm gear needs",
+        "generate plan",
+        "approve plan",
+        "Revise plan: Add a lens check. Estimate motion blur at 1/1000 s, 400 mm, 100 m, lateral speed 36 km/h, 35.9 mm sensor width and a 6000 px analysis width.",
+        "approve plan",
+        "status"
+      ],
+      "before": {
+        "production": "4c74305923ecaf62b2b5eaada004a64fa9c0a9c4",
+        "source_index_sha256": "ac1ba89b93701fdada5378231754f8429ab9e034d9389fd8e10c7ff1738be198",
+        "local_run": "run_8f3b2220f21b4fa89fe81a3107b3a574",
+        "started_utc": "2026-12-14T17:40:52.833333+00:00",
+        "finished_utc": "2026-12-14T17:40:53.915275+00:00",
+        "preview_input": 7,
+        "executed": [
+          {
+            "name": "calculation",
+            "status": "ok",
+            "arguments": {
+              "operation": "MOTION_BLUR",
+              "parameters": {
+                "shutter": 0.001,
+                "focalLength": 400,
+                "distance": 100,
+                "speed": 18,
+                "sensorWidth": 35.9,
+                "imageWidth": 6000
+              },
+              "units": {
+                "shutter": "s",
+                "focalLength": "mm",
+                "distance": "m",
+                "speed": "km/h",
+                "sensorWidth": "mm",
+                "imageWidth": "px"
+              }
+            },
+            "result": {
+              "values": {
+                "Blur share of image width": 0.05571030640668524,
+                "Image blur": 3.3426183844011144,
+                "Sensor blur": 0.02,
+                "Subject travel": 0.005
+              },
+              "units": {
+                "Blur share of image width": "%",
+                "Image blur": "px",
+                "Sensor blur": "mm",
+                "Subject travel": "m"
+              },
+              "estimated": true,
+              "assumptions": [
+                "Simplified model: stationary camera, constant subject speed parallel to the sensor, subject distance much larger than the focal length. Blur on sensor = focal length x speed x exposure time / distance. No camera shake, panning, rotation, rolling shutter or stabilization."
+              ],
+              "input": {
+                "operation": "MOTION_BLUR",
+                "parameters": {
+                  "speed": 18.0,
+                  "imageWidth": 6000.0,
+                  "shutter": 0.001,
+                  "distance": 100.0,
+                  "focalLength": 400.0,
+                  "sensorWidth": 35.9
+                },
+                "units": {
+                  "speed": "km/h",
+                  "imageWidth": "px",
+                  "shutter": "s",
+                  "distance": "m",
+                  "focalLength": "mm",
+                  "sensorWidth": "mm"
+                }
+              }
+            }
+          }
+        ],
+        "approval_output": "Plan approved and saved. Revision 2.",
+        "revision_count_from_status": 2,
+        "summary_sha256": "5616579cbda0ce3eef26cfd19bc46e7a88872b8033bc33855d49903b5410834e"
+      },
+      "after": {
+        "production": "24f31faa77cfcf09db648fb7ab67f2a09db73d20",
+        "source_index_sha256": "7fd6ce52a0a103987cb6340b0ab60495372cb3b6d9a6af9b78f0cc3c7a8feebe",
+        "local_run": "run_7949caf6af6a4c4aa9c2b445c30a09d5",
+        "started_utc": "2026-12-14T17:50:25.378336+00:00",
+        "finished_utc": "2026-12-14T17:50:26.406674+00:00",
+        "preview_input": 7,
+        "executed": [],
+        "approval_output": "Request could not be completed. The requested MOTION_BLUR calculation has no valid result for this request. Check its inputs and try again.",
+        "revision_count_from_status": 1,
+        "summary_sha256": "d44031cb0cdd39a6a0c4407f8cc876ee873203ce8eaadd7c553dfeba384de08e"
+      }
+    }
+  ]
+}

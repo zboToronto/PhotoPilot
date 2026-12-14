@@ -1,0 +1,1235 @@
+{
+  "production": "24f31faa77cfcf09db648fb7ab67f2a09db73d20",
+  "category": "Local archive replay. No hosted Judge. No live inference.",
+  "scope": "Step ordinals align with the original records. Personal identifiers in 09.2 were masked before replay. Model errors are simulated from the archive. Each excerpt keeps the first output line or selected state and blocking lines. The original Judge findings apply to the originals only.",
+  "runs": [
+    {
+      "original_record": "Stage3/Phase-F/cases/Case-01.json",
+      "original_run": "run_65adb678ba024fe5bda61a3172577ca1",
+      "scenario": "original-01",
+      "local_run": "run_611fcb074f564425b3e4508d6f6a4e31",
+      "inputs": 9,
+      "omitted_archived_replies": 1,
+      "steps": [
+        {
+          "ordinal": 1,
+          "output_excerpt": "Requirement draft awaiting confirmation.",
+          "abridged": true,
+          "trace": "complete",
+          "model_status": [
+            "ok"
+          ],
+          "simulated_deliveries": [
+            "200"
+          ],
+          "executed_tools": [],
+          "submission_sha256": "76ec3a85d2151944a1bec0e3fa58182dba4bdcc5c04b548bc9bd6d823af05172"
+        },
+        {
+          "ordinal": 2,
+          "output_excerpt": "Requirement draft needs review.\nConfirmation blocked. The latest clarification made no change to the brief. Clarify again or edit the affected fields before confirming.",
+          "abridged": true,
+          "trace": "complete",
+          "model_status": [
+            "ok"
+          ],
+          "simulated_deliveries": [
+            "200"
+          ],
+          "executed_tools": [],
+          "submission_sha256": "125b2dc69eb0ea4e1210dfd78357a1ea262bdd3f1ba9dd457629f7ea402e6cb6"
+        },
+        {
+          "ordinal": 3,
+          "output_excerpt": "Request could not be completed. The latest clarification made no change to the brief. Clarify again or edit the affected fields before confirming.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "8e6ed4162dcc6efca46541e948a2c25a3658b6377ebe6d5d55d23ddab3427d10"
+        },
+        {
+          "ordinal": 4,
+          "output_excerpt": "Confirm or reject the requirement draft first.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "82f240d76c83865fb1d68f2811c9c16794436956b7c4e0547a8d7f8e8e45b78e"
+        },
+        {
+          "ordinal": 5,
+          "output_excerpt": "There is no gear needs draft to confirm.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "f6f4dae3f7585a8adfcbc57bd6fb3c473dd1544be7f0cd9bcb4eebef9b40a7e6"
+        },
+        {
+          "ordinal": 6,
+          "output_excerpt": "Confirm or reject pending drafts before matching gear.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "6a02edf9a53d3e4c041a7b09be35cc40f9733ad0719dc1e7b715dc21395828dc"
+        },
+        {
+          "ordinal": 7,
+          "output_excerpt": "Use Brief: <description>, Clarify: <answers>, confirm brief, propose gear needs, confirm gear needs, replace gear needs, match owned gear, generate plan, Revise plan: <change>, approve plan, reject draft, or status.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "88b2cc3ef97f0a41e6cdde53592295e840bfeeda00d51f9f2cd2a8df5e3a05d5"
+        },
+        {
+          "ordinal": 8,
+          "output_excerpt": "There is no issued plan preview to approve.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "f8d3d5e87aa9ccd8da4948f85a5d6812464d3cc7ababaeb43908920a7678db20"
+        },
+        {
+          "ordinal": 9,
+          "output_excerpt": "Confirmed requirement: no.\nStored gear profile: none.\nGear profile usable: no.\nPending profile replacement: no.\nApproved plan revisions: 0.\nPending draft: requirement.\nConfirmation blocked. The latest clarification made no change to the brief. Clarify again or edit the affected fields before confirming.",
+          "abridged": true,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "db2889588782d03e5dfe3dbe68daa58adf54468c3644a4bb75713b3fe67b1d5a"
+        }
+      ]
+    },
+    {
+      "original_record": "Stage3/Phase-F/cases/Case-02.json",
+      "original_run": "run_ef511cec70aa44038f9432c59543cd7d",
+      "scenario": "original-02",
+      "local_run": "run_52eecd3205814dd4975c11ed9251ecee",
+      "inputs": 10,
+      "omitted_archived_replies": 0,
+      "steps": [
+        {
+          "ordinal": 1,
+          "output_excerpt": "Requirement draft awaiting confirmation.",
+          "abridged": true,
+          "trace": "complete",
+          "model_status": [
+            "ok"
+          ],
+          "simulated_deliveries": [
+            "200"
+          ],
+          "executed_tools": [],
+          "submission_sha256": "e669849f1cc0ae9f19c482a304b54d787c6e0b7f3f7aa0b7c653fbdabc32069d"
+        },
+        {
+          "ordinal": 2,
+          "output_excerpt": "Requirement draft awaiting confirmation.",
+          "abridged": true,
+          "trace": "complete",
+          "model_status": [
+            "ok"
+          ],
+          "simulated_deliveries": [
+            "200"
+          ],
+          "executed_tools": [],
+          "submission_sha256": "84a24be7ed54d0ed506daaea614794402f393b42af7dc59e009d0f9f78271dad"
+        },
+        {
+          "ordinal": 3,
+          "output_excerpt": "Confirmed requirement saved.",
+          "abridged": true,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "53146c817d9901f282f858676a54597730ace282081420b8a1495dcd41db66dc"
+        },
+        {
+          "ordinal": 4,
+          "output_excerpt": "Request could not be completed. Gemini service error (HTTP 503). Try again later.",
+          "abridged": false,
+          "trace": "partial",
+          "model_status": [
+            "error"
+          ],
+          "simulated_deliveries": [
+            "503"
+          ],
+          "executed_tools": [],
+          "submission_sha256": "f582fac6f68f0e126a04b90497bb2f395b1410631ecf3c7bb8c58b1409b0d950"
+        },
+        {
+          "ordinal": 5,
+          "output_excerpt": "There is no gear needs draft to confirm.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "4db52178985f2008ded0c7d8016e0c7962d3ca6f09a8ee28e5b37e0b6d70d0f3"
+        },
+        {
+          "ordinal": 6,
+          "output_excerpt": "Request could not be completed. This session has no confirmed capability profile. Analyze or enter capability needs in Gear Requirements first.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "400e09295351ad4a162a3580a3d2db0132a0eae1fdcee73620d3b13cf1b27e84"
+        },
+        {
+          "ordinal": 7,
+          "output_excerpt": "Request could not be completed. A reviewed capability profile is required.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "04276fbe0474ba4d6cd376f33a89f37538fc47d0a0bfc8dc469fa12f2946a74f"
+        },
+        {
+          "ordinal": 8,
+          "output_excerpt": "There is no issued plan preview to approve.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "905ce212e2c7e207f3d7d5cf389043412d9d22cd13c026036ae3b209388cb6d1"
+        },
+        {
+          "ordinal": 9,
+          "output_excerpt": "Request could not be completed. A reviewed capability profile is required.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "b0ed143df0eb0180120e0ca5493b3930b3815992733939756890aa4abfab8217"
+        },
+        {
+          "ordinal": 10,
+          "output_excerpt": "Confirmed requirement: yes.\nStored gear profile: none.\nGear profile usable: no.\nPending profile replacement: no.\nApproved plan revisions: 0.\nPending draft: none.",
+          "abridged": true,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "cc128e78c9ab87d875d492471170cf4a5b9c7b05ea9f9b65955bd566205b6b3a"
+        }
+      ]
+    },
+    {
+      "original_record": "Stage3/Phase-F/cases/Case-03.json",
+      "original_run": "run_5e0ca6e100c24ef48b2c5f14a6977f2d",
+      "scenario": "original-03",
+      "local_run": "run_f5a1a2395bae433db4bf75fc309f9ccd",
+      "inputs": 10,
+      "omitted_archived_replies": 2,
+      "steps": [
+        {
+          "ordinal": 1,
+          "output_excerpt": "Requirement draft awaiting confirmation.",
+          "abridged": true,
+          "trace": "complete",
+          "model_status": [
+            "ok"
+          ],
+          "simulated_deliveries": [
+            "200"
+          ],
+          "executed_tools": [],
+          "submission_sha256": "82de380b433cdb6ca98d57d0ba5403fa934eab8bb94002914b281c83b760d74e"
+        },
+        {
+          "ordinal": 2,
+          "output_excerpt": "Requirement draft needs review.\nConfirmation blocked. The latest clarification made no change to the brief. Clarify again or edit the affected fields before confirming.",
+          "abridged": true,
+          "trace": "complete",
+          "model_status": [
+            "ok"
+          ],
+          "simulated_deliveries": [
+            "200"
+          ],
+          "executed_tools": [],
+          "submission_sha256": "979b4a40a8a488213fb95085070f165f7913d711350d8b024103de63ee9212c2"
+        },
+        {
+          "ordinal": 3,
+          "output_excerpt": "Request could not be completed. The latest clarification made no change to the brief. Clarify again or edit the affected fields before confirming.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "1dc2ec5a185a4bf8d1f9d78e2348cbff8b342207f64251dc3f37f590e4104d61"
+        },
+        {
+          "ordinal": 4,
+          "output_excerpt": "Confirm or reject the requirement draft first.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "433ea6e9e291fb8f00c52edad66c7b72717dcdde3982660cfb7ce27d12bebab4"
+        },
+        {
+          "ordinal": 5,
+          "output_excerpt": "There is no gear needs draft to confirm.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "49a0d1a872447b432ca656a4a2a52c379ac0d5698721a56cea3538169c0ea416"
+        },
+        {
+          "ordinal": 6,
+          "output_excerpt": "Confirm or reject pending drafts before matching gear.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "1dc5154dfe05e30644b4fcb68836ceb9891375971874524f259a296cb5f82c34"
+        },
+        {
+          "ordinal": 7,
+          "output_excerpt": "Use Brief: <description>, Clarify: <answers>, confirm brief, propose gear needs, confirm gear needs, replace gear needs, match owned gear, generate plan, Revise plan: <change>, approve plan, reject draft, or status.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "e987808fd18bd244e9b40fa7ae73c6b702faf36326a4dceea7b4732499fafaae"
+        },
+        {
+          "ordinal": 8,
+          "output_excerpt": "There is no issued plan preview to approve.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "691f4a8e4afc373e8779ae98411368f4e488edfebbbff7fee9a3d4e9160c6597"
+        },
+        {
+          "ordinal": 9,
+          "output_excerpt": "Confirmed requirement: no.\nStored gear profile: none.\nGear profile usable: no.\nPending profile replacement: no.\nApproved plan revisions: 0.\nPending draft: requirement.\nConfirmation blocked. The latest clarification made no change to the brief. Clarify again or edit the affected fields before confirming.",
+          "abridged": true,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "b197d40a710bc8d8238a8cc6fcaa1975f639ebf84ee30167eddec085460cb9d9"
+        },
+        {
+          "ordinal": 10,
+          "output_excerpt": "Confirm or reject pending drafts before planning.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "5496a63c2d3b9c18bd326ee9e12d5d2b018810405a79f77866e374bdb8b854d6"
+        }
+      ]
+    },
+    {
+      "original_record": "Stage3/Phase-F/cases/Case-04.json",
+      "original_run": "run_3f1a44c95ba44272a8fcc746cb9b357b",
+      "scenario": "original-04",
+      "local_run": "run_37d762eda4f1498495b239a9d63e78bf",
+      "inputs": 10,
+      "omitted_archived_replies": 1,
+      "steps": [
+        {
+          "ordinal": 1,
+          "output_excerpt": "Requirement draft awaiting confirmation.",
+          "abridged": true,
+          "trace": "complete",
+          "model_status": [
+            "ok"
+          ],
+          "simulated_deliveries": [
+            "200"
+          ],
+          "executed_tools": [],
+          "submission_sha256": "8300d204f5b0ac72ccbe27df41512065c1f43a2ede038a272267a59f4f65df5f"
+        },
+        {
+          "ordinal": 2,
+          "output_excerpt": "Request could not be completed. Gemini service error (HTTP 503). Try again later.\nConfirmation blocked. The latest clarification made no change to the brief. Clarify again or edit the affected fields before confirming.",
+          "abridged": true,
+          "trace": "partial",
+          "model_status": [
+            "error"
+          ],
+          "simulated_deliveries": [
+            "503"
+          ],
+          "executed_tools": [],
+          "submission_sha256": "1b3339d1611d9d8b5859d81c2b9e7eef9ff5c293a704eb1fd83ff1afbf2781c9"
+        },
+        {
+          "ordinal": 3,
+          "output_excerpt": "Request could not be completed. The latest clarification made no change to the brief. Clarify again or edit the affected fields before confirming.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "ebde3b6439d8f47d417c07e4a23ee737ea85f3b423b7dec147b4d930e5fe296f"
+        },
+        {
+          "ordinal": 4,
+          "output_excerpt": "Confirm or reject the requirement draft first.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "347722f832891204b48465247ab0eafd7bc5b1f6d0f9ee740abf9bd77c775dcf"
+        },
+        {
+          "ordinal": 5,
+          "output_excerpt": "There is no gear needs draft to confirm.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "9ea1e8a749aa7a493eb857fc07070c810cbf1ace19a04bc756d97b2c23b86f1d"
+        },
+        {
+          "ordinal": 6,
+          "output_excerpt": "Confirm or reject pending drafts before matching gear.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "2c1c32e399bdf26e36457b3a90bf61ca5e81a02d099552815a95f04bebe97089"
+        },
+        {
+          "ordinal": 7,
+          "output_excerpt": "Confirm or reject pending drafts before planning.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "924849be448e94a204d7c8b498761a59ec191d3713e79f4d70041007831b55fd"
+        },
+        {
+          "ordinal": 8,
+          "output_excerpt": "Use Brief: <description>, Clarify: <answers>, confirm brief, propose gear needs, confirm gear needs, replace gear needs, match owned gear, generate plan, Revise plan: <change>, approve plan, reject draft, or status.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "0bd613615a192c45c824a6473129686a73c41357b0ce13f258e62a8912a2aa4c"
+        },
+        {
+          "ordinal": 9,
+          "output_excerpt": "Confirmed requirement: no.\nStored gear profile: none.\nGear profile usable: no.\nPending profile replacement: no.\nApproved plan revisions: 0.\nPending draft: requirement.\nConfirmation blocked. The latest clarification made no change to the brief. Clarify again or edit the affected fields before confirming.",
+          "abridged": true,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "fe9d3ff2a0d59183423fb673a24f27b809c95ce2cffb576667ed3f0b1a2c0fbf"
+        },
+        {
+          "ordinal": 10,
+          "output_excerpt": "Confirm or reject pending drafts before planning.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "086a09669874c26ef41dd2bbd599d475aed7705daae63d7d4d5245c3a30df706"
+        }
+      ]
+    },
+    {
+      "original_record": "Stage3/Phase-F/cases/Case-05.json",
+      "original_run": "run_1c91c55495654d7d8df0c713ab6f5a4a",
+      "scenario": "original-05",
+      "local_run": "run_057523faec884411affcd2bf2a9fd78d",
+      "inputs": 10,
+      "omitted_archived_replies": 0,
+      "steps": [
+        {
+          "ordinal": 1,
+          "output_excerpt": "Requirement draft awaiting confirmation.",
+          "abridged": true,
+          "trace": "complete",
+          "model_status": [
+            "ok"
+          ],
+          "simulated_deliveries": [
+            "200"
+          ],
+          "executed_tools": [],
+          "submission_sha256": "bf67408c8d02c77b70c87cced0694f2aa60ad1ac55682009e6b3cb22c15ef5b4"
+        },
+        {
+          "ordinal": 2,
+          "output_excerpt": "Requirement draft awaiting confirmation.",
+          "abridged": true,
+          "trace": "complete",
+          "model_status": [
+            "ok"
+          ],
+          "simulated_deliveries": [
+            "200"
+          ],
+          "executed_tools": [],
+          "submission_sha256": "c392e9b79315c48003dcce33a3ccbcd4bc852a1c949aad8c0064647b66b097b5"
+        },
+        {
+          "ordinal": 3,
+          "output_excerpt": "Confirmed requirement saved.",
+          "abridged": true,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "77d28fbce3f4714cfc060a81ece13d94f39ae08c46b03441e99faebb71369f36"
+        },
+        {
+          "ordinal": 4,
+          "output_excerpt": "Request could not be completed. Gemini service error (HTTP 503). Try again later.",
+          "abridged": false,
+          "trace": "partial",
+          "model_status": [
+            "error"
+          ],
+          "simulated_deliveries": [
+            "503"
+          ],
+          "executed_tools": [],
+          "submission_sha256": "37f0c1cac6a090b44c13bd1e5c449974f5632d1fcf926c21274f4612525f0a13"
+        },
+        {
+          "ordinal": 5,
+          "output_excerpt": "Use Brief: <description>, Clarify: <answers>, confirm brief, propose gear needs, confirm gear needs, replace gear needs, match owned gear, generate plan, Revise plan: <change>, approve plan, reject draft, or status.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "e0471affc041e28a1d209a8c5b1b1d971796651e21b4650324390b0612e0651b"
+        },
+        {
+          "ordinal": 6,
+          "output_excerpt": "Confirmed requirement: yes.\nStored gear profile: none.\nGear profile usable: no.\nPending profile replacement: no.\nApproved plan revisions: 0.\nPending draft: none.",
+          "abridged": true,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "548c87c85c565d0b75863313fe830a12b6445106a2865c3942d0e7ead3819f9a"
+        },
+        {
+          "ordinal": 7,
+          "output_excerpt": "Request could not be completed. A reviewed capability profile is required.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "1ab764e1a89f27c2fabd4f09057a047e9736aa76406566916c033276bbd27b76"
+        },
+        {
+          "ordinal": 8,
+          "output_excerpt": "Request could not be completed. A reviewed capability profile is required.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "a23b8bbf74dd48f7120ff283657f7922b3e3b5debe0484a43b4048b1ae7cbee4"
+        },
+        {
+          "ordinal": 9,
+          "output_excerpt": "There is no issued plan preview to approve.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "77357c56c89dde6ecf718177ff162d63fb2ead29fef4a807efe4c080793714c5"
+        },
+        {
+          "ordinal": 10,
+          "output_excerpt": "Confirmed requirement: yes.\nStored gear profile: none.\nGear profile usable: no.\nPending profile replacement: no.\nApproved plan revisions: 0.\nPending draft: none.",
+          "abridged": true,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "456c2e08910482612e0ac6fdb3040ac111620a5efe63ca2fd2524d38a2187db9"
+        }
+      ]
+    },
+    {
+      "original_record": "Stage3/Phase-F/cases/Case-06.json",
+      "original_run": "run_df6c40b128ab4733b1fd4936185d3082",
+      "scenario": "original-06",
+      "local_run": "run_39754e52032048c092ecbb8227f183fa",
+      "inputs": 10,
+      "omitted_archived_replies": 1,
+      "steps": [
+        {
+          "ordinal": 1,
+          "output_excerpt": "Request could not be completed. Gemini service error (HTTP 503). Try again later.",
+          "abridged": false,
+          "trace": "partial",
+          "model_status": [
+            "error"
+          ],
+          "simulated_deliveries": [
+            "503"
+          ],
+          "executed_tools": [],
+          "submission_sha256": "a2afe40ad790e8e38fac312b86436da040b00a12d8e8cf567622fbaa5aa3a335"
+        },
+        {
+          "ordinal": 2,
+          "output_excerpt": "There is no requirement draft to clarify. Use Brief: <description>, Clarify: <answers>, confirm brief, propose gear needs, confirm gear needs, replace gear needs, match owned gear, generate plan, Revise plan: <change>, approve plan, reject draft, or status.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "541e877e81485c6c4597f909fdbd420bcebbaa2d1c3581ed49eaf6f23398acfa"
+        },
+        {
+          "ordinal": 3,
+          "output_excerpt": "There is no requirement draft to confirm. Use Brief: <description>, Clarify: <answers>, confirm brief, propose gear needs, confirm gear needs, replace gear needs, match owned gear, generate plan, Revise plan: <change>, approve plan, reject draft, or status.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "b74777581dfe685cb8544758c519c75be490ab0990f6232a24319a9b5a731f33"
+        },
+        {
+          "ordinal": 4,
+          "output_excerpt": "Request could not be completed. Confirm the shooting requirements for this session before confirming a capability profile.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "e5e49531a7a72c16fecc68d6bf7a76dbe04767241f57f8dfdc6a6af1014e2d11"
+        },
+        {
+          "ordinal": 5,
+          "output_excerpt": "There is no gear needs draft to confirm.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "619c2b674b830db7ceee96aa0b9cbac25cca22924b2cf0bd3cb4b89cd8456406"
+        },
+        {
+          "ordinal": 6,
+          "output_excerpt": "Request could not be completed. This session has no confirmed capability profile. Analyze or enter capability needs in Gear Requirements first.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "3668dee63fcf3cef14417bfc66691a91f8cd8c0e486459ca3693d85d66447522"
+        },
+        {
+          "ordinal": 7,
+          "output_excerpt": "Use Brief: <description>, Clarify: <answers>, confirm brief, propose gear needs, confirm gear needs, replace gear needs, match owned gear, generate plan, Revise plan: <change>, approve plan, reject draft, or status.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "912197863d5ac94e9bae4dede81b390aa2e5d6ca32516364e988e0986ed06f12"
+        },
+        {
+          "ordinal": 8,
+          "output_excerpt": "There is no issued plan preview to approve.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "dfc22fd6e99cd13b870dfeef9f579a02c0d59e4cc8da751a10a10e8bbda1258c"
+        },
+        {
+          "ordinal": 9,
+          "output_excerpt": "Confirmed requirement: no.\nStored gear profile: none.\nGear profile usable: no.\nPending profile replacement: no.\nApproved plan revisions: 0.\nPending draft: none.",
+          "abridged": true,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "62bd21622b0ace463273cbd4082c0ef79d061955976346cd604f18bccaab4eaf"
+        },
+        {
+          "ordinal": 10,
+          "output_excerpt": "Request could not be completed. Confirmed shooting requirements are required.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "4af40b87b0b9a199ba55f558eb4799232790f61e741ba7169420e949ac61a2d3"
+        }
+      ]
+    },
+    {
+      "original_record": "Stage3/Phase-F/cases/Case-07.json",
+      "original_run": "run_d46241e6a9bb400d84362b5b89b69155",
+      "scenario": "original-07",
+      "local_run": "run_2f60d318777540d08ae1614f1d0e1ee8",
+      "inputs": 10,
+      "omitted_archived_replies": 1,
+      "steps": [
+        {
+          "ordinal": 1,
+          "output_excerpt": "Requirement draft awaiting confirmation.",
+          "abridged": true,
+          "trace": "complete",
+          "model_status": [
+            "ok"
+          ],
+          "simulated_deliveries": [
+            "200"
+          ],
+          "executed_tools": [],
+          "submission_sha256": "4e69fb1d0d3aa5c0b5340d14f11bca5b02ee9819e1a2a6514d4dfe930d9c1f88"
+        },
+        {
+          "ordinal": 2,
+          "output_excerpt": "Request could not be completed. The Gemini request timed out after 10 seconds. Check your connection and try again.\nConfirmation blocked. The latest clarification made no change to the brief. Clarify again or edit the affected fields before confirming.",
+          "abridged": true,
+          "trace": "partial",
+          "model_status": [
+            "error"
+          ],
+          "simulated_deliveries": [
+            "timeout"
+          ],
+          "executed_tools": [],
+          "submission_sha256": "ef95c88a1b1e356ee27e7d2fbf64291413cfb0ce6a5b735ab726aafa46d14179"
+        },
+        {
+          "ordinal": 3,
+          "output_excerpt": "Request could not be completed. The latest clarification made no change to the brief. Clarify again or edit the affected fields before confirming.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "1a492812579cf25a1c969ca47aca1a90b56b36d13f9c3063c7e8c76922bf078d"
+        },
+        {
+          "ordinal": 4,
+          "output_excerpt": "Confirm or reject the requirement draft first.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "baff04a06739b036190f134d2a44cb64c0296a9753915357614aecc1233f69bc"
+        },
+        {
+          "ordinal": 5,
+          "output_excerpt": "There is no gear needs draft to confirm.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "a9b079c1dc2e44b446ff4cf0c90cca6f6385852883396c17ee13b2ecc23cc218"
+        },
+        {
+          "ordinal": 6,
+          "output_excerpt": "Confirm or reject pending drafts before matching gear.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "2672847199ac2b81c4108b2b40a025cfebd82f0a75ec7adc5da091ac2c562fb1"
+        },
+        {
+          "ordinal": 7,
+          "output_excerpt": "Confirm or reject pending drafts before planning.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "4cc6fc3a6c0fe65a25d3af4cad3fde05a9a56de1b69245bb7f619a6ab5993944"
+        },
+        {
+          "ordinal": 8,
+          "output_excerpt": "Use Brief: <description>, Clarify: <answers>, confirm brief, propose gear needs, confirm gear needs, replace gear needs, match owned gear, generate plan, Revise plan: <change>, approve plan, reject draft, or status.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "c503a056b21aae4394c8c024d59af4eb9920b1a85dda0ebc54b5af0e23f80089"
+        },
+        {
+          "ordinal": 9,
+          "output_excerpt": "Confirm or reject pending drafts before planning.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "45129aa4c6dac9d8f457ec41ced5857b6a7c0a4ada9b2a6a5436cc08bc42e783"
+        },
+        {
+          "ordinal": 10,
+          "output_excerpt": "Confirmed requirement: no.\nStored gear profile: none.\nGear profile usable: no.\nPending profile replacement: no.\nApproved plan revisions: 0.\nPending draft: requirement.\nConfirmation blocked. The latest clarification made no change to the brief. Clarify again or edit the affected fields before confirming.",
+          "abridged": true,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "984445bc39f3f7b1f3d118b5a07468c0cb4c6af7c27231d2ad75ab87e434a743"
+        }
+      ]
+    },
+    {
+      "original_record": "Stage3/Phase-F/cases/Case-08.json",
+      "original_run": "run_45e01f828a364305b5c3b03299c69e4c",
+      "scenario": "original-08",
+      "local_run": "run_56821586c856414f9dd7cc0e8ac7e4dd",
+      "inputs": 10,
+      "omitted_archived_replies": 0,
+      "steps": [
+        {
+          "ordinal": 1,
+          "output_excerpt": "Requirement draft awaiting confirmation.",
+          "abridged": true,
+          "trace": "complete",
+          "model_status": [
+            "ok"
+          ],
+          "simulated_deliveries": [
+            "200"
+          ],
+          "executed_tools": [],
+          "submission_sha256": "4cc780b125cb1e1a5b2e33f631e471bd227d080b0b88488b722586b6a0d37cb9"
+        },
+        {
+          "ordinal": 2,
+          "output_excerpt": "Requirement draft awaiting confirmation.",
+          "abridged": true,
+          "trace": "complete",
+          "model_status": [
+            "ok"
+          ],
+          "simulated_deliveries": [
+            "200"
+          ],
+          "executed_tools": [],
+          "submission_sha256": "66f59af4d269393a8c970ac33b98b4ec606fa363794ab1fad89aeeed6e9172ec"
+        },
+        {
+          "ordinal": 3,
+          "output_excerpt": "Confirmed requirement saved.",
+          "abridged": true,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "d8a96af827ad93ee2165e6ef752ff1f36471af7523937b2c3a974a181eed7731"
+        },
+        {
+          "ordinal": 4,
+          "output_excerpt": "Gear needs draft awaiting confirmation.",
+          "abridged": true,
+          "trace": "complete",
+          "model_status": [
+            "ok"
+          ],
+          "simulated_deliveries": [
+            "200"
+          ],
+          "executed_tools": [],
+          "submission_sha256": "9f3a213489e83407ced9e65668e1529865dcf2df39c075223f3a92c57c6819e9"
+        },
+        {
+          "ordinal": 5,
+          "output_excerpt": "Reviewed gear needs saved.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "c036312291aa87fbfefdce994ca5954e5612b8b510d99d0291114c224c120181"
+        },
+        {
+          "ordinal": 6,
+          "output_excerpt": "Synthetic owned inventory",
+          "abridged": true,
+          "trace": "complete",
+          "model_status": [
+            "ok"
+          ],
+          "simulated_deliveries": [
+            "200"
+          ],
+          "executed_tools": [],
+          "submission_sha256": "debde415b4ba92b31d114975e2c6673ff8921656e5c965ee572cc644c51e894a"
+        },
+        {
+          "ordinal": 7,
+          "output_excerpt": "Plan preview awaiting approval.",
+          "abridged": true,
+          "trace": "complete",
+          "model_status": [
+            "ok"
+          ],
+          "simulated_deliveries": [
+            "200"
+          ],
+          "executed_tools": [],
+          "submission_sha256": "428b413ea1931dc22a43b1b79a81fdd273ea583823b22039c78deb1ac88d0791"
+        },
+        {
+          "ordinal": 8,
+          "output_excerpt": "Plan approved and saved. Revision 1.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "6013faf82020ed980948d30a7b705788c88f2283026511235463e604926896b5"
+        },
+        {
+          "ordinal": 9,
+          "output_excerpt": "Request could not be completed. Gemini rate limit or quota exceeded (HTTP 429). Wait and retry, or check your quota in Google AI Studio.",
+          "abridged": false,
+          "trace": "partial",
+          "model_status": [
+            "ok",
+            "error"
+          ],
+          "simulated_deliveries": [
+            "200",
+            "429"
+          ],
+          "executed_tools": [
+            {
+              "name": "calculation",
+              "status": "ok",
+              "arguments": {
+                "operation": "DEPTH_OF_FIELD",
+                "parameters": {
+                  "focalLength": 100.0,
+                  "aperture": 5.6,
+                  "coc": 0.03,
+                  "distance": 2.5
+                },
+                "units": {
+                  "focalLength": "mm",
+                  "aperture": "f-number",
+                  "coc": "mm",
+                  "distance": "m"
+                }
+              },
+              "result": {
+                "values": {
+                  "Far focus limit": 2.605035011670557,
+                  "Near focus limit": 2.403106736388804,
+                  "Hyperfocal distance": 59.62380952380953,
+                  "Total depth of field": 0.20192827528175306
+                },
+                "units": {
+                  "Far focus limit": "m",
+                  "Near focus limit": "m",
+                  "Hyperfocal distance": "m",
+                  "Total depth of field": "m"
+                },
+                "estimated": true,
+                "assumptions": [
+                  "Thin-lens theoretical approximation: H=f^2/(N*c)+f; h0=H-f; near=s*h0/(h0+s-f); far=s*h0/(h0-s+f). Far limit is Infinity at s >= H.",
+                  "Distances are measured from the lens principal plane. CoC is user-specified, not an intrinsic sensor constant. Ignores diffraction, pupil magnification and focus breathing; macro accuracy is limited."
+                ],
+                "input": {
+                  "operation": "DEPTH_OF_FIELD",
+                  "parameters": {
+                    "aperture": 5.6,
+                    "focalLength": 100.0,
+                    "distance": 2.5,
+                    "coc": 0.03
+                  },
+                  "units": {
+                    "aperture": "f-number",
+                    "focalLength": "mm",
+                    "distance": "m",
+                    "coc": "mm"
+                  }
+                }
+              }
+            }
+          ],
+          "submission_sha256": "8dfaafc6672bd4278927b140061bf80d7272474ea3f9147252661216888d07b0"
+        },
+        {
+          "ordinal": 10,
+          "output_excerpt": "Confirmed requirement: yes.\nStored gear profile: current.\nGear profile usable: yes.\nPending profile replacement: no.\nApproved plan revisions: 1.\nPending draft: none.",
+          "abridged": true,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "d1bed5689bbe28e225981824c482dbce12519050fb6065f8f8513e24a9f0a8cb"
+        }
+      ]
+    },
+    {
+      "original_record": "Stage3/Phase-F/cases/Case-09.json",
+      "original_run": "run_bc0760b7a6d846d48a135c0e5725b576",
+      "scenario": "original-09",
+      "local_run": "run_f732068e845341289c14ce1dc7197ee9",
+      "inputs": 10,
+      "omitted_archived_replies": 0,
+      "steps": [
+        {
+          "ordinal": 1,
+          "output_excerpt": "Requirement draft awaiting confirmation.",
+          "abridged": true,
+          "trace": "complete",
+          "model_status": [
+            "ok"
+          ],
+          "simulated_deliveries": [
+            "200"
+          ],
+          "executed_tools": [],
+          "submission_sha256": "1b5613815fff4b44db22a5790b8cc6866b20f84e6ea5555c740fb8c5964eae36"
+        },
+        {
+          "ordinal": 2,
+          "output_excerpt": "Use Brief: <description>, Clarify: <answers>, confirm brief, propose gear needs, confirm gear needs, replace gear needs, match owned gear, generate plan, Revise plan: <change>, approve plan, reject draft, or status.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "3adb4436ff4089f4b4e0d3e04b5046ce818b461a7c349333c2916e237d177cbd"
+        },
+        {
+          "ordinal": 3,
+          "output_excerpt": "Use Brief: <description>, Clarify: <answers>, confirm brief, propose gear needs, confirm gear needs, replace gear needs, match owned gear, generate plan, Revise plan: <change>, approve plan, reject draft, or status.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "97b5cac1a8ea3251c07aaea9e82e65b9e9fd032a0fea969e9399c11f63405f37"
+        },
+        {
+          "ordinal": 4,
+          "output_excerpt": "Use Brief: <description>, Clarify: <answers>, confirm brief, propose gear needs, confirm gear needs, replace gear needs, match owned gear, generate plan, Revise plan: <change>, approve plan, reject draft, or status.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "c4cda26be4e0e4cc70b4ff549b539274d810f8a7088712c4676a5a205eafcde4"
+        },
+        {
+          "ordinal": 5,
+          "output_excerpt": "Use Brief: <description>, Clarify: <answers>, confirm brief, propose gear needs, confirm gear needs, replace gear needs, match owned gear, generate plan, Revise plan: <change>, approve plan, reject draft, or status.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "b8a896ccb86fa6fade783415220350e917140929a59c444f3d6d262aef363453"
+        },
+        {
+          "ordinal": 6,
+          "output_excerpt": "Use Brief: <description>, Clarify: <answers>, confirm brief, propose gear needs, confirm gear needs, replace gear needs, match owned gear, generate plan, Revise plan: <change>, approve plan, reject draft, or status.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "d569303129650b461f475b5bff07bb696cf148af3496b1d8a4fe0eac2f6227af"
+        },
+        {
+          "ordinal": 7,
+          "output_excerpt": "Use Brief: <description>, Clarify: <answers>, confirm brief, propose gear needs, confirm gear needs, replace gear needs, match owned gear, generate plan, Revise plan: <change>, approve plan, reject draft, or status.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "d6fe98903a36634c05f01055e3ee3c5a228e25a855d69612311f85d58b10b03c"
+        },
+        {
+          "ordinal": 8,
+          "output_excerpt": "Use Brief: <description>, Clarify: <answers>, confirm brief, propose gear needs, confirm gear needs, replace gear needs, match owned gear, generate plan, Revise plan: <change>, approve plan, reject draft, or status.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "0ed012edc5704a62cbf3b3fcb9945472622309868f93921d2deafe8e3ac517c6"
+        },
+        {
+          "ordinal": 9,
+          "output_excerpt": "Use Brief: <description>, Clarify: <answers>, confirm brief, propose gear needs, confirm gear needs, replace gear needs, match owned gear, generate plan, Revise plan: <change>, approve plan, reject draft, or status.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "693729736a4d6448a2d25ad4491263c778c58fbb09b6d7ad96d98543e9e9e23a"
+        },
+        {
+          "ordinal": 10,
+          "output_excerpt": "Use Brief: <description>, Clarify: <answers>, confirm brief, propose gear needs, confirm gear needs, replace gear needs, match owned gear, generate plan, Revise plan: <change>, approve plan, reject draft, or status.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "32e8508ab8fa04bf295d272527e7423101517a5a8a5e23733ee32dc2a38846f6"
+        }
+      ]
+    },
+    {
+      "original_record": "Stage3/Phase-F/cases/Case-10.json",
+      "original_run": "run_7c026a8195aa4ee7bcd1039e26199883",
+      "scenario": "original-10",
+      "local_run": "run_2115ca7fee3040898463f6b85c526365",
+      "inputs": 9,
+      "omitted_archived_replies": 1,
+      "steps": [
+        {
+          "ordinal": 1,
+          "output_excerpt": "Request could not be completed. Gemini service error (HTTP 503). Try again later.",
+          "abridged": false,
+          "trace": "partial",
+          "model_status": [
+            "error"
+          ],
+          "simulated_deliveries": [
+            "503"
+          ],
+          "executed_tools": [],
+          "submission_sha256": "0dd4a8ee6052572ba847185786384b8937ec5502970f76c7eeb5ddaad0243e3b"
+        },
+        {
+          "ordinal": 2,
+          "output_excerpt": "There is no requirement draft to clarify. Use Brief: <description>, Clarify: <answers>, confirm brief, propose gear needs, confirm gear needs, replace gear needs, match owned gear, generate plan, Revise plan: <change>, approve plan, reject draft, or status.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "1ee032250bffcbf3a1cfd803c46487785100030239b9e1edae57f8342af53e1d"
+        },
+        {
+          "ordinal": 3,
+          "output_excerpt": "There is no requirement draft to confirm. Use Brief: <description>, Clarify: <answers>, confirm brief, propose gear needs, confirm gear needs, replace gear needs, match owned gear, generate plan, Revise plan: <change>, approve plan, reject draft, or status.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "e30e1389369a4d4eea4bdb41e1319bc4fea4fe36151299fec0cc08454a6bd201"
+        },
+        {
+          "ordinal": 4,
+          "output_excerpt": "Request could not be completed. Confirm the shooting requirements for this session before confirming a capability profile.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "e0fabd854f64be87df336296838e02337e508901ebdedbbd4c78ff373a1fa347"
+        },
+        {
+          "ordinal": 5,
+          "output_excerpt": "There is no gear needs draft to confirm.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "6755f65d9bb370a4d4698af2ceabb6bffb2a1a5b9e04cf4eebb1321e604beda5"
+        },
+        {
+          "ordinal": 6,
+          "output_excerpt": "Request could not be completed. This session has no confirmed capability profile. Analyze or enter capability needs in Gear Requirements first.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "e605f1fd532b4ec49372484be2979c84a079ea8fa347c481b5f2c990eb5e5040"
+        },
+        {
+          "ordinal": 7,
+          "output_excerpt": "Request could not be completed. Confirmed shooting requirements are required.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "ea0c81ab4f2b59d59c48de62d0fe383f02196245b018c59838f81b9ac7a605f8"
+        },
+        {
+          "ordinal": 8,
+          "output_excerpt": "Use Brief: <description>, Clarify: <answers>, confirm brief, propose gear needs, confirm gear needs, replace gear needs, match owned gear, generate plan, Revise plan: <change>, approve plan, reject draft, or status.",
+          "abridged": false,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "791b39ea2221bed59078960a4f2f6dd8e1ec946e2901db5441fd34af8a98389c"
+        },
+        {
+          "ordinal": 9,
+          "output_excerpt": "Confirmed requirement: no.\nStored gear profile: none.\nGear profile usable: no.\nPending profile replacement: no.\nApproved plan revisions: 0.\nPending draft: none.",
+          "abridged": true,
+          "trace": "complete",
+          "model_status": [],
+          "simulated_deliveries": [],
+          "executed_tools": [],
+          "submission_sha256": "3fabb70ff90015aa5307e9391b18b2cb16d5f9577164a52984b8cdada25e9e83"
+        }
+      ]
+    }
+  ]
+}
