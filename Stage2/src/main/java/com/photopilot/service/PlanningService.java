@@ -733,6 +733,7 @@ public class PlanningService {
         if (existing.isPresent()) plan = plan.asRegeneration().withExplanation(plan.summary(), com.photopilot.i18n.EnglishMessages.text("plan.regenerated"),
             plan.limitations(), plan.calculations(), plan.provisionalReasons());
         var report = merge(validator.assess(plan, in.requirement(), validation(in, timing, Optional.empty())), built.problems());
+        report = merge(report, calculationRequest.missing(output.tools()));
         Progress.stage("plan.ready");
         var evidence = evidence(in, offers, built.notes(), output);
         var changed = existing.map(plan::differingSections).orElse(List.of()).stream().filter(ShootPlan.DECISIONS::contains).toList();
@@ -771,7 +772,9 @@ public class PlanningService {
         var context = new AgentContext(id, List.of("Change request:\n" + request),
             assembly.evidence(in.requirement(), in.profile(), offers, timing, base), List.of(), Optional.empty())
             .withResponseSchema(PlanChangeInterpretation.SCHEMA);
-        var run = agent.runWithTools(PlanAssembly.REVISE, context, PlanChangeInterpretation.class, PLAN_TOOLS);
+        var calculationRequest = PlanCalculationRequest.revision(in.requirement().originalText(), request);
+        var run = agent.runWithTools(PlanAssembly.REVISE + calculationRequest.instructions(), context,
+            PlanChangeInterpretation.class, PLAN_TOOLS, calculationRequest::check);
         if (!run.isSuccess()) return aiFailure(run);
         var output = run.value().orElseThrow(); var change = output.output();
         switch (Objects.toString(change.status(), "")) {
@@ -811,12 +814,16 @@ public class PlanningService {
             limitations, calculations, provisional);
         Progress.validating("plan.validate");
         var report = validator.assess(draft, in.requirement(), validation(in, timing, base), request);
+        report = merge(report, calculationRequest.missing(output.tools()));
         // The change summary may be long because it echoes the request; the model's own part keeps MAX_SUMMARY.
         if (summary.length() > PlanValidator.MAX_SUMMARY)
             report = merge(report, List.of(com.photopilot.i18n.LocalizedMessage.of("plan.violation.text", com.photopilot.i18n.LocalizedMessage.of("plan.section.summary"))));
         var changed = draft.differingSections(base.get()).stream().filter(ShootPlan.DECISIONS::contains).toList();
         Progress.stage("plan.ready");
-        return Result.success(issue(new PlanPreview(id, draft, base, report, evidence(in, offers, notes, output), output.tools(), texts(change.questions()), request, changed)));
+        var questions = new ArrayList<>(texts(change.questions()));
+        if (calculationRequest.customCocPending())
+            questions.add(com.photopilot.i18n.EnglishMessages.text("plan.question.customCoc"));
+        return Result.success(issue(new PlanPreview(id, draft, base, report, evidence(in, offers, notes, output), output.tools(), questions, request, changed)));
     }
 
     /** The user rejected a preview: it can no longer be approved. Nothing was or is saved. */

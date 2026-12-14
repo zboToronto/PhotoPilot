@@ -1,46 +1,70 @@
 package com.photopilot.service;
 
-import com.google.gson.JsonObject;
+import com.photopilot.agent.AgentContext;
 import com.photopilot.agent.CalculationTool;
 import com.photopilot.agent.ToolCall;
 import com.photopilot.common.Result;
+import com.photopilot.i18n.LocalizedMessage;
+import com.photopilot.model.CalculationInput;
 import com.photopilot.model.CalculationKind;
 
-import java.util.EnumSet;
-import java.util.Locale;
-import java.util.Set;
+import java.util.*;
 import java.util.regex.Pattern;
 
 /** Protects explicit photography calculation requests at the F10 tool boundary. */
-record PlanCalculationRequest(Set<CalculationKind> operations, boolean customCocPending, JsonObject exposureSettings) {
+record PlanCalculationRequest(Set<CalculationKind> operations, boolean customCocPending, OptionalDouble cocMm,
+        Map<String, Double> exposureSettings, boolean noFilter) {
     private static final Pattern COC = Pattern.compile("\\b(?:circle of confusion|coc)\\b|弥散圆");
+    private static final String NUMBER = "([+-]?\\d+(?:\\.\\d+)?)";
     private static final Pattern COC_VALUE = Pattern.compile(
-        "(?:(?:circle of confusion|coc|弥散圆)\\s*(?:=|:|is|of|为)?\\s*\\d|\\d+(?:\\.\\d+)?\\s*mm\\s*(?:coc|circle of confusion))");
+        "(?:" + COC + ")\\s*(?:=|:|is|of|为)?\\s*" + NUMBER + "\\s*mm\\b");
+    private static final Pattern VALUE_COC = Pattern.compile(NUMBER + "\\s*mm\\s*(?:coc|circle of confusion|弥散圆)");
+    private static final Pattern CUSTOM_VALUE = Pattern.compile("(?:custom|自定义)\\s*(?:" + COC_VALUE + ")");
+    private static final Pattern FORBIDDEN_DEFAULT = Pattern.compile(
+        "without (?:a )?default|(?:do not|don't|never)\\s+(?:assume|use)\\s+(?:a |the |any )?default"
+        + "|no default|不(?:要|使用|采用)默认");
     private static final Pattern WITHHELD = Pattern.compile(
-        "custom|not (?:yet )?(?:supplied|provided|specified)|without (?:a )?default|(?:do not|don't|never)\\s+(?:assume|use)\\s+(?:a |the |any )?default"
-        + "|no default|ask (?:me|for)|自定义|不(?:要|使用|采用)默认");
+        "custom|not (?:yet )?(?:supplied|provided|specified)|ask (?:me|for)|自定义");
     private static final Pattern CALCULATE = Pattern.compile(
-        "\\b(?:calculate|calculator|verify|verification|estimate|compute|check|show|include|compare)\\b|计算|验证|估算");
-    private static final Pattern EXPOSURE = Pattern.compile("\\b(?:ev\\s*100|exposure value|nd (?:filter|stops?))\\b|曝光值|减光镜");
-    private static final Pattern APERTURE = Pattern.compile("\\bf\\s*/\\s*(\\d+(?:\\.\\d+)?)");
-    private static final Pattern SHUTTER = Pattern.compile("(?<![\\d./])(\\d+(?:\\.\\d+)?(?:\\s*/\\s*\\d+)?)\\s*(ms|s|seconds?)\\b");
+        "\\b(?:calculate|recalculate|calculator|verify|verification|estimate|compute|check|show|include|compare)\\b|计算|验证|估算");
+    private static final Pattern EXPOSURE = Pattern.compile("\\b(?:ev(?:\\s*100)?|exposure value|nd (?:filter|stops?))\\b|曝光值|减光镜");
+    private static final Pattern NO_FILTER = Pattern.compile("\\b(?:without (?:a |the )?|no )(?:nd )?filter\\b");
+    private static final Pattern APERTURE = Pattern.compile("\\bf\\s*/\\s*" + NUMBER);
+    private static final Pattern SHUTTER = Pattern.compile("(?<![\\d./])" + NUMBER + "(?:\\s*/\\s*(\\d+))?\\s*(ms|s|seconds?)\\b");
     private static final Pattern ISO = Pattern.compile("\\biso\\s*[:=]?\\s*(\\d+)\\b");
 
     static PlanCalculationRequest inspect(String text) {
         var operations = EnumSet.noneOf(CalculationKind.class);
-        boolean customCocPending = false;
-        var exposure = new JsonObject();
+        boolean pending = false;
+        var coc = OptionalDouble.empty();
+        var exposure = new TreeMap<String, Double>();
+        boolean noFilter = false;
         for (String turn : text.toLowerCase(Locale.ROOT).split("\\R\\Rclarification:\\s*")) {
             if (COC.matcher(turn).find()) {
-                if (COC_VALUE.matcher(turn).find()) customCocPending = false;
-                else if (WITHHELD.matcher(turn).find()) customCocPending = true;
+                var value = single(COC_VALUE, turn).or(() -> single(VALUE_COC, turn));
+                if (FORBIDDEN_DEFAULT.matcher(turn).find() && !CUSTOM_VALUE.matcher(turn).find()) {
+                    pending = true;
+                    coc = OptionalDouble.empty();
+                } else if (value.isPresent()) {
+                    coc = OptionalDouble.of(Double.parseDouble(value.get().group(1)));
+                    pending = false;
+                } else if (WITHHELD.matcher(turn).find()) {
+                    pending = true;
+                    coc = OptionalDouble.empty();
+                }
             }
             if (!CALCULATE.matcher(turn).find()) continue;
             if (EXPOSURE.matcher(turn).find()) {
                 operations.add(CalculationKind.EXPOSURE_ND);
-                var settings = exposure(turn);
-                // A follow-up can update any explicitly stated exposure setting.
-                settings.entrySet().forEach(entry -> exposure.add(entry.getKey(), entry.getValue()));
+                noFilter = NO_FILTER.matcher(turn).find();
+                // Do not turn an A/B comparison into a single required setting.
+                single(APERTURE, turn).ifPresent(m -> exposure.put("aperture", Double.parseDouble(m.group(1))));
+                single(ISO, turn).ifPresent(m -> exposure.put("iso", Double.parseDouble(m.group(1))));
+                single(SHUTTER, turn).ifPresent(m -> {
+                    double seconds = Double.parseDouble(m.group(1));
+                    if (m.group(2) != null) seconds /= Double.parseDouble(m.group(2));
+                    exposure.put("shutter", m.group(3).equals("ms") ? seconds / 1000 : seconds);
+                });
             }
             if (turn.matches("(?s).*(?:\\bdepth[- ]of[- ]field\\b|\\bdof\\b|景深).*")) operations.add(CalculationKind.DEPTH_OF_FIELD);
             if (turn.matches("(?s).*(?:\\bhyperfocal\\b|超焦距).*")) operations.add(CalculationKind.HYPERFOCAL);
@@ -49,35 +73,31 @@ record PlanCalculationRequest(Set<CalculationKind> operations, boolean customCoc
             if (turn.matches("(?s).*\\b(?:storage|card capacity)\\b.*")) operations.add(CalculationKind.STORAGE);
             if (turn.matches("(?s).*\\b(?:battery capacity|battery count|batteries)\\b.*")) operations.add(CalculationKind.BATTERY_CAPACITY);
         }
-        return new PlanCalculationRequest(Set.copyOf(operations), customCocPending, exposure);
+        return new PlanCalculationRequest(Set.copyOf(operations), pending, coc, Map.copyOf(exposure), noFilter);
     }
 
-    private static JsonObject exposure(String turn) {
-        var values = new JsonObject();
-        var aperture = APERTURE.matcher(turn);
-        if (aperture.find() && !aperture.find()) {
-            aperture.reset().find();
-            values.addProperty("apertureFNumber", aperture.group(1));
-        }
-        var shutter = SHUTTER.matcher(turn);
-        if (shutter.find() && !shutter.find()) {
-            shutter.reset().find();
-            values.addProperty("shutter", shutter.group(1) + " " + shutter.group(2));
-        }
-        var iso = ISO.matcher(turn);
-        if (iso.find() && !iso.find()) {
-            iso.reset().find();
-            values.addProperty("iso", iso.group(1));
-        }
-        return values;
+    private static Optional<java.util.regex.MatchResult> single(Pattern pattern, String text) {
+        var matches = pattern.matcher(text).results().limit(2).toList();
+        return matches.size() == 1 ? Optional.of(matches.getFirst()) : Optional.empty();
+    }
+
+    /** A revision can request a new calculation. A prior custom CoC restriction survives unrelated edits. */
+    static PlanCalculationRequest revision(String brief, String change) {
+        var current = inspect(change);
+        if (current.customCocPending || current.cocMm.isPresent()) return current;
+        var original = inspect(brief);
+        return new PlanCalculationRequest(current.operations, original.customCocPending, original.cocMm,
+            current.exposureSettings, current.noFilter);
     }
 
     String instructions() {
         var instructions = new StringBuilder();
         if (!operations.isEmpty()) instructions.append("\nConfirmed calculation requests: ")
             .append(operations.stream().sorted().toList()).append(". Use these operations before finishing.");
-        if (!exposureSettings.isEmpty()) instructions.append("\nExplicit exposure settings: ").append(exposureSettings).append('.');
+        if (!exposureSettings.isEmpty()) instructions.append("\nExplicit exposure settings (shutter in seconds): ")
+            .append(new TreeMap<>(exposureSettings)).append('.');
         if (customCocPending) instructions.append("\nThe custom circle of confusion is missing. Ask for it and omit its results.");
+        cocMm.ifPresent(value -> instructions.append("\nExplicit circle of confusion in mm: ").append(value).append('.'));
         return instructions.toString();
     }
 
@@ -85,11 +105,40 @@ record PlanCalculationRequest(Set<CalculationKind> operations, boolean customCoc
         if (!call.toolName().equals("calculation")) return Result.success(call);
         var decoded = CalculationTool.input(call.argumentsJson());
         if (!decoded.isSuccess()) return Result.failure(decoded);
-        var kind = decoded.value().orElseThrow().operation();
-        if (customCocPending && (kind == CalculationKind.DEPTH_OF_FIELD || kind == CalculationKind.HYPERFOCAL))
-            return Result.failure("Ask for the custom circle of confusion. No default was authorized for this calculation.");
+        var input = decoded.value().orElseThrow();
+        var valid = input.validate();
+        if (!valid.isSuccess()) return Result.failure(valid);
+        var kind = input.operation();
         if (!operations.isEmpty() && !operations.contains(kind))
-            return Result.failure("The requested calculation uses " + operations.stream().sorted().toList() + "; do not substitute " + kind + ".");
+            return Result.failure("The requested calculation uses " + operations.stream().sorted().toList() + ". Do not substitute " + kind + ".");
+        if (kind == CalculationKind.DEPTH_OF_FIELD || kind == CalculationKind.HYPERFOCAL) {
+            if (customCocPending)
+                return Result.failure("Ask for the custom circle of confusion. No default was authorized for this calculation.");
+            if (cocMm.isPresent() && !matches(input, "coc", cocMm.getAsDouble()))
+                return Result.failure("Use the specified circle of confusion.");
+        }
+        if (kind == CalculationKind.EXPOSURE_ND) {
+            for (var setting : exposureSettings.entrySet())
+                if (!matches(input, setting.getKey(), setting.getValue()))
+                    return Result.failure("Use the requested exposure setting: " + setting.getKey() + ".");
+            if (noFilter && (input.parameters().getOrDefault("ndStops", 0d) != 0 || input.parameters().getOrDefault("ndFactor", 1d) != 1
+                    || input.parameters().getOrDefault("opticalDensity", 0d) != 0))
+                return Result.failure("No ND filter was requested.");
+        }
         return Result.success(call);
+    }
+
+    private static boolean matches(CalculationInput input, String key, double expected) {
+        return input.parameters().containsKey(key) && Double.isFinite(expected)
+            && Math.abs(CalculationValidation.value(input, key) - expected) <= Math.abs(expected) * 1e-9;
+    }
+
+    /** Only a successful exchange on this turn can satisfy a new request. Earlier saved results do not count. */
+    List<LocalizedMessage> missing(List<AgentContext.ToolExchange> tools) {
+        var remaining = EnumSet.noneOf(CalculationKind.class);
+        remaining.addAll(operations);
+        for (var exchange : tools) if (exchange.succeeded() && exchange.tool().equals("calculation"))
+            CalculationTool.input(exchange.arguments()).value().ifPresent(input -> remaining.remove(input.operation()));
+        return remaining.stream().map(kind -> LocalizedMessage.of("plan.missing.calculation", kind.name())).toList();
     }
 }
