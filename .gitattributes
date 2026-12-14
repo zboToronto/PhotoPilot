@@ -1,0 +1,3 @@
+/Stage2/mvnw text eol=lf
+/Stage2/mvnw.cmd text eol=crlf
+/Stage3/** text=auto eol=lf
