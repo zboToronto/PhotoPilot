@@ -97,6 +97,12 @@ class EnvironmentEvidenceTest {
     /** The evidence F10 sent with its planning request; the model answers 503, so nothing is generated or saved. */
     JsonObject planEvidence(UUID id, EnvironmentAssessment assessment) {
         int before = gemini.requests.size();
+        var stored = ok(app.facade().sessions().open(id));
+        if (stored.profile().filter(EquipmentRequirementProfile::requiresReview).isPresent()) {
+            assertTrue(planning().generatePreview(id).hasError("needs.error.stale"));
+            assertEquals(before, gemini.requests.size(), "stale gear never reaches the model");
+            ok(planning().confirmProfile(stored, stored.profile().orElseThrow().asDraft(), true));
+        }
         gemini.status(503, "");
         assertFalse((assessment == null ? planning().generatePreview(id) : planning().generatePreview(id, assessment)).isSuccess());
         return PlanFixtures.evidence(gemini.requests.get(before));

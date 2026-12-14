@@ -313,6 +313,9 @@ class PhysicalAssignmentTest {
         var shared = full(match(id), 2, 1);
         ok(app.facade().planning().selectLoadout(id, shared.loadout())); // valid while lens changes are allowed
         ok(app.facade().planning().confirm(id, avoid(2).asDraft()));
+        assertTrue(app.facade().planning().selection(id).hasError("needs.error.stale"));
+        var stored = open(id);
+        ok(app.facade().planning().confirmProfile(stored, stored.profile().orElseThrow().asDraft(), true));
         var status = ok(app.facade().planning().selection(id));
         assertFalse(status.current());
         assertTrue(status.compatibility().contains(short_(1, 2)), status.compatibility()::toString);

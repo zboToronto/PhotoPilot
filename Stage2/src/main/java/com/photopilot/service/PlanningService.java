@@ -666,6 +666,9 @@ public class PlanningService {
                 var offers = assembly.offers(session, requirement.get(), profile.get(), gear.value().orElseThrow(), latest(session.plans()));
                 offered = offers.offers().size(); notes.addAll(offers.notes());
             }
+        }
+        // Timing evidence belongs to the confirmed brief, independently of gear review.
+        if (requirement.isPresent() && profile.isPresent()) {
             notes.addAll(assembly.timing(session, requirement.get(), storedEvidence(session, requirement.get())).notes());
         }
         return Result.success(new PlanInputs(session, requirement, profile, offered, assessment, blockers, notes, session.plans()));
