@@ -22,6 +22,8 @@ public class EquipmentRequirementProfile {
     public static final Set<String> ORIGINS = Set.of(MANUAL, AI_ASSISTED);
     private List<CapabilityNeed> needs;
     private boolean reviewed;
+    // Stored only when a subsequent, material requirement edit invalidated the earlier review.
+    private boolean requiresReview;
     private String origin;
     private List<String> tradeOffs;
 
@@ -72,8 +74,18 @@ public class EquipmentRequirementProfile {
         if (req.lensChangesAllowed().equals(Optional.of(false))) req.cameraCount().ifPresent(count ->
             need("lensCount").flatMap(CapabilityNeed::minimum).filter(min -> min > count)
                 .ifPresent(min -> found.add(LocalizedMessage.of("needs.error.lensChangeConflict", count))));
+        if (requiresReview && found.isEmpty()) return Result.failureKey("needs.error.stale");
         return found.isEmpty() ? Result.success(this) : Result.failures(found);
     }
+
+    /** Keep the original evidence of review. Reopening a draft and confirming it creates a fresh profile. */
+    public EquipmentRequirementProfile afterRequirementChange() {
+        var copy = new EquipmentRequirementProfile(needs, reviewed, origin, tradeOffs);
+        copy.requiresReview = true;
+        return copy;
+    }
+
+    public boolean requiresReview() { return requiresReview; }
 
     /** Explicitly confirmed (reviewed) copy; never produced by AI output alone. */
     public Result<EquipmentRequirementProfile> confirm() {

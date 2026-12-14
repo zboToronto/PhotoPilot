@@ -84,6 +84,9 @@ final class SessionJson {
         var valid = session.validate();
         if (!valid.isSuccess()) throw new IllegalArgumentException(String.join("; ", valid.errors()));
         var tree = JSON.toJsonTree(session).getAsJsonObject();
+        // Preserve v1 shape and revision tokens for legacy and current profiles without an invalidation.
+        if (tree.get("profile") instanceof JsonObject profile && !profile.get("requiresReview").getAsBoolean())
+            profile.remove("requiresReview");
         if (tree.has("environmentCheck") && tree.get("environmentCheck").isJsonNull()) tree.remove("environmentCheck");
         if (tree.get("environmentCheck") instanceof JsonObject check && check.get("lookupSource").isJsonNull()) check.remove("lookupSource");
         return tree;

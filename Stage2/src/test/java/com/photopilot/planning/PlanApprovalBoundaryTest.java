@@ -235,6 +235,7 @@ class PlanApprovalBoundaryTest {
         var preview = generate(id);
         assertTrue(preview.approvable(), () -> preview.validation().toString());
         ok(planning().confirm(id, fewerGoals().asDraft()));
+        reviewRetainedProfile(app, id);
         byte[] before = stored();
         rejected(planning().approve(id, preview.plan()), "plan.violation.constraintsChanged");
         assertArrayEquals(before, stored()); assertEquals("DRAFT", status(id));
@@ -257,6 +258,7 @@ class PlanApprovalBoundaryTest {
         var id = approvedPlan();
         var saved = ok(planning().plans(id)).getFirst();
         ok(planning().confirm(id, fewerGoals().asDraft()));
+        reviewRetainedProfile(app, id);
         assess(app, gemini, id);
         var regenerated = generate(id, Mistake.DUPLICATE_SETTING);
         assertTrue(regenerated.plan().regeneration()); assertEquals(2, regenerated.plan().revision());

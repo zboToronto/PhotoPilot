@@ -127,6 +127,18 @@ public class ShootRequirement {
         return found.isEmpty() ? Result.success(this) : Result.failures(found.stream().map(Problem::message).toList());
     }
 
+    /** Structured inputs to gear choice and sizing. Scheduling-only edits are rechecked by F09/F10. */
+    boolean sameGearRequirements(ShootRequirement other) {
+        return subject.equals(other.subject) && goals.equals(other.goals) && duration.equals(other.duration)
+            && location.map(GeoLocation::label).equals(other.location.map(GeoLocation::label))
+            && location.flatMap(GeoLocation::latitude).equals(other.location.flatMap(GeoLocation::latitude))
+            && location.flatMap(GeoLocation::longitude).equals(other.location.flatMap(GeoLocation::longitude))
+            && cameraCount.equals(other.cameraCount) && lensChangesAllowed.equals(other.lensChangesAllowed)
+            && maxWeightGrams.equals(other.maxWeightGrams) && portability.equals(other.portability)
+            && gearConstraints.equals(other.gearConstraints) && priorities.equals(other.priorities)
+            && fixedConstraints.equals(other.fixedConstraints);
+    }
+
     /** A failed extraction returns no replacement. Guard the retained draft, never a stored requirement. */
     public void markClarificationPending() {
         if (confirmed) return;

@@ -135,6 +135,7 @@ public class GearMatchingService {
     /** As {@link #analyze(EquipmentRequirementProfile, GearInventory, String, String)}, in the scope of the confirmed requirement too. */
     public Result<GearMatchReport> analyze(EquipmentRequirementProfile profile, ShootRequirement requirement, GearInventory gear, String strategyName, String shootContext) {
         if (profile == null || !profile.reviewed()) return Result.failureKey("needs.error.none");
+        if (profile.requiresReview()) return Result.failureKey("needs.error.stale");
         var strategy = strategies.get(Objects.toString(strategyName, ranking.name()));
         if (strategy == null) return Result.failureKey("match.error.strategy", strategyName);
         var scope = scope(profile, requirement);

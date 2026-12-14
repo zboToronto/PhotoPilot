@@ -146,8 +146,10 @@ public class PhotographySession {
         if (!state.canEditPlan()) return Result.failureKey("requirement.error.historical");
         Instant now = Instant.now();
         if (!now.isAfter(updatedAt)) now = updatedAt.plusNanos(1);
+        var retained = requirements.filter(old -> old.sameGearRequirements(requirement)).isPresent()
+            ? profile : profile.map(EquipmentRequirementProfile::afterRequirementChange);
         return Result.success(new PhotographySession(id, title, date, location, notes, createdAt, now, state,
-            Optional.of(requirement), plans, reviews, profile, statistics, savedIdeas, selectedLoadout, environmentCheck).withRevision(revision()));
+            Optional.of(requirement), plans, reviews, retained, statistics, savedIdeas, selectedLoadout, environmentCheck).withRevision(revision()));
     }
 
     /**

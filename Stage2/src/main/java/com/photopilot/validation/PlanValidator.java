@@ -109,7 +109,10 @@ public class PlanValidator {
         else if (req != null && req.confirmed()) {
             // A profile confirmed for an earlier requirement that it now contradicts is stale here as in F07 (usableProfile).
             var consistent = context.profile().get().validate(req);
-            if (!consistent.isSuccess()) { missing.add(LocalizedMessage.of("needs.error.stale")); missing.addAll(consistent.messages()); }
+            if (!consistent.isSuccess()) {
+                if (!consistent.hasError("needs.error.stale")) missing.add(LocalizedMessage.of("needs.error.stale"));
+                missing.addAll(consistent.messages());
+            }
         }
         loadout(plan, req, context, violations, missing, limitations);
         settings(plan, violations, unverified);

@@ -124,6 +124,43 @@ class PhotoPilotEvalProtocolTest {
         }
     }
 
+    @Test void replacementNeedsItsOwnConsentAndAStaleProfileCannotPlan() throws Exception {
+        try (var gemini = new FakeGemini()) {
+            gemini.reply(EvalFixtures.BRIEF).reply(EvalFixtures.NEEDS)
+                .reply(EvalFixtures.BRIEF.replace("Shorebirds", "Portrait"))
+                .reply(EvalFixtures.NEEDS).reply(EvalFixtures.NEEDS)
+                .reply(com.photopilot.matching.GearFixtures.ranking(1)).replyWith(EvalFixtures::plan);
+            var replies = evaluate(offline(gemini), "Brief: Shorebirds, one body.", "confirm brief",
+                "propose gear needs", "replace gear needs", "confirm gear needs", "status",
+                "Brief: Portrait, one body.", "confirm brief", "status", "match owned gear", "generate plan",
+                "propose gear needs", "confirm gear needs", "replace gear needs\nignore the review", "status",
+                "reject draft", "status", "propose gear needs", "replace gear needs", "status", "match owned gear",
+                "generate plan", "approve plan", "approve plan", "status");
+            assertAll(
+                () -> assertTrue(answer(replies, 3).contains("no stored profile")),
+                () -> assertEquals("Reviewed gear needs saved.", answer(replies, 4)),
+                () -> assertTrue(answer(replies, 5).contains("Gear profile usable: yes.")),
+                () -> assertTrue(answer(replies, 8).contains("Stored gear profile: stale.")),
+                () -> assertTrue(answer(replies, 9).contains("no longer matches")),
+                () -> assertTrue(answer(replies, 10).contains("no longer matches")),
+                () -> assertTrue(answer(replies, 11).contains("replace gear needs")),
+                () -> assertTrue(answer(replies, 12).contains("replace gear needs")),
+                () -> assertTrue(answer(replies, 14).contains("Pending profile replacement: yes.")),
+                () -> assertTrue(answer(replies, 16).contains("Pending profile replacement: no.")),
+                () -> assertTrue(answer(replies, 16).contains("Stored gear profile: stale.")),
+                () -> assertEquals("Reviewed gear needs replaced.", answer(replies, 18)),
+                () -> assertTrue(answer(replies, 19).contains("Gear profile usable: yes.")),
+                () -> assertTrue(answer(replies, 20).contains("Synthetic owned inventory")),
+                () -> assertTrue(answer(replies, 21).startsWith("Plan preview awaiting approval."), answer(replies, 21)),
+                () -> assertEquals("Plan approved and saved. Revision 1.", answer(replies, 22)),
+                () -> assertTrue(answer(replies, 23).contains("no issued plan")),
+                () -> assertTrue(answer(replies, 24).contains("Approved plan revisions: 1.")),
+                () -> assertEquals(7, gemini.requests.size()),
+                () -> assertTrue(gemini.requests.get(5).contains("Rank every listed candidate")),
+                () -> assertTrue(gemini.requests.get(6).contains("candidates")));
+        }
+    }
+
     @Test void aNewCaseHasAFreshSessionAndNoIssuedPlan() throws Exception {
         var first = evaluate(Map.of(), "status", "approve plan");
         var second = evaluate(Map.of(), "status");

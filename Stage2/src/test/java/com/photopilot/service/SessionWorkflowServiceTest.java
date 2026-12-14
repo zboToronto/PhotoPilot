@@ -137,7 +137,9 @@ class SessionWorkflowServiceTest {
         assertEquals(NEEDS_REVIEW, stale.status(EQUIPMENT_NEEDS));
         assertEquals("workflow.detail.profileStale", detail(stale, EQUIPMENT_NEEDS));
         assertEquals(BLOCKED, stale.status(GEAR_SELECTION), "selection waits for a usable profile");
-        for (var milestone : List.of(REQUIREMENTS, ENVIRONMENT, PLAN, SHOOT, REVIEW)) assertEquals(current.state(milestone), stale.state(milestone), milestone::name);
+        assertEquals(BLOCKED, stale.status(PLAN), "generation waits for the same usable profile as selection");
+        assertEquals("workflow.detail.needsProfile", detail(stale, PLAN));
+        for (var milestone : List.of(REQUIREMENTS, ENVIRONMENT, SHOOT, REVIEW)) assertEquals(current.state(milestone), stale.state(milestone), milestone::name);
         assertEquals(Optional.of(EQUIPMENT_NEEDS), next(stale)); assertTrue(stale.attention());
         assertEquals(new com.photopilot.progress.NextStep(LocalizedMessage.of("workflow.recheck.EQUIPMENT_NEEDS"), Optional.of("F06")), stale.nextStep().orElseThrow());
         assertEquals(1, stale.completed()); assertEquals(14, stale.percent());

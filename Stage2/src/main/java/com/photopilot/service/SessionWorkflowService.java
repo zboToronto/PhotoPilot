@@ -101,8 +101,8 @@ public class SessionWorkflowService {
         if (planned) states.add(state(Milestone.GEAR_SELECTION, MilestoneStatus.COMPLETED,
             selection.isPresent() ? "workflow.detail.selected" : "workflow.detail.selectedInPlan", selection.map(l -> l.gear().size()).orElse(0)));
         else if (selection.isPresent()) {
-            boolean current = !recheck || gear.isEmpty()
-                || PlanningService.selectionCheck(validator, selection.get(), requirement.orElse(null), gear.get()).current();
+            boolean current = !recheck || (!PlanningService.usableProfile(session).hasError("needs.error.stale")
+                && (gear.isEmpty() || PlanningService.selectionCheck(validator, selection.get(), requirement.orElse(null), gear.get()).current()));
             states.add(current ? state(Milestone.GEAR_SELECTION, MilestoneStatus.COMPLETED, "workflow.detail.selected", selection.get().gear().size())
                 : state(Milestone.GEAR_SELECTION, MilestoneStatus.NEEDS_REVIEW, "workflow.detail.selectionStale"));
         } else if (PlanningService.usableProfile(session).isSuccess()) states.add(state(Milestone.GEAR_SELECTION, MilestoneStatus.NOT_STARTED, "workflow.detail.select"));
@@ -127,7 +127,7 @@ public class SessionWorkflowService {
             var stale = recheck ? planStaleness(plan.get(), session, requirement, profile, gear, validator) : Optional.<String>empty();
             states.add(stale.isEmpty() ? state(Milestone.PLAN, MilestoneStatus.COMPLETED, "workflow.detail.planApproved", plan.get().revision())
                 : state(Milestone.PLAN, MilestoneStatus.NEEDS_REVIEW, stale.get(), plan.get().revision()));
-        } else if (requirement.isEmpty() || profile.isEmpty())
+        } else if (requirement.isEmpty() || profile.isEmpty() || recheck && !PlanningService.usableProfile(session).isSuccess())
             states.add(state(Milestone.PLAN, MilestoneStatus.BLOCKED, requirement.isEmpty() ? "workflow.detail.needsRequirement" : "workflow.detail.needsProfile"));
         else states.add(state(Milestone.PLAN, MilestoneStatus.NOT_STARTED, "workflow.detail.generate"));
 
@@ -163,6 +163,7 @@ public class SessionWorkflowService {
     private static Optional<String> planStaleness(ShootPlan plan, PhotographySession session, Optional<ShootRequirement> requirement,
             Optional<EquipmentRequirementProfile> profile, Optional<GearInventory> gear, CompatibilityValidator validator) {
         if (requirement.isEmpty()) return Optional.empty();
+        if (PlanningService.usableProfile(session).hasError("needs.error.stale")) return Optional.of("workflow.detail.planStale");
         if (!plan.fixedConstraints().isEmpty() && !plan.fixedConstraints().equals(PlanValidator.constraintsOf(requirement.get(), profile)))
             return Optional.of("workflow.detail.planStale");
         if (plan.sessionInfo().containsKey("date") && !PlanningService.sameShoot(plan, session, requirement.get()))

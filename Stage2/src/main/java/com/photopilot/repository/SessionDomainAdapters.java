@@ -116,11 +116,13 @@ final class SessionDomainAdapters {
         });
         builder.registerTypeAdapter(EquipmentRequirementProfile.class, (JsonDeserializer<EquipmentRequirementProfile>) (json, type, c) -> {
             JsonObject o = json.getAsJsonObject();
-            return new EquipmentRequirementProfile(
+            var profile = new EquipmentRequirementProfile(
                 read(o, "needs", c, new TypeToken<List<CapabilityNeed>>() {}),
                 read(o, "reviewed", c, new TypeToken<Boolean>() {}),
                 read(o, "origin", c, new TypeToken<String>() {}),
                 read(o, "tradeOffs", c, new TypeToken<List<String>>() {}));
+            return o.has("requiresReview") && read(o, "requiresReview", c, new TypeToken<Boolean>() {})
+                ? profile.afterRequirementChange() : profile;
         });
         builder.registerTypeAdapter(ExifStatistics.class, (JsonDeserializer<ExifStatistics>) (json, type, c) -> {
             JsonObject o = json.getAsJsonObject();

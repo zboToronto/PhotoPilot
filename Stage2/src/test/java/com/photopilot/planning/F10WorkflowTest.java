@@ -204,6 +204,7 @@ class F10WorkflowTest {
             r.location(), Optional.of(Duration.ofMinutes(45)), r.cameraCount(), r.lensChangesAllowed(), r.maxWeightGrams(),
             r.portability(), r.gearConstraints(), r.priorities(), r.fixedConstraints(), List.of(), false);
         ok(app.facade().planning().confirm(id, brief));
+        reviewRetainedProfile(app, id);
         gemini.replyWith(body -> {
             var finalReply = com.google.gson.JsonParser.parseString(plan(body, TELE, HEAVY_ZOOM, false)).getAsJsonObject();
             finalReply.getAsJsonObject("result").getAsJsonArray("schedule")
@@ -227,6 +228,7 @@ class F10WorkflowTest {
             Optional.of(start), r.date(), "", r.location(), Optional.of(Duration.ofMinutes(45)), r.cameraCount(),
             r.lensChangesAllowed(), r.maxWeightGrams(), r.portability(), r.gearConstraints(), r.priorities(),
             r.fixedConstraints(), List.of(), false)));
+        reviewRetainedProfile(app, id);
         return id;
     }
 

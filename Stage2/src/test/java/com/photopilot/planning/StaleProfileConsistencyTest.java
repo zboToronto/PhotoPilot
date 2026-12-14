@@ -115,6 +115,44 @@ class StaleProfileConsistencyTest {
         assertEquals(MilestoneStatus.COMPLETED, ok(app.facade().workflow().of(id)).status(Milestone.PLAN));
     }
 
+    @Test void aDifferentSubjectWithIdenticalNumericBoundsNeedsFreshConsentEvenAfterRestart() throws Exception {
+        var id = session(app, gear, true);
+        var plan = app.facade().planning();
+        var candidate = ok(plan.matchGear(id, "portability")).recommendations().getFirst().loadout();
+        int initialRanking = gemini.requests.size();
+        ok(plan.selectLoadout(id, candidate));
+        var previous = ok(plan.requirement(id));
+        ok(plan.confirm(id, previous.asDraft()));
+        assertTrue(ok(plan.planInputs(id)).ready(), "reconfirming identical values keeps the reviewed profile");
+        var changed = ok(com.photopilot.application.RequirementForm.apply(previous.asDraft(),
+            Map.of("subject", "Indoor portraits"), java.time.ZoneOffset.UTC));
+        ok(plan.confirm(id, changed));
+        app.close(); app = boot();
+        var restarted = app.facade().planning();
+        var stored = ok(app.facade().sessions().open(id));
+        byte[] before = Files.readAllBytes(store());
+        assertAll(
+            () -> assertTrue(ok(restarted.profile(id)).reviewed()),
+            () -> assertTrue(PlanningService.usableProfile(stored).hasError("needs.error.stale")),
+            () -> assertTrue(new com.photopilot.service.GearMatchingService(
+                new com.photopilot.validation.CompatibilityValidator(), new com.photopilot.strategy.PortabilityRanking(
+                    GearFixtures.agent(root, new ArrayList<>(), context -> fail("no ranking on stale data"))))
+                .analyze(stored.profile().orElseThrow(), new GearInventory(gear.items()), "portability", "")
+                .hasError("needs.error.stale")),
+            () -> assertTrue(restarted.matchGear(id, "portability").hasError("needs.error.stale")),
+            () -> assertTrue(restarted.selection(id).hasError("needs.error.stale")),
+            () -> assertEquals(0, ok(restarted.planInputs(id)).candidates()),
+            () -> assertTrue(restarted.generatePreview(id).hasError("needs.error.stale")),
+            () -> assertEquals(initialRanking, gemini.requests.size(), "stale operations never call the model"),
+            () -> assertEquals(MilestoneStatus.NEEDS_REVIEW, ok(app.facade().workflow().of(id)).status(Milestone.GEAR_SELECTION)),
+            () -> assertTrue(restarted.confirmProfile(stored, profile().asDraft(), false).hasError("needs.error.replaceRequired")),
+            () -> assertArrayEquals(before, Files.readAllBytes(store())));
+        ok(restarted.confirmProfile(stored, profile().asDraft(), true));
+        assertTrue(ok(restarted.planInputs(id)).ready());
+        assertEquals(candidate.id(), ok(app.facade().sessions().open(id)).selectedLoadout().orElseThrow().id());
+        assertTrue(restarted.selection(id).isSuccess());
+    }
+
     @Test void anApprovedPlanFromTheOldProfileIsKeptAndANewRevisionWaitsForTheReconfirmedProfile() throws Exception {
         var id = session(app, gear, true);
         gemini.replyWith(body -> plan(body, TELE, HEAVY_ZOOM, false));

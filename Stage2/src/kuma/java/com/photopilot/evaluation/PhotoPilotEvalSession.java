@@ -13,6 +13,7 @@ import com.photopilot.model.Lens;
 import com.photopilot.model.PhotographySession;
 import com.photopilot.model.ShootRequirement;
 import com.photopilot.service.PlanPreview;
+import com.photopilot.service.PlanningService;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -26,10 +27,10 @@ import java.util.UUID;
 /** Text access to the same approval and planning services used by the desktop. */
 final class PhotoPilotEvalSession {
     private static final String ACTIONS = "Use Brief: <description>, Clarify: <answers>, confirm brief, "
-        + "propose gear needs, confirm gear needs, match owned gear, generate plan, Revise plan: <change>, "
+        + "propose gear needs, confirm gear needs, replace gear needs, match owned gear, generate plan, Revise plan: <change>, "
         + "approve plan, reject draft, or status.";
     private static final Set<String> STANDALONE_ACTIONS = Set.of("status", "confirm brief", "propose gear needs",
-        "confirm gear needs", "match owned gear", "generate plan", "approve plan", "reject draft");
+        "confirm gear needs", "replace gear needs", "match owned gear", "generate plan", "approve plan", "reject draft");
 
     private final PhotoPilotFacade app;
     private final LocalizationService language;
@@ -57,7 +58,8 @@ final class PhotoPilotEvalSession {
             case "status" -> status();
             case "confirm brief" -> confirmBrief();
             case "propose gear needs" -> proposeNeeds();
-            case "confirm gear needs" -> confirmNeeds();
+            case "confirm gear needs" -> confirmNeeds(false);
+            case "replace gear needs" -> confirmNeeds(true);
             case "match owned gear" -> matchGear();
             case "generate plan" -> preview("");
             case "approve plan" -> approvePlan();
@@ -135,7 +137,8 @@ final class PhotoPilotEvalSession {
         clearPlan();
         needs = new Pending<>(stored.value().orElseThrow(), proposal.profile());
         var lines = new ArrayList<String>();
-        lines.add("Gear needs draft awaiting confirmation.");
+        lines.add(replacingNeeds() ? "Gear needs replacement awaiting review. Use replace gear needs or reject draft."
+            : "Gear needs draft awaiting confirmation.");
         for (var need : proposal.profile().needs()) {
             lines.add(need.capability() + (need.hardConstraint() ? " (required)" : " (preference)")
                 + need.minimum().map(value -> " minimum " + value + " " + need.unit()).orElse("")
@@ -150,13 +153,19 @@ final class PhotoPilotEvalSession {
         return String.join("\n", lines);
     }
 
-    private String confirmNeeds() {
+    private boolean replacingNeeds() {
+        return needs != null && needs.expected().profile().filter(EquipmentRequirementProfile::reviewed).isPresent();
+    }
+
+    private String confirmNeeds(boolean replace) {
         if (needs == null) return "There is no gear needs draft to confirm.";
-        var result = app.planning().confirmProfile(needs.expected(), needs.draft(), false);
+        if (replace && !replacingNeeds()) return "There is no stored profile to replace. Use confirm gear needs.";
+        if (!replace && replacingNeeds()) return "Stored profile unchanged. Use replace gear needs or reject draft.";
+        var result = app.planning().confirmProfile(needs.expected(), needs.draft(), replace);
         if (!result.isSuccess()) return refused(result);
         needs = null;
         clearPlan();
-        return "Reviewed gear needs saved.";
+        return replace ? "Reviewed gear needs replaced." : "Reviewed gear needs saved.";
     }
 
     private String matchGear() {
@@ -217,7 +226,13 @@ final class PhotoPilotEvalSession {
         lines.add("Session " + session.id() + ". State: " + session.status() + ".");
         lines.add("Synthetic owned inventory: Field Body; Field Zoom 100–400 mm.");
         lines.add("Confirmed requirement: " + (session.requirements().isPresent() ? "yes" : "no") + ".");
-        lines.add("Reviewed gear profile: " + (session.profile().isPresent() ? "yes" : "no") + ".");
+        boolean reviewed = session.profile().filter(EquipmentRequirementProfile::reviewed).isPresent();
+        boolean usable = PlanningService.usableProfile(session).isSuccess();
+        lines.add("Reviewed gear profile: " + (reviewed ? "yes" : "no") + ".");
+        lines.add("Stored gear profile: " + (!reviewed ? "none" : usable ? "current" : "stale") + ".");
+        lines.add("Gear profile usable: " + (usable ? "yes" : "no") + ".");
+        lines.add("Pending profile replacement: " + (replacingNeeds() ? "yes" : "no") + ".");
+        if (reviewed && !usable) lines.add("Review new gear needs before matching or planning.");
         lines.add("Approved plan revisions: " + session.plans().size() + ".");
         lines.add("Pending draft: " + (brief != null ? "requirement" : needs != null ? "gear needs" : plan != null ? "plan" : "none") + ".");
         session.requirements().ifPresent(requirement -> lines.addAll(RequirementForm.describe(requirement, language)));

@@ -299,7 +299,7 @@ public class PlanningService {
         return saved.value().orElseThrow().profile().map(Result::success).orElseGet(() -> Result.failureKey("needs.error.none"));
     }
 
-    /** Confirmed capability profile for F07/F10; unreviewed profiles are never returned. */
+    /** Stored review for inspection or editing. F07/F10 decisions must use usableProfile. */
     public Result<EquipmentRequirementProfile> profile(UUID id) {
         var session = sessions.find(id);
         if (!session.isSuccess()) return Result.failure(session);
@@ -317,7 +317,7 @@ public class PlanningService {
         var requirement = session.requirements().filter(ShootRequirement::confirmed);
         if (requirement.isEmpty()) return Result.failureKey("needs.error.requirement");
         var checked = profile.get().validate(requirement.get());
-        if (checked.isSuccess()) return checked;
+        if (checked.isSuccess() || checked.hasError("needs.error.stale")) return checked;
         var problems = new ArrayList<com.photopilot.i18n.LocalizedMessage>();
         problems.add(com.photopilot.i18n.LocalizedMessage.of("needs.error.stale")); problems.addAll(checked.messages());
         return Result.failures(problems);
@@ -401,11 +401,13 @@ public class PlanningService {
         var session = found.value().orElseThrow();
         var saved = session.selectedLoadout();
         if (saved.isEmpty()) return Result.failureKey("match.error.noSavedSelection");
+        var current = usableProfile(session);
+        if (current.hasError("needs.error.stale")) return Result.failure(current);
         var gear = inventory.load();
         if (!gear.isSuccess()) return Result.failure(gear);
         var mounting = com.photopilot.validation.CompatibilityValidator.Mounting.of(confirmedOrNull(session));
         var check = selectionCheck(matching.validator(), saved.get(), confirmedOrNull(session), gear.value().orElseThrow());
-        var evaluation = matching.evaluate(saved.get(), session.profile().filter(EquipmentRequirementProfile::reviewed).orElse(null), mounting);
+        var evaluation = matching.evaluate(saved.get(), current.value().orElse(null), mounting);
         return Result.success(new com.photopilot.model.GearMatchReport.SelectionStatus(saved.get(), evaluation, check.compatibility(), check.availability()));
     }
 
@@ -653,10 +655,11 @@ public class PlanningService {
         if (requirement.isEmpty()) blockers.add(com.photopilot.i18n.LocalizedMessage.of("plan.missing.requirement"));
         if (profile.isEmpty()) blockers.add(com.photopilot.i18n.LocalizedMessage.of("plan.missing.profile"));
         // The same rule as F07 (usableProfile): a profile confirmed for an earlier requirement that no longer fits is kept but not used.
-        else if (requirement.isPresent()) { var usable = usableProfile(session); if (!usable.isSuccess()) blockers.addAll(usable.messages()); }
+        var usable = usableProfile(session);
+        if (profile.isPresent() && requirement.isPresent() && !usable.isSuccess()) blockers.addAll(usable.messages());
         var assessment = environmentFor(id);
         int offered = 0;
-        if (requirement.isPresent() && profile.isPresent()) {
+        if (usable.isSuccess()) {
             var gear = inventory.load();
             if (!gear.isSuccess()) notes.addAll(gear.messages());
             else {

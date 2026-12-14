@@ -47,6 +47,14 @@ public final class PlanFixtures {
         if (profile) ok(app.facade().planning().confirmProfile(id, profile().asDraft()));
         return id;
     }
+    /** After a material change, explicitly review the same kit before exercising downstream validation. */
+    static void reviewRetainedProfile(ApplicationBootstrap app, UUID id) {
+        var stored = ok(app.facade().sessions().open(id));
+        var prior = stored.profile().orElseThrow();
+        assertTrue(prior.requiresReview());
+        ok(app.facade().planning().confirmProfile(stored, prior.asDraft(), true));
+    }
+
     /** F09 assessment through the real service with the provider fakes; it is remembered for F10 in this process. */
     public static EnvironmentAssessment assess(ApplicationBootstrap app, com.photopilot.requirement.FakeGemini gemini, UUID id) {
         var day = day();
