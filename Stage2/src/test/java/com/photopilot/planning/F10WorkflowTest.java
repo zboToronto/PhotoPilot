@@ -219,6 +219,116 @@ class F10WorkflowTest {
             () -> assertTrue(ok(app.facade().planning().plans(id)).isEmpty()));
     }
 
+    private UUID timedWithoutForecast() {
+        var id = session(app, gear, true);
+        var r = requirement(day());
+        var start = day().atTime(8, 0).atZone(ZoneId.of("America/Toronto"));
+        ok(app.facade().planning().confirm(id, new ShootRequirement(r.originalText(), r.subject(), r.goals(),
+            Optional.of(start), r.date(), "", r.location(), Optional.of(Duration.ofMinutes(45)), r.cameraCount(),
+            r.lensChangesAllowed(), r.maxWeightGrams(), r.portability(), r.gearConstraints(), r.priorities(),
+            r.fixedConstraints(), List.of(), false)));
+        return id;
+    }
+
+    private PlanPreview mixedPreview(UUID id, String summary, String conditions) {
+        var start = day().atTime(8, 0).atZone(ZoneId.of("America/Toronto"));
+        gemini.replyWith(body -> {
+            var reply = com.google.gson.JsonParser.parseString(plan(body, TELE, HEAVY_ZOOM, false)).getAsJsonObject();
+            var result = reply.getAsJsonObject("result");
+            result.addProperty("summary", summary);
+            result.getAsJsonArray("schedule").add(window(
+                "Morning setup", start, start.plusMinutes(45), start, "mixed", conditions));
+            return reply.toString();
+        });
+        return ok(app.facade().planning().generatePreview(id));
+    }
+
+    @Test void unsupportedDaylightInMixedScheduleCannotBeApprovedOrPersisted() throws Exception {
+        var id = timedWithoutForecast();
+        byte[] before = Files.readAllBytes(store());
+        var preview = mixedPreview(id, "Daylight is verified for the entire shoot.", "Light remains unverified.");
+        assertAll(
+            () -> assertFalse(preview.approvable()),
+            () -> assertTrue(preview.validation().violations().stream().anyMatch(m -> m.key().equals("plan.violation.lightClaim"))),
+            () -> assertFalse(app.facade().planning().approve(id, preview.plan()).isSuccess()),
+            () -> assertArrayEquals(before, Files.readAllBytes(store())));
+        app.close(); app = boot();
+        assertTrue(ok(app.facade().planning().plans(id)).isEmpty());
+    }
+
+    @Test void independentLightClaimsCannotBorrowAnAdjacentDisclaimer() {
+        var id = timedWithoutForecast();
+        for (String text : List.of("If it rains, take cover. Daylight is confirmed.",
+                "Light is unverified, but the shoot will be in daylight.", "Verified daylight throughout the session.",
+                "全程日光已确认。", "Sunshine is guaranteed for the entire shoot.", "Daylight is verified on May 16.",
+                "The weather may change and daylight is guaranteed.", "Golden hour is confirmed.")) {
+            var preview = mixedPreview(id, text, "Light remains unverified.");
+            assertFalse(preview.approvable(), text);
+        }
+        assertFalse(mixedPreview(id, "Check light on site.", "Daylight throughout the session.").approvable());
+        assertTrue(ok(app.facade().planning().plans(id)).isEmpty());
+    }
+
+    @Test void noTimedWindowsCannotSupportAnUnqualifiedDaylightClaimInStrategy() {
+        var id = session(app, gear, true);
+        gemini.replyWith(body -> {
+            var reply = com.google.gson.JsonParser.parseString(plan(body, TELE, HEAVY_ZOOM, false)).getAsJsonObject();
+            reply.getAsJsonObject("result").getAsJsonObject("strategy").addProperty("exposure", "Shoot in full daylight.");
+            return reply.toString();
+        });
+        var preview = ok(app.facade().planning().generatePreview(id));
+        assertTrue(preview.plan().windows().isEmpty());
+        assertFalse(preview.approvable());
+        assertTrue(app.facade().planning().approve(id, preview.plan()).hasError("plan.violation.lightClaim"));
+    }
+
+    @Test void conditionalLightAdviceAndCameraDaylightPresetRemainUsableWithoutSolarEvidence() {
+        var id = timedWithoutForecast();
+        String advice = "If daylight is available, use a fast shutter. Daylight is not yet verified. Use the Daylight white balance preset.";
+        var preview = mixedPreview(id, advice, "Sunlight may be limited. 如果有日光，请现场检查。");
+        assertTrue(preview.approvable(), () -> preview.validation().toString());
+        ok(app.facade().planning().approve(id, preview.plan()));
+        assertEquals(advice, ok(app.facade().planning().plans(id)).getFirst().summary());
+    }
+
+    @Test void freshSolarEvidenceSupportsDaylightForAllScheduledWindowsButCannotGuaranteeSunshine() {
+        var id = session(app, gear, true);
+        assess(app, gemini, id);
+        for (String text : List.of("Sunshine is guaranteed.", "Daylight is verified for the entire shoot.")) {
+            gemini.replyWith(body -> {
+                var reply = com.google.gson.JsonParser.parseString(plan(body, TELE, HEAVY_ZOOM, true)).getAsJsonObject();
+                reply.getAsJsonObject("result").addProperty("summary", text);
+                return reply.toString();
+            });
+            var preview = ok(app.facade().planning().generatePreview(id));
+            if (text.startsWith("Sunshine")) assertFalse(preview.approvable(), text);
+            else {
+                assertTrue(preview.approvable(), () -> preview.validation().toString());
+                ok(app.facade().planning().approve(id, preview.plan()));
+                assertEquals(text, ok(app.facade().planning().plans(id)).getFirst().summary());
+            }
+        }
+    }
+
+    @Test void revisionChecksTheGeneratedExplanationSeparatelyFromTheQuotedUserRequest() {
+        var id = timedWithoutForecast();
+        var original = mixedPreview(id, "Light unverified.", "Check light on arrival.");
+        ok(app.facade().planning().approve(id, original.plan()));
+        gemini.replyWith(body -> {
+            var reply = com.google.gson.JsonParser.parseString(PlanFixtures.lighter(body, TELE, LIGHTER)).getAsJsonObject();
+            reply.getAsJsonObject("result").addProperty("summary", "Daylight is confirmed for this shoot.");
+            return reply.toString();
+        });
+        var proposal = ok(app.facade().planning().revisePreview(id, LIGHTER_REQUEST));
+        assertFalse(proposal.approvable());
+        assertFalse(app.facade().planning().approve(id, proposal.plan()).isSuccess());
+        assertEquals(1, ok(app.facade().planning().plans(id)).size());
+        gemini.replyWith(body -> PlanFixtures.lighter(body, TELE, LIGHTER));
+        var safe = ok(app.facade().planning().revisePreview(id, LIGHTER_REQUEST + " Remove the claim 'daylight is confirmed'."));
+        assertTrue(safe.approvable(), () -> safe.validation().toString());
+        assertEquals(2, ok(app.facade().planning().approve(id, safe.plan())).revision());
+    }
+
     private UUID calculationSession(String brief) {
         var id = session(app, gear, true);
         var r = requirement(day());

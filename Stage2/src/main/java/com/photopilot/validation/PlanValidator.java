@@ -95,6 +95,11 @@ public class PlanValidator {
     }
 
     public Report assess(ShootPlan plan, ShootRequirement req, Context context) {
+        return assess(plan, req, context, "");
+    }
+
+    /** For revisions the service supplies the exact request echoed before the generated explanation. */
+    public Report assess(ShootPlan plan, ShootRequirement req, Context context, String request) {
         var violations = new ArrayList<LocalizedMessage>(); var missing = new ArrayList<LocalizedMessage>();
         var unverified = new ArrayList<LocalizedMessage>(); var limitations = new ArrayList<LocalizedMessage>();
         if (plan == null) return new Report(List.of(LocalizedMessage.of("plan.error.noDraft")), List.of(), List.of(), List.of());
@@ -110,6 +115,8 @@ public class PlanValidator {
         settings(plan, violations, unverified);
         violations.addAll(calculationProblems(plan));
         schedule(plan, req, context, violations, limitations);
+        if (PlanLightClaims.unsupported(plan, context.environment(), request))
+            violations.add(LocalizedMessage.of("plan.violation.lightClaim"));
         text(plan, violations, unverified);
         if (!plan.provisionalReasons().isEmpty()) plan.provisionalReasons().forEach(reason -> missing.add(LocalizedMessage.of("plan.missing.provisional", reason)));
         return new Report(distinct(violations), distinct(missing), distinct(unverified), distinct(limitations));

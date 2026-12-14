@@ -810,7 +810,7 @@ public class PlanningService {
         draft = draft.withExplanation(base.get().summary(), (com.photopilot.i18n.EnglishMessages.text("plan.changeRequest", request) + " " + summary).strip(),
             limitations, calculations, provisional);
         Progress.validating("plan.validate");
-        var report = validator.assess(draft, in.requirement(), validation(in, timing, base));
+        var report = validator.assess(draft, in.requirement(), validation(in, timing, base), request);
         // The change summary may be long because it echoes the request; the model's own part keeps MAX_SUMMARY.
         if (summary.length() > PlanValidator.MAX_SUMMARY)
             report = merge(report, List.of(com.photopilot.i18n.LocalizedMessage.of("plan.violation.text", com.photopilot.i18n.LocalizedMessage.of("plan.section.summary"))));
@@ -857,7 +857,8 @@ public class PlanningService {
         if (!sameShoot(reviewed, in.session(), in.requirement())) return Result.failureKey("plan.violation.constraintsChanged");
         var timing = assembly.timing(in.session(), in.requirement(), storedEvidence(in.session(), in.requirement()));
         Progress.validating("plan.validate");
-        var report = validator.assess(reviewed, in.requirement(), validation(in, timing, reviewed.regeneration() ? Optional.empty() : existing));
+        var report = validator.assess(reviewed, in.requirement(), validation(in, timing, reviewed.regeneration() ? Optional.empty() : existing),
+            registered.preview().request());
         if (!report.valid()) return Result.failures(report.blocking());
         if (reviewed.revision() > 1 && !reviewed.regeneration()) {
             var change = validator.validateChange(existing.orElseThrow(), reviewed);

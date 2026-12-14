@@ -427,9 +427,12 @@ public class FeasibilityValidator {
 
     /** Declared light must agree with provider sun events or the computed phases; unverifiable claims are rejected. */
     private static Optional<LocalizedMessage> lightProblem(ShootingWindow window, EnvironmentAssessment assessment) {
+        return lightProblem(window, assessment, window.light());
+    }
+
+    static Optional<LocalizedMessage> lightProblem(ShootingWindow window, EnvironmentAssessment assessment, String light) {
         var context = assessment.context();
         LocalDate day = window.start().toLocalDate();
-        String light = window.light();
         var unverifiable = Optional.of(LocalizedMessage.of("env.reject.lightUnverified", light));
         var conflict = Optional.of(LocalizedMessage.of("env.reject.light", light));
         switch (light) {
