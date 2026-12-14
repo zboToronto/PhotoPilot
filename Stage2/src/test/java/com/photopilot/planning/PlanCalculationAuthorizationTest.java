@@ -176,6 +176,44 @@ class PlanCalculationAuthorizationTest {
         assertTrue(draft.approvable(), () -> draft.validation().toString());
     }
 
+    @Test void negativeFocusDistanceCannotBeReplacedByAnInventedPositiveValue() {
+        var request = "Calculate depth of field at 600 mm, f/8, 0.03 mm CoC and a focus distance of -10 m.";
+        confirm(request);
+        model.reply(tool(DOF_ARGS)).replyWith(body -> plan(body, TELE, HEAVY_ZOOM, false));
+        var draft = ok(app.facade().planning().generatePreview(id));
+        assertTrue(executions.isEmpty(), "the model cannot silently substitute a valid distance");
+        assertFalse(draft.tools().getFirst().succeeded());
+        assertFalse(draft.approvable());
+        assertTrue(ok(app.facade().planning().plans(id)).isEmpty());
+    }
+
+    @Test void explicitFocalLengthApertureAndFocusDistanceBindTheRevisionToolCall() {
+        approveBase();
+        for (String changed : List.of(DOF_ARGS.replace(":600", ":400"),
+                DOF_ARGS.replace(":8", ":5.6"), DOF_ARGS.replace(":300", ":30"))) {
+            executions.clear();
+            var draft = revise("Calculate depth of field at 600 mm, f/8, 0.03 mm CoC and 300 m.", changed, DOF_ARGS);
+            assertEquals(List.of(DOF_ARGS), executions);
+            assertFalse(draft.tools().getFirst().succeeded());
+            assertTrue(draft.tools().getLast().succeeded());
+            assertTrue(draft.approvable(), draft.validation()::toString);
+        }
+    }
+
+    @Test void anNdOnlyCallDoesNotSupplyAnEvAndConflictingCocValuesNeedClarification() {
+        approveBase();
+        String nd = """
+            {"operation":"EXPOSURE_ND","parameters":{"shutter":0.008,"ndStops":3},
+             "units":{"shutter":"s","ndStops":"stops"}}
+            """;
+        var exposure = revise("Verify EV100 with the new settings.", nd);
+        var conflicting = revise("Calculate depth of field. Use CoC 0.02 mm and CoC 0.03 mm for the same result.", DOF_ARGS);
+        assertAll(() -> assertTrue(executions.isEmpty()),
+            () -> assertFalse(exposure.approvable()), () -> assertFalse(conflicting.approvable()),
+            () -> assertFalse(exposure.tools().getFirst().succeeded()),
+            () -> assertFalse(conflicting.tools().getFirst().succeeded()));
+    }
+
     @Test void explicitlyAuthorizedDefaultAndEquivalentUnitsReachTheRealCalculator() {
         approveBase();
         String metric = DOF_ARGS.replace("0.03", "0.003").replace("\"coc\":\"mm\"", "\"coc\":\"cm\"");

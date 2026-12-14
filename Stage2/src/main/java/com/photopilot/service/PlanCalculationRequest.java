@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
 
 /** Protects explicit photography calculation requests at the F10 tool boundary. */
 record PlanCalculationRequest(Set<CalculationKind> operations, boolean customCocPending, OptionalDouble cocMm,
-        Map<String, Double> exposureSettings, boolean noFilter) {
+        Map<String, Double> exposureSettings, boolean noFilter, boolean requireEv, Map<String, Double> opticalSettings) {
     private static final Pattern COC = Pattern.compile("\\b(?:circle of confusion|coc)\\b|弥散圆");
     private static final String NUMBER = "([+-]?\\d+(?:\\.\\d+)?)";
     private static final Pattern COC_VALUE = Pattern.compile(
@@ -30,6 +30,9 @@ record PlanCalculationRequest(Set<CalculationKind> operations, boolean customCoc
     private static final Pattern EXPOSURE = Pattern.compile("\\b(?:ev(?:\\s*100)?|exposure value|nd (?:filter|stops?))\\b|曝光值|减光镜");
     private static final Pattern NO_FILTER = Pattern.compile("\\b(?:without (?:a |the )?|no )(?:nd )?filter\\b");
     private static final Pattern APERTURE = Pattern.compile("\\bf\\s*/\\s*" + NUMBER);
+    private static final Pattern EV = Pattern.compile("\\b(?:ev(?:\\s*100)?|exposure value)\\b|曝光值");
+    private static final Pattern FOCAL = Pattern.compile("(?<![\\d./–-])" + NUMBER + "\\s*mm\\b(?!\\s*(?:sensor|[×x]))");
+    private static final Pattern DISTANCE = Pattern.compile("(?<![\\d./–-])" + NUMBER + "\\s*(m|metres?|meters?|ft|feet)\\b(?!/)");
     private static final Pattern SHUTTER = Pattern.compile("(?<![\\d./])" + NUMBER + "(?:\\s*/\\s*(\\d+))?\\s*(ms|s|seconds?)\\b");
     private static final Pattern ISO = Pattern.compile("\\biso\\s*[:=]?\\s*(\\d+)\\b");
 
@@ -38,15 +41,18 @@ record PlanCalculationRequest(Set<CalculationKind> operations, boolean customCoc
         boolean pending = false;
         var coc = OptionalDouble.empty();
         var exposure = new TreeMap<String, Double>();
-        boolean noFilter = false;
+        var optical = new TreeMap<String, Double>();
+        boolean noFilter = false, requireEv = false;
         for (String turn : text.toLowerCase(Locale.ROOT).split("\\R\\Rclarification:\\s*")) {
             if (COC.matcher(turn).find()) {
-                var value = single(COC_VALUE, turn).or(() -> single(VALUE_COC, turn));
-                if (FORBIDDEN_DEFAULT.matcher(turn).find() && !CUSTOM_VALUE.matcher(turn).find()) {
+                var values = java.util.stream.Stream.of(COC_VALUE, VALUE_COC)
+                    .flatMap(pattern -> pattern.matcher(turn).results())
+                    .map(match -> Double.parseDouble(match.group(1))).distinct().limit(2).toList();
+                if (values.size() > 1 || FORBIDDEN_DEFAULT.matcher(turn).find() && !CUSTOM_VALUE.matcher(turn).find()) {
                     pending = true;
                     coc = OptionalDouble.empty();
-                } else if (value.isPresent()) {
-                    coc = OptionalDouble.of(Double.parseDouble(value.get().group(1)));
+                } else if (!values.isEmpty()) {
+                    coc = OptionalDouble.of(values.getFirst());
                     pending = false;
                 } else if (WITHHELD.matcher(turn).find()) {
                     pending = true;
@@ -56,6 +62,7 @@ record PlanCalculationRequest(Set<CalculationKind> operations, boolean customCoc
             if (!CALCULATE.matcher(turn).find()) continue;
             if (EXPOSURE.matcher(turn).find()) {
                 operations.add(CalculationKind.EXPOSURE_ND);
+                requireEv |= EV.matcher(turn).find();
                 noFilter = NO_FILTER.matcher(turn).find();
                 // Do not turn an A/B comparison into a single required setting.
                 single(APERTURE, turn).ifPresent(m -> exposure.put("aperture", Double.parseDouble(m.group(1))));
@@ -72,8 +79,16 @@ record PlanCalculationRequest(Set<CalculationKind> operations, boolean customCoc
             if (turn.matches("(?s).*(?:\\bmotion blur\\b|运动模糊).*")) operations.add(CalculationKind.MOTION_BLUR);
             if (turn.matches("(?s).*\\b(?:storage|card capacity)\\b.*")) operations.add(CalculationKind.STORAGE);
             if (turn.matches("(?s).*\\b(?:battery capacity|battery count|batteries)\\b.*")) operations.add(CalculationKind.BATTERY_CAPACITY);
+            if (operations.contains(CalculationKind.DEPTH_OF_FIELD) || operations.contains(CalculationKind.HYPERFOCAL)) {
+                // Exclude named CoC dimensions. Bind only an unambiguous setting, never infer a choice between alternatives.
+                String optics = VALUE_COC.matcher(COC_VALUE.matcher(turn).replaceAll(" ")).replaceAll(" ");
+                single(FOCAL, optics).ifPresent(m -> optical.put("focalLength", Double.parseDouble(m.group(1))));
+                single(APERTURE, optics).ifPresent(m -> optical.put("aperture", Double.parseDouble(m.group(1))));
+                single(DISTANCE, optics).ifPresent(m -> optical.put("distance", Double.parseDouble(m.group(1))
+                    * (m.group(2).startsWith("f") ? 0.3048 : 1)));
+            }
         }
-        return new PlanCalculationRequest(Set.copyOf(operations), pending, coc, Map.copyOf(exposure), noFilter);
+        return new PlanCalculationRequest(Set.copyOf(operations), pending, coc, Map.copyOf(exposure), noFilter, requireEv, Map.copyOf(optical));
     }
 
     private static Optional<java.util.regex.MatchResult> single(Pattern pattern, String text) {
@@ -87,7 +102,7 @@ record PlanCalculationRequest(Set<CalculationKind> operations, boolean customCoc
         if (current.customCocPending || current.cocMm.isPresent()) return current;
         var original = inspect(brief);
         return new PlanCalculationRequest(current.operations, original.customCocPending, original.cocMm,
-            current.exposureSettings, current.noFilter);
+            current.exposureSettings, current.noFilter, current.requireEv, current.opticalSettings);
     }
 
     String instructions() {
@@ -97,6 +112,8 @@ record PlanCalculationRequest(Set<CalculationKind> operations, boolean customCoc
         if (!exposureSettings.isEmpty()) instructions.append("\nExplicit exposure settings (shutter in seconds): ")
             .append(new TreeMap<>(exposureSettings)).append('.');
         if (customCocPending) instructions.append("\nThe custom circle of confusion is missing. Ask for it and omit its results.");
+        if (!opticalSettings.isEmpty()) instructions.append("\nExplicit optical settings (mm focal length, m distance): ")
+            .append(new TreeMap<>(opticalSettings)).append('.');
         cocMm.ifPresent(value -> instructions.append("\nExplicit circle of confusion in mm: ").append(value).append('.'));
         return instructions.toString();
     }
@@ -116,8 +133,15 @@ record PlanCalculationRequest(Set<CalculationKind> operations, boolean customCoc
                 return Result.failure("Ask for the custom circle of confusion. No default was authorized for this calculation.");
             if (cocMm.isPresent() && !matches(input, "coc", cocMm.getAsDouble()))
                 return Result.failure("Use the specified circle of confusion.");
+            for (var setting : opticalSettings.entrySet()) {
+                if (kind == CalculationKind.HYPERFOCAL && setting.getKey().equals("distance")) continue;
+                if (!matches(input, setting.getKey(), setting.getValue()))
+                    return Result.failure("Check the requested optical setting: " + setting.getKey() + ". Ask if it is invalid.");
+            }
         }
         if (kind == CalculationKind.EXPOSURE_ND) {
+            if (requireEv && !input.parameters().keySet().containsAll(Set.of("aperture", "iso")))
+                return Result.failure("EV verification needs aperture, shutter and ISO. An ND adjustment alone cannot verify EV.");
             for (var setting : exposureSettings.entrySet())
                 if (!matches(input, setting.getKey(), setting.getValue()))
                     return Result.failure("Use the requested exposure setting: " + setting.getKey() + ".");

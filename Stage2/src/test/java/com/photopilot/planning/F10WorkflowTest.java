@@ -271,6 +271,21 @@ class F10WorkflowTest {
         assertTrue(ok(app.facade().planning().plans(id)).isEmpty());
     }
 
+    @Test void anUnrelatedWeatherCaveatDoesNotAuthorizeASeparateDaylightFact() {
+        var id = timedWithoutForecast();
+        for (String claim : List.of("Weather is unverified, daylight is guaranteed.", "Unverified weather, guaranteed sunlight.",
+                "Daylight will last for the entire session, weather is unverified.", "天气未确认，日光充足。",
+                "There is enough daylight for the shoot.", "The shoot takes place in bright sunlight.")) {
+            var preview = mixedPreview(id, claim, "Check conditions.");
+            assertFalse(preview.approvable(), claim);
+        }
+        for (String possible : List.of("If the sky clears, shoot in daylight.", "If you have daylight, shoot in daylight.",
+                "Check for bright sunlight.", "No daylight is guaranteed.", "Do not assume daylight is available.")) {
+            var preview = mixedPreview(id, possible, "Confirm on site.");
+            assertTrue(preview.approvable(), possible);
+        }
+    }
+
     @Test void noTimedWindowsCannotSupportAnUnqualifiedDaylightClaimInStrategy() {
         var id = session(app, gear, true);
         gemini.replyWith(body -> {
