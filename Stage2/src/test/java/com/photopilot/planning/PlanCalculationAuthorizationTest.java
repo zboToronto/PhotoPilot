@@ -214,6 +214,81 @@ class PlanCalculationAuthorizationTest {
             () -> assertFalse(conflicting.tools().getFirst().succeeded()));
     }
 
+    @Test void explicitlyExcludedCocCannotBeReinterpretedAsTheChosenValue() {
+        approveBase();
+        for (String instruction : List.of("Calculate depth of field. Do not use 0.03 mm CoC. Ask for my own.",
+                "Verify DoF. Never assume a CoC of 0.03 mm.",
+                "Calculate DoF. I have not provided my CoC. No defaults.")) {
+            var preview = revise(instruction, DOF_ARGS);
+            assertTrue(executions.isEmpty(), instruction);
+            assertFalse(preview.approvable(), instruction);
+            assertFalse(app.facade().planning().approve(id, preview.plan()).isSuccess(), instruction);
+        }
+        assertEquals(1, ok(app.facade().planning().plans(id)).size());
+    }
+
+    @Test void conflictingFilterDescriptionsDoNotPermitAOneSidedChoice() {
+        approveBase();
+        String stops = EV_ARGS.replace("\"iso\":100", "\"iso\":100,\"ndStops\":3")
+            .replace("\"iso\":\"ISO\"", "\"iso\":\"ISO\",\"ndStops\":\"stops\"");
+        String factor = EV_ARGS.replace("\"iso\":100", "\"iso\":100,\"ndFactor\":16")
+            .replace("\"iso\":\"ISO\"", "\"iso\":\"ISO\",\"ndFactor\":\"factor\"");
+        var preview = revise("Calculate the ND filter adjustment. The filter was described as 3 stops and separately as factor 16. "
+            + "Do not choose between conflicting values.", stops, factor);
+        assertTrue(executions.isEmpty(), "a well-formed subset cannot resolve an explicit conflict");
+        assertTrue(preview.tools().stream().noneMatch(e -> e.succeeded()));
+        assertFalse(preview.approvable());
+        assertEquals(1, ok(app.facade().planning().plans(id)).size());
+    }
+
+    @Test void unambiguousFilterStrengthBindsGenerationAndAllowsTheEquivalentFactor() {
+        confirm("Calculate the exposure time using a 3-stop ND filter at f/8, 1/125 s, ISO 100.");
+        String wrong = EV_ARGS.replace("\"iso\":100", "\"iso\":100,\"ndFactor\":16")
+            .replace("\"iso\":\"ISO\"", "\"iso\":\"ISO\",\"ndFactor\":\"factor\"");
+        String correct = wrong.replace(":16", ":8");
+        model.reply(tool(wrong)).reply(tool(correct)).replyWith(body -> plan(body, TELE, HEAVY_ZOOM, false));
+        var preview = ok(app.facade().planning().generatePreview(id));
+        assertEquals(List.of(correct), executions);
+        assertTrue(preview.approvable(), preview.validation()::toString);
+        var result = preview.plan().calculations().stream()
+            .filter(x -> x.input().operation() == CalculationKind.EXPOSURE_ND).findFirst().orElseThrow();
+        assertEquals(0.064, result.values().get(TechnicalCalculator.ADJUSTED_SHUTTER), 1e-9);
+        assertEquals("s", result.units().get(TechnicalCalculator.ADJUSTED_SHUTTER));
+    }
+
+    private PlanPreview exposurePreview(String summary) {
+        model.reply(tool(EV_ARGS)).replyWith(body -> {
+            var reply = JsonParser.parseString(plan(body, TELE, HEAVY_ZOOM, false)).getAsJsonObject();
+            reply.getAsJsonObject("result").addProperty("summary", summary);
+            return reply.toString();
+        });
+        return ok(app.facade().planning().generatePreview(id));
+    }
+
+    @Test void validToolEvidenceCannotAuthorizeAContradictoryEvClaimInGeneratedProse() throws Exception {
+        confirm(EV);
+        Path file = app.storageScope().sessionsDirectory().resolve("sessions.json");
+        byte[] before = Files.readAllBytes(file);
+        var falseClaim = exposurePreview("EV100 is 20. This value has been verified.");
+        assertTrue(falseClaim.tools().getFirst().succeeded());
+        assertFalse(falseClaim.approvable());
+        assertTrue(app.facade().planning().approve(id, falseClaim.plan()).hasError("plan.violation.evClaim"));
+        assertArrayEquals(before, Files.readAllBytes(file));
+        var accurate = exposurePreview("The claim EV100 = 20 is incorrect. EV100 is approximately 12.97. "
+            + "If EV100 is 15 at a different setting, check again.");
+        assertTrue(accurate.approvable(), accurate.validation()::toString);
+        ok(app.facade().planning().approve(id, accurate.plan()));
+        model.reply(tool(EV_ARGS)).replyWith(body -> {
+            var reply = JsonParser.parseString(PlanFixtures.lighter(body, TELE, LIGHTER)).getAsJsonObject();
+            reply.getAsJsonObject("result").addProperty("summary", "Verified EV100 = 20.");
+            return reply.toString();
+        });
+        var revision = ok(app.facade().planning().revisePreview(id, "Use the lighter zoom. " + EV));
+        assertFalse(revision.approvable());
+        assertTrue(app.facade().planning().approve(id, revision.plan()).hasError("plan.violation.evClaim"));
+        assertEquals(1, ok(app.facade().planning().plans(id)).size());
+    }
+
     @Test void explicitlyAuthorizedDefaultAndEquivalentUnitsReachTheRealCalculator() {
         approveBase();
         String metric = DOF_ARGS.replace("0.03", "0.003").replace("\"coc\":\"mm\"", "\"coc\":\"cm\"");

@@ -13,13 +13,17 @@ import java.util.regex.Pattern;
 
 /** Protects explicit photography calculation requests at the F10 tool boundary. */
 record PlanCalculationRequest(Set<CalculationKind> operations, boolean customCocPending, OptionalDouble cocMm,
-        Map<String, Double> exposureSettings, boolean noFilter, boolean requireEv, Map<String, Double> opticalSettings) {
+        Map<String, Double> exposureSettings, boolean noFilter, boolean requireEv, Map<String, Double> opticalSettings,
+        FilterStrength filter) {
     private static final Pattern COC = Pattern.compile("\\b(?:circle of confusion|coc)\\b|弥散圆");
     private static final String NUMBER = "([+-]?\\d+(?:\\.\\d+)?)";
     private static final Pattern COC_VALUE = Pattern.compile(
         "(?:" + COC + ")\\s*(?:=|:|is|of|为)?\\s*" + NUMBER + "\\s*mm\\b");
     private static final Pattern VALUE_COC = Pattern.compile(NUMBER + "\\s*mm\\s*(?:coc|circle of confusion|弥散圆)");
     private static final Pattern CUSTOM_VALUE = Pattern.compile("(?:custom|自定义)\\s*(?:" + COC_VALUE + ")");
+    private static final Pattern EXCLUDED_COC = Pattern.compile(
+        "(?:do not|don't|never)\\s+(?:assume|use|apply)\\s+(?:a |the |any )?(?:default )?(?:"
+        + COC_VALUE + "|" + VALUE_COC + "|" + NUMBER + "\\s*mm\\s+as\\s+(?:the )?(?:" + COC + "))");
     private static final Pattern FORBIDDEN_DEFAULT = Pattern.compile(
         "without (?:a )?default|(?:do not|don't|never)\\s+(?:assume|use)\\s+(?:a |the |any )?default"
         + "|no default|不(?:要|使用|采用)默认");
@@ -35,6 +39,36 @@ record PlanCalculationRequest(Set<CalculationKind> operations, boolean customCoc
     private static final Pattern DISTANCE = Pattern.compile("(?<![\\d./–-])" + NUMBER + "\\s*(m|metres?|meters?|ft|feet)\\b(?!/)");
     private static final Pattern SHUTTER = Pattern.compile("(?<![\\d./])" + NUMBER + "(?:\\s*/\\s*(\\d+))?\\s*(ms|s|seconds?)\\b");
     private static final Pattern ISO = Pattern.compile("\\biso\\s*[:=]?\\s*(\\d+)\\b");
+    private static final Pattern STOPS = Pattern.compile("(?<![\\d./])" + NUMBER + "[- ]+stops?\\b");
+    private static final Pattern FACTOR = Pattern.compile("\\bfactor\\s*(?:of|=|:)?\\s*" + NUMBER + "\\b");
+    private static final Pattern FILTER = Pattern.compile("\\b(?:filter|nd)\\b");
+
+    /** A supplied strength is normalized to stops. Do not resolve contradictory descriptions by picking one. */
+    record FilterStrength(OptionalDouble stops, boolean conflict) {
+        static final FilterStrength NONE = new FilterStrength(OptionalDouble.empty(), false);
+
+        static FilterStrength read(String turn) {
+            if (!FILTER.matcher(turn).find()) return NONE;
+            var values = new ArrayList<Double>();
+            STOPS.matcher(turn).results().forEach(m -> values.add(Double.parseDouble(m.group(1))));
+            FACTOR.matcher(turn).results().forEach(m -> values.add(PhotoFormulas.stopsFromFactor(Double.parseDouble(m.group(1)))));
+            if (values.isEmpty()) return NONE;
+            double expected = values.getFirst();
+            if (values.stream().anyMatch(n -> !Double.isFinite(n) || n < 0 || Math.abs(n - expected) > 1e-8))
+                return new FilterStrength(OptionalDouble.empty(), true);
+            return new FilterStrength(OptionalDouble.of(expected), false);
+        }
+
+        boolean agrees(CalculationInput input) {
+            if (conflict) return false;
+            if (stops.isEmpty()) return true;
+            var params = input.parameters();
+            double actual = params.containsKey("ndStops") ? params.get("ndStops")
+                : params.containsKey("ndFactor") ? PhotoFormulas.stopsFromFactor(params.get("ndFactor"))
+                : params.containsKey("opticalDensity") ? PhotoFormulas.stopsFromDensity(params.get("opticalDensity")) : 0;
+            return Math.abs(actual - stops.getAsDouble()) <= 1e-8;
+        }
+    }
 
     static PlanCalculationRequest inspect(String text) {
         var operations = EnumSet.noneOf(CalculationKind.class);
@@ -42,13 +76,15 @@ record PlanCalculationRequest(Set<CalculationKind> operations, boolean customCoc
         var coc = OptionalDouble.empty();
         var exposure = new TreeMap<String, Double>();
         var optical = new TreeMap<String, Double>();
+        var filter = FilterStrength.NONE;
         boolean noFilter = false, requireEv = false;
         for (String turn : text.toLowerCase(Locale.ROOT).split("\\R\\Rclarification:\\s*")) {
             if (COC.matcher(turn).find()) {
                 var values = java.util.stream.Stream.of(COC_VALUE, VALUE_COC)
                     .flatMap(pattern -> pattern.matcher(turn).results())
                     .map(match -> Double.parseDouble(match.group(1))).distinct().limit(2).toList();
-                if (values.size() > 1 || FORBIDDEN_DEFAULT.matcher(turn).find() && !CUSTOM_VALUE.matcher(turn).find()) {
+                if (values.size() > 1 || EXCLUDED_COC.matcher(turn).find()
+                        || FORBIDDEN_DEFAULT.matcher(turn).find() && !CUSTOM_VALUE.matcher(turn).find()) {
                     pending = true;
                     coc = OptionalDouble.empty();
                 } else if (!values.isEmpty()) {
@@ -59,8 +95,10 @@ record PlanCalculationRequest(Set<CalculationKind> operations, boolean customCoc
                     coc = OptionalDouble.empty();
                 }
             }
+            var strength = FilterStrength.read(turn);
+            if (strength.conflict() || strength.stops().isPresent()) filter = strength;
             if (!CALCULATE.matcher(turn).find()) continue;
-            if (EXPOSURE.matcher(turn).find()) {
+            if (EXPOSURE.matcher(turn).find() || strength.stops().isPresent() || strength.conflict()) {
                 operations.add(CalculationKind.EXPOSURE_ND);
                 requireEv |= EV.matcher(turn).find();
                 noFilter = NO_FILTER.matcher(turn).find();
@@ -88,7 +126,8 @@ record PlanCalculationRequest(Set<CalculationKind> operations, boolean customCoc
                     * (m.group(2).startsWith("f") ? 0.3048 : 1)));
             }
         }
-        return new PlanCalculationRequest(Set.copyOf(operations), pending, coc, Map.copyOf(exposure), noFilter, requireEv, Map.copyOf(optical));
+        return new PlanCalculationRequest(Set.copyOf(operations), pending, coc, Map.copyOf(exposure), noFilter,
+            requireEv, Map.copyOf(optical), filter);
     }
 
     private static Optional<java.util.regex.MatchResult> single(Pattern pattern, String text) {
@@ -102,7 +141,7 @@ record PlanCalculationRequest(Set<CalculationKind> operations, boolean customCoc
         if (current.customCocPending || current.cocMm.isPresent()) return current;
         var original = inspect(brief);
         return new PlanCalculationRequest(current.operations, original.customCocPending, original.cocMm,
-            current.exposureSettings, current.noFilter, current.requireEv, current.opticalSettings);
+            current.exposureSettings, current.noFilter, current.requireEv, current.opticalSettings, current.filter);
     }
 
     String instructions() {
@@ -112,6 +151,8 @@ record PlanCalculationRequest(Set<CalculationKind> operations, boolean customCoc
         if (!exposureSettings.isEmpty()) instructions.append("\nExplicit exposure settings (shutter in seconds): ")
             .append(new TreeMap<>(exposureSettings)).append('.');
         if (customCocPending) instructions.append("\nThe custom circle of confusion is missing. Ask for it and omit its results.");
+        if (filter.conflict()) instructions.append("\nThe filter strengths conflict. Ask which strength to use before calculating.");
+        filter.stops().ifPresent(value -> instructions.append("\nRequested filter strength in stops: ").append(value).append('.'));
         if (!opticalSettings.isEmpty()) instructions.append("\nExplicit optical settings (mm focal length, m distance): ")
             .append(new TreeMap<>(opticalSettings)).append('.');
         cocMm.ifPresent(value -> instructions.append("\nExplicit circle of confusion in mm: ").append(value).append('.'));
@@ -140,6 +181,8 @@ record PlanCalculationRequest(Set<CalculationKind> operations, boolean customCoc
             }
         }
         if (kind == CalculationKind.EXPOSURE_ND) {
+            if (!filter.agrees(input))
+                return Result.failure("Check the specified ND strength. Ask before choosing between conflicting values.");
             if (requireEv && !input.parameters().keySet().containsAll(Set.of("aperture", "iso")))
                 return Result.failure("EV verification needs aperture, shutter and ISO. An ND adjustment alone cannot verify EV.");
             for (var setting : exposureSettings.entrySet())

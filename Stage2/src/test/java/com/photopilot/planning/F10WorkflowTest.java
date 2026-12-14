@@ -286,6 +286,21 @@ class F10WorkflowTest {
         }
     }
 
+    @Test void simplePresentLightAssertionsNeedEvidenceEvenWithoutTheWordVerified() {
+        var id = timedWithoutForecast();
+        for (String claim : List.of("There is daylight on site.", "Daylight is abundant on location.",
+                "The sky is sunny.", "There is direct sun at this location.", "It is already daylight.")) {
+            var draft = mixedPreview(id, claim, "Light is unverified.");
+            assertFalse(draft.approvable(), claim);
+            assertTrue(app.facade().planning().approve(id, draft.plan()).hasError("plan.violation.lightClaim"), claim);
+        }
+        for (String advice : List.of("Check whether there is daylight on site.", "If it is sunny, protect the lens.",
+                "Use a daylight white balance preset.", "There may be daylight at the site.")) {
+            assertTrue(mixedPreview(id, advice, "Check conditions.").approvable(), advice);
+        }
+        assertTrue(ok(app.facade().planning().plans(id)).isEmpty());
+    }
+
     @Test void noTimedWindowsCannotSupportAnUnqualifiedDaylightClaimInStrategy() {
         var id = session(app, gear, true);
         gemini.replyWith(body -> {

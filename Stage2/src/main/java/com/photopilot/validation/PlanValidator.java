@@ -8,6 +8,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import com.photopilot.command.ShootPlan;
 import com.photopilot.common.Result;
+import com.photopilot.i18n.EnglishMessages;
 import com.photopilot.i18n.LocalizedMessage;
 import com.photopilot.model.*;
 import com.photopilot.model.EnvironmentAssessment.Availability;
@@ -118,8 +119,10 @@ public class PlanValidator {
         settings(plan, violations, unverified);
         violations.addAll(calculationProblems(plan));
         schedule(plan, req, context, violations, limitations);
-        if (PlanLightClaims.unsupported(plan, context.environment(), request))
+        var prose = generatedText(plan, request);
+        if (PlanLightClaims.unsupported(plan, context.environment(), prose))
             violations.add(LocalizedMessage.of("plan.violation.lightClaim"));
+        if (unsupportedEv(plan, prose)) violations.add(LocalizedMessage.of("plan.violation.evClaim"));
         text(plan, violations, unverified);
         if (!plan.provisionalReasons().isEmpty()) plan.provisionalReasons().forEach(reason -> missing.add(LocalizedMessage.of("plan.missing.provisional", reason)));
         return new Report(distinct(violations), distinct(missing), distinct(unverified), distinct(limitations));
@@ -279,6 +282,46 @@ public class PlanValidator {
             found.add(m.group(1).equals("-") || m.group(1).equals("−") ? -number : number);
         }
         return found;
+    }
+
+    /** Prose shared by the environmental and numerical checks. */
+    private static List<String> generatedText(ShootPlan plan, String request) {
+        // The revision echoes the user's request. Only the explanation following it is a generated claim.
+        String change = plan.changeSummary();
+        if (!request.isEmpty()) {
+            String prefix = EnglishMessages.text("plan.changeRequest", request);
+            if (change.startsWith(prefix)) change = change.substring(prefix.length());
+        }
+        return java.util.stream.Stream.of(List.of(plan.summary(), change), plan.strategy().values(),
+            plan.shotPriorities(), plan.preparation(), plan.checklist(), plan.equipmentNotes(), plan.tradeOffs(),
+            plan.limitations()).flatMap(Collection::stream).toList();
+    }
+
+    private static final Pattern EV_CLAIM = Pattern.compile(
+        "(?i)\\bEV\\s*100\\s*(?:is\\b|of\\b|equals\\b|=|:|≈|为|是)\\s*(?:(?:about|approximately|around)\\s+)?"
+        + "([+-]?\\d+(?:\\.\\d+)?)(?![\\d/]|\\.\\d)");
+    private static final Pattern DISPUTED_EV = Pattern.compile(
+        "(?i)^\\s*(?:is\\s+)?(?:wrong|incorrect|unverified|unsupported|false|invalid|not (?:correct|verified))\\b");
+    private static final Pattern HYPOTHETICAL_EV = Pattern.compile(
+        "(?i)\\b(?:if|unless|assuming|check whether)\\s+(?:the\\s+)?$");
+
+    /** Check literal EV100 statements against recorded numerical evidence, allowing the displayed rounding. */
+    private static boolean unsupportedEv(ShootPlan plan, List<String> prose) {
+        var values = plan.calculations().stream().map(c -> c.values().get(TechnicalCalculator.EV100))
+            .filter(Objects::nonNull).toList();
+        for (String text : prose) {
+            var claims = EV_CLAIM.matcher(text);
+            while (claims.find()) {
+                if (DISPUTED_EV.matcher(text.substring(claims.end())).find()
+                        || HYPOTHETICAL_EV.matcher(text.substring(0, claims.start())).find()) continue;
+                String literal = claims.group(1);
+                int digits = literal.contains(".") ? literal.length() - literal.indexOf('.') - 1 : 0;
+                double expected = Double.parseDouble(literal);
+                double tolerance = 0.5 * Math.pow(10, -digits) + 1e-9;
+                if (values.stream().noneMatch(value -> Math.abs(value - expected) <= tolerance)) return true;
+            }
+        }
+        return false;
     }
 
     /** Every stored calculation must be reproduced exactly by F08 from its retained input. */
