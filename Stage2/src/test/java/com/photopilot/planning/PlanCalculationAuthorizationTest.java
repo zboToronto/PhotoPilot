@@ -289,6 +289,66 @@ class PlanCalculationAuthorizationTest {
         assertEquals(1, ok(app.facade().planning().plans(id)).size());
     }
 
+    private static final String VIEW = """
+        {"operation":"FIELD_OF_VIEW","parameters":{"focalLength":100,"sensorWidth":35.9,"sensorHeight":24,"distance":50},
+         "units":{"focalLength":"mm","sensorWidth":"mm","sensorHeight":"mm","distance":"m"}}
+        """;
+    private static final String MOTION = """
+        {"operation":"MOTION_BLUR","parameters":{"shutter":0.001,"focalLength":400,"distance":100,"speed":36,"sensorWidth":35.9,"imageWidth":6000},
+         "units":{"shutter":"s","focalLength":"mm","distance":"m","speed":"km/h","sensorWidth":"mm","imageWidth":"px"}}
+        """;
+    private static final String MOVING = "Estimate motion blur at 1/1000 s, 400 mm, 100 m, lateral speed 36 km/h, "
+        + "35.9 mm sensor width and a 6000 px analysis width.";
+
+    @Test void roundingOrOmittingAnInvalidRequestedImageWidthCannotAuthorizeGeneration() {
+        confirm("Estimate motion blur with an image width of 6000.5 pixels.");
+        model.reply(tool(MOTION));
+        model.reply(tool(MOTION.replace(",\"imageWidth\":6000", "").replace(",\"imageWidth\":\"px\"", "")));
+        model.replyWith(body -> plan(body, TELE, HEAVY_ZOOM, false));
+        var preview = ok(app.facade().planning().generatePreview(id));
+        assertAll(
+            () -> assertTrue(executions.isEmpty(), "A model cannot round away a fractional pixel request"),
+            () -> assertEquals(2, preview.tools().stream().filter(t -> !t.succeeded()).count()),
+            () -> assertFalse(preview.approvable()),
+            () -> assertFalse(app.facade().planning().approve(id, preview.plan()).isSuccess()),
+            () -> assertTrue(ok(app.facade().planning().plans(id)).isEmpty()));
+    }
+
+    @Test void fieldOfViewNeedsTheRequestedSensorAndSubjectDistanceEvenWhenDistanceIsOptionalInF08() {
+        approveBase();
+        String request = "Calculate field of view at 100 mm for the owned 35.9 × 24 mm sensor and scene coverage at 50 m.";
+        for (String altered : List.of(VIEW.replace(":50", ":10"), VIEW.replace(":100", ":120"),
+                VIEW.replace("35.9", "36"), VIEW.replace(":24", ":20"),
+                VIEW.replace(",\"distance\":50", "").replace(",\"distance\":\"m\"", ""))) {
+            var preview = revise(request, altered);
+            assertTrue(executions.isEmpty(), altered);
+            assertFalse(preview.approvable());
+            assertFalse(app.facade().planning().approve(id, preview.plan()).isSuccess());
+        }
+        var preview = revise(request, VIEW);
+        assertEquals(List.of(VIEW), executions);
+        assertTrue(preview.approvable(), () -> preview.validation().toString());
+        assertEquals(1, ok(app.facade().planning().plans(id)).size());
+    }
+
+    @Test void motionReviewBindsExplicitInputsAndAcceptsEquivalentUnits() {
+        approveBase();
+        for (String altered : List.of(MOTION.replace(":36", ":18"), MOTION.replace(":100", ":50"),
+                MOTION.replace(":400", ":200"), MOTION.replace("35.9", "36"), MOTION.replace("0.001", "0.01"),
+                MOTION.replace("6000", "4000"))) {
+            var preview = revise(MOVING, altered);
+            assertTrue(executions.isEmpty(), altered);
+            assertFalse(preview.approvable());
+            assertFalse(app.facade().planning().approve(id, preview.plan()).isSuccess());
+        }
+        String metric = MOTION.replace(":36", ":10").replace("km/h", "m/s")
+            .replace("0.001", "1").replace("\"s\"", "\"ms\"");
+        var preview = revise(MOVING, metric);
+        assertEquals(List.of(metric), executions);
+        assertTrue(preview.approvable(), () -> preview.validation().toString());
+        assertEquals(2, ok(app.facade().planning().approve(id, preview.plan())).revision());
+    }
+
     @Test void explicitlyAuthorizedDefaultAndEquivalentUnitsReachTheRealCalculator() {
         approveBase();
         String metric = DOF_ARGS.replace("0.03", "0.003").replace("\"coc\":\"mm\"", "\"coc\":\"cm\"");

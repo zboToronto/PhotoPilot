@@ -13,7 +13,8 @@ final class PlanLightClaims {
     private PlanLightClaims() { }
 
     private static final Pattern CLAUSE = Pattern.compile(
-        "[.!?;\\n。！？；]|\\b(?:but|however|and|yet)\\b(?! (?:verified|confirmed|guaranteed))|但是|然而");
+        "[.!?;\\n。！？；]|\\b(?:but|however|and|yet|despite|although|even though|whereas|while)\\b"
+        + "(?! (?:verified|confirmed|guaranteed))|但是|然而|尽管");
     private static final Pattern CONDITIONAL = Pattern.compile(
         "\\b(?:if|unless|assuming|assume|assumption|may(?!\\s+\\d)|might|could|possibly|possible|uncertain|unverified|unconfirmed"
         + "|unknown|conditional|subject to|depending on|not (?:yet )?(?:verified|confirmed|guaranteed|known|assured)"
@@ -30,7 +31,10 @@ final class PlanLightClaims {
         + "|\\b(?:there is|it is|we have) (?:already |still )?daylight\\b|\\bdaylight is (?:abundant|plentiful|strong)\\b|日光充足");
     private static final Pattern IN_SUN = Pattern.compile(
         "\\b(?:in|under|with|there is) (?:bright |strong |full )?(?:sunlight|sunshine|direct sun)\\b"
-        + "|\\b(?:it|sky|weather) is (?:currently |already )?sunny\\b");
+        + "|\\b(?:it|sky|weather) is (?:currently |already |a )?sunny\\b"
+        + "|\\b(?:the sky is clear|there are clear skies)\\b");
+    private static final Pattern ABOVE_HORIZON = Pattern.compile(
+        "\\bsun (?:is|will be) (?:already |still )?(?:up|above the horizon)\\b|太阳(?:已|已经)升起");
     private static final Pattern WEATHER = Pattern.compile("\\b(?:sunlight|sunshine|sunny|clear skies|direct sun|rain-free)\\b|阳光|晴天");
     private static final Pattern GOLDEN = Pattern.compile("golden[- ]hour|黄金时刻");
     private static final Pattern BLUE = Pattern.compile("blue[- ]hour|蓝调时刻");
@@ -55,7 +59,8 @@ final class PlanLightClaims {
             boolean stated = CERTAINTY.matcher(clause).find();
             // Solar times establish daylight, never cloud-free skies or unobstructed sun.
             if (stated && WEATHER.matcher(clause).find() || IN_SUN.matcher(clause).find()) return true;
-            if (DAY.matcher(clause).find() && (stated || IN_DAY.matcher(clause).find())
+            if ((DAY.matcher(clause).find() && (stated || IN_DAY.matcher(clause).find())
+                    || ABOVE_HORIZON.matcher(clause).find())
                     && !supported("daylight", windows, assessment)) return true;
             if (stated && GOLDEN.matcher(clause).find() && !supported("goldenHour", windows, assessment)) return true;
             if (stated && BLUE.matcher(clause).find() && !supported("blueHour", windows, assessment)) return true;

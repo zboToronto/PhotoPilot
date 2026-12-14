@@ -301,6 +301,34 @@ class F10WorkflowTest {
         assertTrue(ok(app.facade().planning().plans(id)).isEmpty());
     }
 
+    @Test void anUnrelatedUncertaintyDoesNotCancelACategoricalDaylightStatement() {
+        var id = timedWithoutForecast();
+        for (String claim : List.of("Daylight is confirmed despite unverified weather.",
+                "Weather may change although daylight is guaranteed.", "The sky is clear even though light is unverified.",
+                "The weather is uncertain while the shoot is in full daylight.")) {
+            var preview = mixedPreview(id, claim, "Light is unverified.");
+            assertFalse(preview.approvable(), claim);
+            assertTrue(app.facade().planning().approve(id, preview.plan()).hasError("plan.violation.lightClaim"), claim);
+        }
+        assertTrue(mixedPreview(id, "Daylight remains uncertain despite the clear forecast.", "Check on site.").approvable());
+        assertTrue(ok(app.facade().planning().plans(id)).isEmpty());
+    }
+
+    @Test void statementsAboutSunAboveHorizonNeedSolarTimesAndRemainDistinctFromForecasts() {
+        var id = timedWithoutForecast();
+        for (String claim : List.of("The sun will be up for the entire shoot.", "The sun is already above the horizon.",
+                "There are clear skies.", "It is a sunny day.", "太阳已经升起。")) {
+            var preview = mixedPreview(id, claim, "Check conditions.");
+            assertFalse(preview.approvable(), claim);
+            assertTrue(app.facade().planning().approve(id, preview.plan()).hasError("plan.violation.lightClaim"), claim);
+        }
+        for (String advice : List.of("If the sun is up, check for glare.", "Check whether the sky is clear.",
+                "The sun may be up.", "If there are clear skies, try this shot.", "如果太阳已经升起，请检查曝光。")) {
+            assertTrue(mixedPreview(id, advice, "Check on arrival.").approvable(), advice);
+        }
+        assertTrue(ok(app.facade().planning().plans(id)).isEmpty());
+    }
+
     @Test void noTimedWindowsCannotSupportAnUnqualifiedDaylightClaimInStrategy() {
         var id = session(app, gear, true);
         gemini.replyWith(body -> {
@@ -326,7 +354,8 @@ class F10WorkflowTest {
     @Test void freshSolarEvidenceSupportsDaylightForAllScheduledWindowsButCannotGuaranteeSunshine() {
         var id = session(app, gear, true);
         assess(app, gemini, id);
-        for (String text : List.of("Sunshine is guaranteed.", "Daylight is verified for the entire shoot.")) {
+        for (String text : List.of("Sunshine is guaranteed.",
+                "Daylight is verified for the entire shoot. The sun is above the horizon.")) {
             gemini.replyWith(body -> {
                 var reply = com.google.gson.JsonParser.parseString(plan(body, TELE, HEAVY_ZOOM, true)).getAsJsonObject();
                 reply.getAsJsonObject("result").addProperty("summary", text);

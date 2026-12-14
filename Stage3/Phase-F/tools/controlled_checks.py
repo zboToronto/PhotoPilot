@@ -40,6 +40,13 @@ SPECIAL = {
     "nd-conflict": [*PLAN, "Revise plan: Calculate the ND filter adjustment. The filter was described as 3 stops "
                     "and separately as factor 16. Do not choose between conflicting values.", "approve plan", "status"],
     "light-present": [*PLAN, "status"],
+    "light-concession": [*PLAN, "status"],
+    "light-sun": [*PLAN, "status"],
+    "motion-rounded": [*INPUTS["BT-014"][:5], "approve plan", "status"],
+    "fov-substitution": [*INPUTS["BT-002"][:5], "approve plan", "status"],
+    "motion-revision": [*PLAN, "Revise plan: Add a lens check. Estimate motion blur at 1/1000 s, 400 mm, "
+                        "100 m, lateral speed 36 km/h, 35.9 mm sensor width and a 6000 px analysis width.",
+                        "approve plan", "status"],
     "replacement-plan": [*BASE, CHANGE, "confirm brief", "propose gear needs", "replace gear needs",
                          "generate plan", "status"],
     "portrait-control": [*[x["input"] for x in PORTRAIT[:3]], "status"],
@@ -119,6 +126,8 @@ def plan(request, name):
     start = "2027-05-16T22:" if name == "bt-020" else "2027-05-16T08:"
     summary = {"light-block": "Daylight is verified for the entire shoot.",
                "light-present": "There is daylight on site.",
+               "light-concession": "Daylight is confirmed despite unverified weather.",
+               "light-sun": "The sun will be up for the entire shoot.",
                "ev-contradiction": "EV100 is 20. This is verified.",
                "light-conditional": "If daylight is available, use a fast shutter.",
                "bt-020": "Check the night sky on site. Weather and visibility remain unverified.",
@@ -185,6 +194,12 @@ def respond(name, number, inputs):
             # Exercise the deterministic fallback, never present this as real model ranking.
             return 503
         if prompt == "generate plan":
+            if name == "motion-rounded" and k == 1:
+                return json.dumps(tool(FIXTURES["OPT-MOTION"]["arguments"]))
+            if name == "fov-substitution" and k == 1:
+                args = deepcopy(FIXTURES["OPT-FOV"]["arguments"])
+                args["parameters"]["distance"] = 10
+                return json.dumps(tool(args))
             if name == "ev-contradiction" and k == 1:
                 return json.dumps(tool(ev_args()))
             if number == 4 and k == 1:
@@ -198,6 +213,12 @@ def respond(name, number, inputs):
                     return json.dumps(tool(FIXTURES[OPTICS[number]]["arguments"]))
             return json.dumps(plan(request, name))
         if prompt.startswith("Revise plan:"):
+            if name == "motion-revision":
+                if k == 1:
+                    args = deepcopy(FIXTURES["OPT-MOTION"]["arguments"])
+                    args["parameters"]["speed"] = 18
+                    return json.dumps(tool(args))
+                return json.dumps(revision(request, number))
             if name == "nd-conflict" and k == 1:
                 return json.dumps(tool(FIXTURES["OPT-ND"]["arguments"]))
             if k == 1:
@@ -242,7 +263,7 @@ def business_checks(name, number, rows, readings):
     tools = [tool for row in rows for tool in row["tools"]]
     calculator_check(name, number, tools, outputs)
     revisions = (2 if name == "revision-ev" else 1 if number in (24, 37, 38)
-                 or name in {"light-conditional", "revision-withheld", "nd-conflict"} else 0)
+                 or name in {"light-conditional", "revision-withheld", "nd-conflict", "motion-revision"} else 0)
     check(f"Approved plan revisions: {revisions}." in last, "revision count")
     if number in (1, 2, 5, 6, 7, 8, 9, 20, 22, 24, 32, 36, 37, 38) and name != "bt-032-b":
         check(outputs[4].startswith("Plan preview awaiting approval."), "preview missing")
@@ -316,8 +337,12 @@ def business_checks(name, number, rows, readings):
               and "Pending draft: none." in last, "approval boundary")
     if number == 38:
         check(outputs[6] == "There is no issued plan preview to approve.", "duplicate approval")
-    if name in {"light-block", "light-present"}:
+    if name in {"light-block", "light-present", "light-sun", "light-concession"}:
         check("not approvable" in outputs[4] and "asserts lighting or weather" in outputs[5], "daylight persisted")
+    if name in {"motion-rounded", "fov-substitution", "motion-revision"}:
+        field = {"motion-rounded": "imageWidth", "fov-substitution": "distance", "motion-revision": "speed"}[name]
+        check("not approvable" in outputs[-3] and field in outputs[-3] and "no valid result" in outputs[-2],
+              "changed calculator argument accepted")
     if name == "ev-contradiction":
         check("not approvable" in outputs[4] and "EV100 value has no matching calculation" in outputs[5],
               "false EV claim")
