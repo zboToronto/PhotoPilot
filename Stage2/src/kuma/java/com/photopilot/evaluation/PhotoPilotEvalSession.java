@@ -92,14 +92,17 @@ final class PhotoPilotEvalSession {
         if (!expected.revision().equals(stored.value().orElseThrow().revision())) {
             return "The session changed after this draft. Start a new brief.";
         }
+        // Starting a new draft retires older dependent approvals, including when the replacement fails.
+        if (!text.isBlank()) {
+            clearPlan();
+            needs = null;
+        }
         var result = clarification ? app.planning().clarify(sessionId, brief.draft(), text) : app.parse(sessionId, text);
         if (!result.isSuccess()) {
             if (brief == null || text.isBlank()) return refused(result);
             if (!clarification) brief.draft().markClarificationPending();
             return refused(result) + "\n" + describeBrief("Retained draft (unsaved).", brief.draft());
         }
-        clearPlan();
-        needs = null;
         brief = new Pending<>(expected, result.value().orElseThrow());
         return describeBrief(brief.draft().clarificationProblem().isPresent()
             ? "Requirement draft needs review." : "Requirement draft awaiting confirmation.", brief.draft());
@@ -131,10 +134,11 @@ final class PhotoPilotEvalSession {
         if (brief != null) return "Confirm or reject the requirement draft first.";
         var stored = app.sessions().open(sessionId);
         if (!stored.isSuccess()) return refused(stored);
+        clearPlan();
+        needs = null;
         var result = app.planning().proposeNeeds(sessionId);
         if (!result.isSuccess()) return refused(result);
         var proposal = result.value().orElseThrow();
-        clearPlan();
         needs = new Pending<>(stored.value().orElseThrow(), proposal.profile());
         var lines = new ArrayList<String>();
         lines.add(replacingNeeds() ? "Gear needs replacement awaiting review. Use replace gear needs or reject draft."
@@ -182,10 +186,11 @@ final class PhotoPilotEvalSession {
 
     private String preview(String change) {
         if (brief != null || needs != null) return "Confirm or reject pending drafts before planning.";
+        // A bare approval must always refer to the last successful request, never a superseded preview.
+        clearPlan();
         var result = change.isEmpty() ? app.planning().generatePreview(sessionId)
             : app.planning().revisePreview(sessionId, change);
         if (!result.isSuccess()) return refused(result);
-        clearPlan();
         plan = result.value().orElseThrow();
         var lines = new ArrayList<String>();
         lines.add(plan.approvable() ? "Plan preview awaiting approval." : "Plan preview is not approvable.");

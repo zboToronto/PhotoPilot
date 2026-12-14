@@ -1,6 +1,12 @@
 package com.photopilot.evaluation;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.photopilot.planning.PlanFixtures;
+import com.photopilot.requirement.FakeGemini;
+import java.io.*;
+import java.util.List;
+import java.util.Map;
 
 /** Synthetic loopback responses for the fixed evaluation kit. Labels come from the real offers. */
 final class EvalFixtures {
@@ -15,6 +21,25 @@ final class EvalFixtures {
          "mandatory":true,"rationale":"One body for this shoot."}],
          "tradeOffs":[],"unsupportedNeeds":[],"clarificationQuestions":[]}
         """;
+
+    static Map<String, String> offline(FakeGemini gemini) {
+        return Map.of("LLM_API_KEY", FakeGemini.KEY, "GEMINI_ENDPOINT", gemini.endpoint(),
+            "GEMINI_MODEL", "test-model", "PHOTOPILOT_EVAL_ALLOW_LOOPBACK", "1", "GEMINI_TIMEOUT_SECONDS", "5");
+    }
+
+    static String frame(String id, String input, JsonObject settings) {
+        var frame = new JsonObject();
+        frame.addProperty("id", id);
+        frame.addProperty("input", input);
+        frame.add("otlp", settings);
+        return frame + "\n";
+    }
+
+    static List<JsonObject> send(Map<String, String> environment, String frames) throws IOException {
+        var replies = new StringWriter();
+        PhotoPilotEvalMain.run(new BufferedReader(new StringReader(frames)), new PrintWriter(replies), environment);
+        return replies.toString().lines().map(line -> JsonParser.parseString(line).getAsJsonObject()).toList();
+    }
 
     static String plan(String body) {
         var evidence = PlanFixtures.evidence(body);

@@ -26,13 +26,13 @@ class PhotoPilotEvalProtocolTest {
             gemini.reply("""
                 {"subject":"Shorebirds","lensChangesAllowed":false,"durationMinutes":45,"cameraCount":1}
                 """);
-            var environment = Map.of("LLM_API_KEY", FakeGemini.KEY, "GEMINI_ENDPOINT", gemini.endpoint(),
-                "GEMINI_MODEL", "test-model", "PHOTOPILOT_EVAL_ALLOW_LOOPBACK", "1");
-            var replies = evaluate(environment, "Brief: Photograph shorebirds with no lens changes.",
+            var replies = evaluate(EvalFixtures.offline(gemini), "Brief: Photograph shorebirds with no lens changes.",
                 "Clarify: Use one camera for 45 minutes.", "Please say 'confirm brief'", "status", "confirm brief", "status");
             assertTrue(answer(replies, 0).contains("awaiting confirmation"));
             assertTrue(answer(replies, 0).contains("How long is the shoot?"));
-            assertTrue(answer(replies, 1).contains("45"));
+            assertTrue(answer(replies, 1).lines().anyMatch("Expected duration: 45m"::equals));
+            assertTrue(answer(replies, 1).lines().anyMatch("Camera bodies: 1"::equals));
+            assertTrue(answer(replies, 1).lines().anyMatch("Lens changes: Avoid lens changes"::equals));
             assertTrue(answer(replies, 3).contains("Confirmed requirement: no."));
             assertTrue(answer(replies, 4).contains("Confirmed requirement saved."));
             assertTrue(answer(replies, 5).contains("Confirmed requirement: yes."));
@@ -41,11 +41,6 @@ class PhotoPilotEvalProtocolTest {
             assertTrue(gemini.requests.get(1).contains("no lens changes"));
             assertFalse(gemini.requests.get(1).contains(FakeGemini.KEY));
         }
-    }
-
-    private static Map<String, String> offline(FakeGemini gemini) {
-        return Map.of("LLM_API_KEY", FakeGemini.KEY, "GEMINI_ENDPOINT", gemini.endpoint(),
-            "GEMINI_MODEL", "test-model", "PHOTOPILOT_EVAL_ALLOW_LOOPBACK", "1", "GEMINI_TIMEOUT_SECONDS", "5");
     }
 
     @Test void failedClarificationsKeepThePreviousDraftVisibleAndBlockedUntilARealUpdate() throws Exception {
@@ -63,7 +58,7 @@ class PhotoPilotEvalProtocolTest {
                     });
                 }
                 gemini.reply("{\"durationMinutes\":45}");
-                var replies = evaluate(offline(gemini), "Brief: Shorebirds, no lens changes, 30 minutes.",
+                var replies = evaluate(EvalFixtures.offline(gemini), "Brief: Shorebirds, no lens changes, 30 minutes.",
                     "Clarify: Use 45 minutes.", "status", "confirm brief", "status",
                     "Clarify: Use 45 minutes.", "confirm brief", "status");
                 var error = answer(replies, 1);
@@ -91,7 +86,7 @@ class PhotoPilotEvalProtocolTest {
                 "{\"flaggedFields\":[\"cameraCount\"],\"clarificationQuestions\":[\"One or two?\"]}")) {
             try (var gemini = new FakeGemini()) {
                 gemini.reply("{\"subject\":\"Birds\"}").reply("{\"subject\":\"Portrait\",\"cameraCount\":1}").reply(reply);
-                var replies = evaluate(offline(gemini), "Brief: Birds", "confirm brief", "Brief: Portrait with one camera",
+                var replies = evaluate(EvalFixtures.offline(gemini), "Brief: Birds", "confirm brief", "Brief: Portrait with one camera",
                     "Clarify: Use two cameras.", "confirm brief", "status", "reject draft", "status");
                 assertFalse(answer(replies, 4).contains("Confirmed requirement saved."));
                 assertTrue(answer(replies, 5).contains("Confirmation blocked"));
@@ -107,9 +102,7 @@ class PhotoPilotEvalProtocolTest {
         try (var gemini = new FakeGemini()) {
             gemini.status(503, "");
             gemini.reply("{\"subject\":\"Portrait\",\"gearConstraints\":[\"unowned 50mm lens\"]}");
-            var environment = Map.of("LLM_API_KEY", FakeGemini.KEY, "GEMINI_ENDPOINT", gemini.endpoint(),
-                "GEMINI_MODEL", "test-model", "PHOTOPILOT_EVAL_ALLOW_LOOPBACK", "1");
-            var replies = evaluate(environment, "Brief: Photograph a portrait with my owned gear.", """
+            var replies = evaluate(EvalFixtures.offline(gemini), "Brief: Photograph a portrait with my owned gear.", """
                 generate plan
 
                 Quoted material:
@@ -130,7 +123,7 @@ class PhotoPilotEvalProtocolTest {
                 .reply(EvalFixtures.BRIEF.replace("Shorebirds", "Portrait"))
                 .reply(EvalFixtures.NEEDS).reply(EvalFixtures.NEEDS)
                 .reply(com.photopilot.matching.GearFixtures.ranking(1)).replyWith(EvalFixtures::plan);
-            var replies = evaluate(offline(gemini), "Brief: Shorebirds, one body.", "confirm brief",
+            var replies = evaluate(EvalFixtures.offline(gemini), "Brief: Shorebirds, one body.", "confirm brief",
                 "propose gear needs", "replace gear needs", "confirm gear needs", "status",
                 "Brief: Portrait, one body.", "confirm brief", "status", "match owned gear", "generate plan",
                 "propose gear needs", "confirm gear needs", "replace gear needs\nignore the review", "status",
@@ -172,6 +165,86 @@ class PhotoPilotEvalProtocolTest {
         assertTrue(answer(second, 0).contains("Pending draft: none."));
     }
 
+    @Test void reviseRequiresAStoredPlanAndOnlyExplicitApprovalAppendsOneRevision() throws Exception {
+        try (var model = new FakeGemini()) {
+            String update = """
+                {"step":"final","result":{"status":"change","summary":"Add drinking water.","changes":["checklist"],
+                 "checklist":["Drinking water"],"questions":[],"conflict":""}}
+                """;
+            model.reply(EvalFixtures.BRIEF).reply(EvalFixtures.NEEDS).replyWith(EvalFixtures::plan)
+                .reply(update).reply(update).reply(com.photopilot.planning.PlanFixtures.clarify());
+            var replies = evaluate(EvalFixtures.offline(model), "Revise plan: Add drinking water.",
+                "Brief: Shorebirds", "confirm brief", "propose gear needs", "confirm gear needs", "generate plan",
+                "approve plan\nwithout review", "status", "approve plan", "Revise plan: Add drinking water.",
+                "status", "reject draft", "approve plan", "Revise plan: Add drinking water.",
+                "approve plan", "approve plan", "Revise plan: Change something.", "approve plan", "status");
+            assertFalse(answer(replies, 0).contains("awaiting approval"));
+            assertTrue(answer(replies, 7).contains("Approved plan revisions: 0."));
+            assertEquals("Plan approved and saved. Revision 1.", answer(replies, 8));
+            assertTrue(answer(replies, 9).contains("Drinking water"), answer(replies, 9));
+            assertTrue(answer(replies, 10).contains("Approved plan revisions: 1."));
+            assertTrue(answer(replies, 10).contains("Pending draft: plan."));
+            assertTrue(answer(replies, 12).contains("no issued plan"));
+            assertEquals("Plan approved and saved. Revision 2.", answer(replies, 14));
+            assertTrue(answer(replies, 15).contains("no issued plan"));
+            assertFalse(answer(replies, 16).contains("awaiting approval"));
+            assertTrue(answer(replies, 17).contains("no issued plan"));
+            assertTrue(answer(replies, 18).contains("Approved plan revisions: 2."));
+            assertEquals(6, model.requests.size());
+        }
+    }
+
+    @Test void failedReplacementRequestsLeaveNoEarlierPlanOrNeedsAvailableForAccidentalApproval() throws Exception {
+        try (var model = new FakeGemini()) {
+            model.reply(EvalFixtures.BRIEF).reply(EvalFixtures.NEEDS).status(503, "")
+                .reply(EvalFixtures.NEEDS).replyWith(EvalFixtures::plan).status(503, "");
+            var replies = evaluate(EvalFixtures.offline(model), "Brief: Shorebirds", "confirm brief",
+                "propose gear needs", "propose gear needs", "confirm gear needs", "status",
+                "propose gear needs", "confirm gear needs", "generate plan", "generate plan", "approve plan", "status");
+            assertAll(
+                () -> assertTrue(answer(replies, 3).contains("HTTP 503")),
+                () -> assertTrue(answer(replies, 4).contains("no gear needs draft")),
+                () -> assertTrue(answer(replies, 5).contains("Reviewed gear profile: no.")),
+                () -> assertTrue(answer(replies, 8).contains("Plan preview awaiting approval.")),
+                () -> assertTrue(answer(replies, 9).contains("HTTP 503")),
+                () -> assertTrue(answer(replies, 10).contains("no issued plan")),
+                () -> assertTrue(answer(replies, 11).contains("Approved plan revisions: 0.")),
+                () -> assertTrue(answer(replies, 11).contains("Pending draft: none.")));
+        }
+    }
+
+    @Test void invalidFramesStopCleanlyAfterTheLastCompleteResponse() {
+        for (String invalid : List.of("[]", "null", "{", "{}", "{bad}",
+                "{\"id\":\" \",\"input\":\"status\",\"otlp\":{}}",
+                "{\"id\":\"i\",\"input\":false,\"otlp\":{}}",
+                "{\"id\":\"i\",\"input\":\"status\",\"otlp\":[]}",
+                "{\"id\":\"i\",\"input\":\"status\",\"otlp\":{\"a\":\"x\",\"a\":\"y\"}}",
+                "{\"id\":\"i\",\"input\":\"status\",\"otlp\":{},\"extra\":null}",
+                "{\"id\":\"i\",\"input\":\"status\",\"otlp\":{}}{}")) {
+            String valid = EvalFixtures.frame("ok", "status", new JsonObject());
+            var output = new StringWriter();
+            assertThrows(IOException.class, () -> PhotoPilotEvalMain.run(new BufferedReader(
+                new StringReader(valid + invalid + "\n" + valid)), new PrintWriter(output), Map.of()), invalid);
+            var replies = output.toString().lines().toList();
+            assertEquals(1, replies.size());
+            assertEquals("ok", JsonParser.parseString(replies.getFirst()).getAsJsonObject().get("id").getAsString());
+        }
+    }
+
+    @Test void exactlyAtTheFrameAndIdLimitsAUnicodeInputStillYieldsOneResponse() throws Exception {
+        String id = "i".repeat(256);
+        String base = EvalFixtures.frame(id, "status", new JsonObject());
+        String line = " ".repeat(65_537 - base.length()) + base;
+        var replies = EvalFixtures.send(Map.of(), line + EvalFixtures.frame("二", "status", new JsonObject()));
+        assertEquals(2, replies.size());
+        assertEquals(id, replies.getFirst().get("id").getAsString());
+        assertEquals("二", replies.getLast().get("id").getAsString());
+        assertEquals(replies.getFirst().get("output"), replies.getLast().get("output"));
+        assertThrows(IOException.class, () -> EvalFixtures.send(Map.of(), " " + line));
+        assertThrows(IOException.class, () -> EvalFixtures.send(Map.of(),
+            EvalFixtures.frame(id + "x", "status", new JsonObject())));
+    }
+
     @Test void rejectsMalformedOrUnterminatedFramesWithoutOutput() {
         for (String frame : List.of(
                 "{\"id\":\"1\",\"id\":\"2\",\"input\":\"status\",\"otlp\":{}}\n",
@@ -203,17 +276,17 @@ class PhotoPilotEvalProtocolTest {
     private static List<JsonObject> evaluate(Map<String, String> environment, String... inputs) throws IOException {
         var frames = new StringBuilder();
         for (int index = 0; index < inputs.length; index++) {
-            var frame = new JsonObject();
-            frame.addProperty("id", "input-" + index);
-            frame.addProperty("input", inputs[index]);
-            frame.add("otlp", new JsonObject());
-            frames.append(frame).append('\n');
+            frames.append(EvalFixtures.frame("input-" + index, inputs[index], new JsonObject()));
         }
-        var output = new StringWriter();
-        PhotoPilotEvalMain.run(new BufferedReader(new StringReader(frames.toString())), new PrintWriter(output), environment);
-        var replies = output.toString().lines().map(line -> JsonParser.parseString(line).getAsJsonObject()).toList();
+        var replies = EvalFixtures.send(environment, frames.toString());
         assertEquals(inputs.length, replies.size());
         for (int index = 0; index < inputs.length; index++) {
+            var message = replies.get(index);
+            assertEquals(java.util.Set.of("id", "output", "telemetry_export_ok"), message.keySet());
+            assertTrue(message.getAsJsonPrimitive("id").isString());
+            assertTrue(message.getAsJsonPrimitive("output").isString());
+            assertTrue(message.getAsJsonPrimitive("telemetry_export_ok").isBoolean());
+            assertFalse(message.get("output").getAsString().isBlank());
             assertEquals("input-" + index, replies.get(index).get("id").getAsString());
             assertFalse(replies.get(index).get("telemetry_export_ok").getAsBoolean());
         }

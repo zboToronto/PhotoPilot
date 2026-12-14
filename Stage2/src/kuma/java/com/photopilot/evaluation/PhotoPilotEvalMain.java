@@ -2,7 +2,6 @@ package com.photopilot.evaluation;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.google.gson.Strictness;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
@@ -111,6 +110,7 @@ public final class PhotoPilotEvalMain {
             String id = null;
             String input = null;
             JsonObject otlp = null;
+            if (reader.peek() != JsonToken.BEGIN_OBJECT) throw new IOException("Invalid request frame");
             reader.beginObject();
             while (reader.hasNext()) {
                 switch (reader.nextName()) {
@@ -124,7 +124,15 @@ public final class PhotoPilotEvalMain {
                     }
                     case "otlp" -> {
                         if (otlp != null || reader.peek() != JsonToken.BEGIN_OBJECT) throw new IOException("Invalid OTLP settings");
-                        otlp = JsonParser.parseReader(reader).getAsJsonObject();
+                        // The SDK supplies a flat per-Input dictionary. Never choose between two different leases.
+                        otlp = new JsonObject();
+                        reader.beginObject();
+                        while (reader.hasNext()) {
+                            String key = reader.nextName();
+                            if (otlp.has(key) || reader.peek() != JsonToken.STRING) throw new IOException("Invalid OTLP field");
+                            otlp.addProperty(key, reader.nextString());
+                        }
+                        reader.endObject();
                     }
                     default -> throw new IOException("Unexpected request field");
                 }
