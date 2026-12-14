@@ -1,10 +1,18 @@
 # PhotoPilot — EECS 3311 Stage 2
 
-PhotoPilot is an EECS3311 photography workflow agent built around sessions, equipment, deterministic tools, AI planning and metadata-based review. All eleven business features (F01–F11) have working GUI/CLI workflows and recorded verification; F06 combines Gemini capability-requirement analysis with an inventory capability report. See [current feature status and verification limits](../docs/FEATURE_STATUS.md). It is not the completed Stage 2 submission.
+PhotoPilot is a photography workflow agent with shared GUI and CLI services for F01–F11. See [feature status and verification limits](../docs/FEATURE_STATUS.md) for evidence by feature.
 
-The selected local design is `Project/Stage1/Stage1.docx` revision 46 and its matching `Stage1PPP.pdf` export, with the seven supplied UMLet diagrams. See [verified sources and unresolved gaps](docs/source-verification.md), [feature mapping](docs/feature-mapping.md), [all 87 UML types and 83 relationships](docs/class-inventory.md), [additional decisions](docs/additional-decisions.md), and [actual verification results](docs/verification.md).
+The [submitted Stage 1 design](../Stage1/Stage1PPP.pdf) and [seven UMLet diagrams](../Stage1) define the original scope. See [verified sources and unresolved gaps](docs/source-verification.md), [feature mapping](docs/feature-mapping.md), [all 87 UML types and 83 relationships](docs/class-inventory.md), [additional decisions](docs/additional-decisions.md), and [actual verification results](docs/verification.md).
 
 The [Stage 2 submission index](submission/README.md) links the implementation report in PDF and Word, all nine updated UML diagrams in PNG and UXF, and the remaining demonstration-index requirement.
+
+## Stage 3 evaluation build
+
+The [clean-clone guide](../Stage3/README.md) covers the full test suites, JAR verification and deployment. The opt-in `kuma-eval` Maven profile adds [headless production code](src/kuma/java/com/photopilot/evaluation) and [evaluation tests](src/kuma/test/com/photopilot/evaluation). The ordinary GUI and CLI keep their existing launchers.
+
+From here, run `.\mvnw.cmd -B -Pkuma-eval clean package` on Windows or `sh ./mvnw -B -Pkuma-eval clean package` in Bash. Full tests need a working display. The attached package is `target/photopilot-0.1.0-SNAPSHOT-eval.jar`. The [current profile](../Stage3/course-demo/requirement.md) documents the supported English text actions and fresh synthetic kit.
+
+After a failed or unchanged clarification, review the retained draft and correct or discard it before confirming. Changes to the gear requirements can invalidate a saved profile. Review its replacement before matching or planning. The same planning service gates generated and revised calculations, unsupported light claims and approval. See the [technical changes](../Stage3/Phase-F/Architecture.md).
 
 ## Prerequisites and setup
 
@@ -15,7 +23,7 @@ git clone --branch main https://github.com/zboToronto/PhotoPilot.git
 cd PhotoPilot/Stage2
 ```
 
-For the existing local checkout, use `C:/Users/zbo/Desktop/EECS3311/ProjectGit/Stage2` without cloning again. The Git repository root is `C:/Users/zbo/Desktop/EECS3311/ProjectGit`. The repository's Stage1 directory retains the original report and UML artifacts; `Project/` paths refer to local design-preparation evidence under the parent `EECS3311` directory (`../../Project/` from Stage2) and are not required for Maven builds.
+In an existing checkout, open its `Stage2` directory. Older references to sibling course working files describe the original development environment. Maven builds use the checked-in sources.
 
 - JDK **21 LTS**, with `JAVA_HOME` pointing to the JDK directory. JavaFX dependencies are resolved by Maven; no separate JavaFX SDK is needed.
 - Internet access to Maven Central for the first build. Maven Wrapper 3.3.2 downloads pinned Maven 3.9.9. A system Maven 3.9.x installation is optional.
@@ -46,7 +54,7 @@ sh ./mvnw javafx:run
 sh ./mvnw exec:java -Dexec.mainClass=com.photopilot.ui.cli.PhotoPilotCLI
 ```
 
-`sh ./mvnw` works without executable-bit setup; `chmod +x mvnw` allows `./mvnw`. With a separately installed Maven, equivalent commands are `mvn clean compile`, `mvn test`, `mvn javafx:run`, and `mvn exec:java -Dexec.mainClass=com.photopilot.ui.cli.PhotoPilotCLI`. The wrapper commands are the commands verified here; do not infer a tested global Maven installation.
+The Unix wrapper is executable in Git. Invoking it through `sh` also works after an archive extraction that drops executable permission. Use Maven 3.9.x if you provide your own Maven installation.
 
 The source tree is shared across platforms. OpenJFX resolves platform-specific native dependencies via its Maven metadata; there is no hardcoded Windows classifier. macOS Intel/Apple Silicon and Linux are not runtime-tested in this Windows session.
 
@@ -277,7 +285,7 @@ review open <session-id> [n]
 
 [Workflow, EXIF rules, evidence limits, design changes, verification, demo script and limits](docs/f11-review.md).
 
-## Planned features
+## Implemented features and historical Stage 2 checks
 
 | ID | Stage 1 feature | Type | Status |
 | --- | --- | --- | --- |
@@ -308,7 +316,7 @@ All five Stage 1 patterns have runtime roles in implemented workflows. Features 
 
 ## Configuration and future integrations
 
-Gemini requests are sent only by user-started AI operations (F02, F03, F04, F06, F07 ranking, F09 interpretation, F10, F11 review) and the CLI diagnostic `ai-test` (below). Startup and the non-AI features do not require a key. The [repository-root setup guide](../README.md#local-gemini-key-setup) explains Google AI Studio key creation and the same setup process for developers and TAs using their own credentials.
+Gemini requests are sent by user-started AI operations (F02, F03, F04, F06, F07 ranking, F09 interpretation, F10, F11 review) and the CLI diagnostic `ai-test` (below). Startup and the non-AI features do not require a key. See the [repository configuration guide](../README.md#provider-configuration) for using your own credentials.
 
 The canonical file is `<repository-root>/.env` (`ProjectGit/.env` in the local checkout), outside `Stage2`. From this directory, create it without overwriting an existing file:
 
@@ -395,11 +403,11 @@ For example, `$env:PHOTOPILOT_RANKING='coverage'` (PowerShell) or `export PHOTOP
 
 ## Known limits and next implementation boundaries
 
-F01–F11 are verified (see the feature table). Device-location access remains unavailable. New sessions remain Draft until an F10 plan is approved; Reviewed happens only when an F11 review is saved. F11 reads JPEG, ExifTool JSON and ARW/RAF/CR3/NEF/DNG RAW metadata (RAW through the bundled Windows ExifTool; no HEIC/TIFF or other RAW variants). F01 now scans actual historical gear references; corrupt or unrecognized session storage blocks removal. F02, F03, F04, F06, F07, F09, F10 and the F11 review use Gemini; `ai-test` remains a separate diagnostic.
+The feature table summarizes historical checks. See [Stage 3](../Stage3/README.md) for the tested release scope. Device-location access remains unavailable. New sessions remain Draft until an F10 plan is approved; Reviewed happens only when an F11 review is saved. F11 reads JPEG, ExifTool JSON and ARW/RAF/CR3/NEF/DNG RAW metadata (RAW through the bundled Windows ExifTool; no HEIC/TIFF or other RAW variants). F01 now scans actual historical gear references; corrupt or unrecognized session storage blocks removal. F02, F03, F04, F06, F07, F09, F10 and the F11 review use Gemini; `ai-test` remains a separate diagnostic.
 
 F09 assessments are kept in memory for the running application only; after a restart F06 and F10 state that no assessment exists and point to F09 for a new one. A check added with **Add to session** or `env record` survives a restart for session progress only; it holds no weather or light data. Placeholder specification text such as `n/a`, `-` or `未知` is treated as unknown by UC14 and the F06 report, so it never proves compatibility. A failed CLI command reports the error and the CLI keeps running. Long AI requests run on a background lane beside the window's ordered local lane, show their actual stages, elapsed time, retries, persistence state and next step, and can be cancelled while they only read and wait ([execution feedback](docs/execution-feedback.md)); the CLI prints the same stages on standard error. See [F01 design changes](docs/f01-sessions.md) and [Stage 2 design changes](docs/stage2-design-changes.md).
 
-Outstanding Stage 2 deliverables outside the code: the implementation report, updated UML class/sequence diagrams and the demonstration videos. Automated tests use local fakes; live provider quality and manual GUI acceptance are recorded per feature in [feature status](../docs/FEATURE_STATUS.md).
+The [submission index](submission/README.md) links the delivered Stage 2 report and UML and documents the remaining demonstration-index limitation. Historical live-provider checks have their own dates and limits.
 
 ## F08 calculators
 
@@ -422,7 +430,7 @@ Switching prepares a fresh service/agent graph and revokes the old context. GUI 
 
 Phase 5 stabilized two integration boundaries: reselecting the current profile validates its storage without discarding valid views, and authoritative JSON preference saves no longer depend on the old properties writer lock. Legacy first-copy locking and non-destructive failure behavior remain intact. No schema or storage-layout changes were needed.
 
-See the [storage reference: architecture, formats, selection, migration, errors and backup/recovery](docs/data-storage.md), [GUI/CLI usage](docs/phase4-profile-ui.md), and [Phase 3 registry and migration APIs](docs/phase3-local-profiles.md). Comprehensive JUnit/KUMA and prolonged stress validation remain Stage 3 work.
+See the [storage reference: architecture, formats, selection, migration, errors and backup/recovery](docs/data-storage.md), [GUI/CLI usage](docs/phase4-profile-ui.md), and [Phase 3 registry and migration APIs](docs/phase3-local-profiles.md). See [Stage 3 verification](../Stage3/Phase-F/README.md) for JUnit and KUMA evidence. Long-running stress behavior remains unverified.
 
 ## Integrated JSON persistence (Phase 2)
 

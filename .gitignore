@@ -27,6 +27,19 @@ application-local.*
 *.jks
 *.keystore
 
+# Course SDK stores, raw results and local review packets
+.kuma/
+run_*-case.json
+run_*.json
+Phase-F-Handoff/
+review2.txt
+HumanReviewPacket.txt
+WorkReportPacket.txt
+CollaborationEvidence.txt
+PhaseFExecutionSummary.txt
+FinalSubmissionChecklist.txt
+EvidenceIndex.csv
+
 # Build outputs, caches, and local tools
 target/
 build/
