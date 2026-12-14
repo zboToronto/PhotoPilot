@@ -2,6 +2,12 @@
 
 The updated Stage 2 report includes the November 24 standalone CLI audit and execution screenshots. The 45-page PDF was exported from the submitted Word copy. All 18 UML links target the published diagrams, and the Word body and embedded figures match the supplied original. [Report and submission index](../Stage2/submission/README.md)
 
+## Stage 3 Phase E verification (2026-12-10)
+
+Production stays at `d4f51d7`. Test-only revision `d3e7b15` waits for JavaFX to publish the current backdrop frame before sampling the original hue assertion. The pre-change instrumented run reproduced the Phase D failure. A controlled render-worker probe measured zero pixel change before release and approximately 18 levels after the current frame displayed. The independent standard and JaCoCo suites each ran 1,024 tests with 1,018 passes, zero failures/errors and six skips. All 12 Phase D tests passed in both suites. Final JaCoCo counts are 27,152/28,570 lines, 17,921/23,175 branches and 7,329/7,981 methods. [Phase E verification](../Stage3/Phase-E/Phase-E-Review.md)
+
+Thirteen of 40 authored cases passed in controlled, component, product fixture or no-model routes. Two signed Case prefixes repeated the stale-save refusal offline. Authenticated Gemini model and KUMA strategy metadata checks succeeded. The final live cases and new hosted Judge requests remain blocked pending external-data authorization. F09 public weather and solar facts returned through the normal CLI. The event-retrieval seam for exact BT-025 remains unavailable. [Final limitations and scope](../Stage3/Phase-E/Remaining-Limitations.md)
+
 ## Stage 3 Phase D improvements (2026-12-10)
 
 The local production candidate `d4f51d7` derives from completed C2 `d7d5d7a`. Clarification merges partial details and refuses stale or conflicting confirmation, while preserving explicit manual edits and optional unknowns. The planning service applies recognized calculation intent and explicit custom CoC restrictions before tool dispatch. The KUMA adapter refuses compound standalone actions as briefs. F10 corrects generated arrival outside requirement-derived availability and blocks unsupported explicit light categories. F11 filters generic subject overlaps. [Phase D review](../Stage3/Phase-D/Phase-D-Review.md)

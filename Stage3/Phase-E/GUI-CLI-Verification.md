@@ -1,0 +1,16 @@
+# GUI and CLI verification
+
+Production source `d4f51d7fa794719ac56ed041fb1f5bf72475cb81`. Windows 11, JavaFX 21.0.6, Microsoft JDK 21.0.13.0.2. The corrected appearance synchronization lives in the test-only revision `d3e7b15d75cc683f9a30a95e7c8e2f0c9a090edc`.
+
+| Representative workflow | GUI execution | CLI or shared product execution |
+| --- | --- | --- |
+| Startup, user selection and Home | Two startup markers per complete run. They cover splash, user chooser, active context, Home, all 11 feature routes and minimum-size layout. `ProfileGuiTest`, `HomeDashboardGuiTest`. | Real `PhotoPilotCLI.main` created a synthetic profile. A separate process selected it, opened the saved session and read its records. |
+| Session creation, retrieval, confirmation | `SessionGuiTest`, `SessionWorkflowGuiTest`, `RequirementGuiTest`, `DraftConflictGuiTest`. | Real CLI created and reopened a session. Manual requirements remained a draft until confirmation, then survived restart. `RequirementCliTest` uses a loopback model for parse, clarification and confirmation. |
+| Inventory, matching and calculators | `InventoryGuiTest`, `CapabilityProfileGuiTest`, `GearMatchGuiTest`, `CalculatorGuiTest`, `ExposureStepGuiTest`. | A synthetic owned camera persisted and reopened. Standalone ND and exposure yielded 8.192 s and EV100 12.965784. `InventoryCliTest`, `MatchCliTest` and `NeedsCliTest` cover further controlled matching. |
+| Environment and Discovery | `EnvironmentGuiTest`, `EnvironmentDashboardGuiTest`, `GuidedDiscoveryGuiTest`. | A real CLI request retrieved weather and sunrise/sunset facts for a public Toronto waterfront point. The application reported no AI recommendation when Gemini was unconfigured. `DiscoveryWizardCliTest` exercises controlled ranking, failure and handoff. |
+| Plan preview, revision, explicit approval and persistence | `PlanGuiTest` and `PlanApprovalGuiTest` exercise scene controls with fixture-backed application services. | The actual CLI refused approval without a preview and retained zero plans. `PlanCliTest` exercises generation, preview, approval, revision, reopen and cancellation. `F10WorkflowTest` verifies shared timing, calculation and light constraints. |
+| Image equipment import and post-shoot review | `GearImportGuiTest`, `ReviewGuiTest`, `ReviewIdentityGuiTest`, using synthetic media and fixture metadata. | The actual CLI refused review without a Completed session. `ImportCliTest`, `ReviewCliTest` and the exact BT-034/040 probes exercise the positive paths, draft/write gates and provenance. |
+
+Original CLI startup returned exit 0. The guard test's expected result was exit 2 after refusing approval without a preview. The reopened state recorded one confirmed requirement and zero plans, reviews or statistics. The initial transcript was retained. Its verification script expected the wrong display precision for EV100. A fresh rerun checked the full six-decimal value and passed.
+
+Evidence in `Project/Stage3/Phase-E/Evidence/Product-Side/Verified-CLI`, `Product-Side/cli-public-environment.txt`, and the raw Surefire archive. The selected screenshots are real JavaFX scene snapshots of the chooser, Home, inventory, custom hue and F04 preview. These are representative automated desktop and actual CLI checks with isolated state. The prompted workflow using a live Gemini model remains separate.

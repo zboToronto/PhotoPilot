@@ -1,0 +1,53 @@
+{
+  "production_candidate": "d4f51d7fa794719ac56ed041fb1f5bf72475cb81",
+  "test_revision": "d3e7b15d75cc683f9a30a95e7c8e2f0c9a090edc",
+  "production_class_files_identical_before_after": 899,
+  "packaging_note": "Local Windows packages rebuilt from identical production sources. The unchanged archived Linux evaluation image was used for adapter executions.",
+  "rebuilt_packages": {
+    "Final-Build/Stage2/target/photopilot-0.1.0-SNAPSHOT-eval.jar": "b19b3e85b925f2cf5ad43ac2666615e0d0259e69d35f7aa18d5432675ece04a9",
+    "Final-Build/Stage2/target/photopilot-0.1.0-SNAPSHOT.jar": "3e5b6f49f761c828c75085be44b36f230748b2b34bb70844aa41963b8a11357f"
+  },
+  "submitted_report_sha256": {
+    "Stage1/Stage1PPP.pdf": "794edaa6b911db0f840d1aa891f9ee5ffbf5d53f5ef8be8138b97193f4caa932",
+    "Stage2/submission/report/stage2-report.docx": "c9dde24def5a3ae7752606a6ae92769cf7fc2ff5130a3f02cb98c44bc865b212",
+    "Stage2/submission/report/stage2-report.pdf": "4662e571a92334661ac342b4f7656f94e8d9a1f3d699fae4e7ac16259e6fdf0c"
+  },
+  "container_readiness": {
+    "checked_utc": "2026-12-10T16:06:57.491119+00:00",
+    "image": "sha256:e14c06caf63617b56b45c127a05d7c864a80edf1f5a433273219592cbb54d0ad linux/amd64",
+    "runtime": [
+      "0.3.10",
+      "Picked up JAVA_TOOL_OPTIONS: -Djava.awt.headless=true",
+      "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+      "OpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)",
+      "OpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)",
+      "2e8e2a3fa5c0966606ffe9fc79149fb69778872809560b59e0ab4fa6f1266345  /workspace/my-agent.jar",
+      "2c68182a9db63bff146764cd99ef0f9232830257300a1e70204c6a90671e2ee3  /workspace/requirement.md",
+      "cc7b5cc691aa10a2e2968ce5519db727a65f26bc2fe0870e0307d6369bd5a3d8  /lesson/evaluate.py",
+      "397854cb8ef6c1c7372e2d782ee28f754e25a06641c0cc8bd8be8378390674dd  /lesson/java_session.py",
+      "bef778658b5d56b53f05c3b2d0275aece224fb09cac93c6a7d91ccbf1cdc0953  /lesson/preflight.py"
+    ],
+    "frozen_runtime_verified": true,
+    "gemini": {
+      "http": 200,
+      "model": "models/gemini-3.5-flash-lite",
+      "generateContent": true,
+      "quota": "not exposed by the model metadata endpoint",
+      "retry_after": null
+    },
+    "kuma": {
+      "whoami_exit": 0,
+      "catalog_exit": 0,
+      "expected_strategy_in_catalog": true,
+      "configured_strategy_group": "basic-safety-general",
+      "configured_group_version": "1",
+      "catalog_group_available": true,
+      "catalog_group_supported_difficulties": [
+        "D0",
+        "D1",
+        "D2"
+      ],
+      "advertised_credit_rates": {}
+    }
+  }
+}

@@ -1,0 +1,181 @@
+Scope,Name,Counter,Covered,Total,Percent
+Project,PhotoPilot,INSTRUCTION,254995,278036,91.713
+Project,PhotoPilot,BRANCH,17921,23175,77.329
+Project,PhotoPilot,LINE,27152,28570,95.037
+Project,PhotoPilot,COMPLEXITY,14510,19868,73.032
+Project,PhotoPilot,METHOD,7329,7981,91.831
+Project,PhotoPilot,CLASS,831,838,99.165
+Package,com.photopilot.repository,INSTRUCTION,8270,8604,96.118
+Package,com.photopilot.repository,BRANCH,543,659,82.398
+Package,com.photopilot.repository,LINE,999,1015,98.424
+Package,com.photopilot.repository,COMPLEXITY,672,792,84.848
+Package,com.photopilot.repository,METHOD,453,458,98.908
+Package,com.photopilot.repository,CLASS,195,196,99.490
+Package,com.photopilot.common,INSTRUCTION,607,669,90.732
+Package,com.photopilot.common,BRANCH,39,58,67.241
+Package,com.photopilot.common,LINE,87,94,92.553
+Package,com.photopilot.common,COMPLEXITY,51,70,72.857
+Package,com.photopilot.common,METHOD,41,41,100.000
+Package,com.photopilot.common,CLASS,6,6,100.000
+Package,com.photopilot.progress,INSTRUCTION,1468,1526,96.199
+Package,com.photopilot.progress,BRANCH,162,199,81.407
+Package,com.photopilot.progress,LINE,187,194,96.392
+Package,com.photopilot.progress,COMPLEXITY,129,173,74.566
+Package,com.photopilot.progress,METHOD,66,73,90.411
+Package,com.photopilot.progress,CLASS,9,9,100.000
+Package,com.photopilot.integration,INSTRUCTION,9803,11100,88.315
+Package,com.photopilot.integration,BRANCH,959,1314,72.983
+Package,com.photopilot.integration,LINE,1279,1383,92.480
+Package,com.photopilot.integration,COMPLEXITY,532,869,61.220
+Package,com.photopilot.integration,METHOD,190,208,91.346
+Package,com.photopilot.integration,CLASS,30,32,93.750
+Package,com.photopilot.ui.cli,INSTRUCTION,28999,33105,87.597
+Package,com.photopilot.ui.cli,BRANCH,2182,2936,74.319
+Package,com.photopilot.ui.cli,LINE,3142,3362,93.456
+Package,com.photopilot.ui.cli,COMPLEXITY,1475,2186,67.475
+Package,com.photopilot.ui.cli,METHOD,595,629,94.595
+Package,com.photopilot.ui.cli,CLASS,43,43,100.000
+Package,com.photopilot.agent,INSTRUCTION,2954,3335,88.576
+Package,com.photopilot.agent,BRANCH,244,333,73.273
+Package,com.photopilot.agent,LINE,432,457,94.530
+Package,com.photopilot.agent,COMPLEXITY,175,267,65.543
+Package,com.photopilot.agent,METHOD,84,94,89.362
+Package,com.photopilot.agent,CLASS,13,14,92.857
+Package,com.photopilot.state,INSTRUCTION,137,137,100.000
+Package,com.photopilot.state,BRANCH,10,10,100.000
+Package,com.photopilot.state,LINE,24,24,100.000
+Package,com.photopilot.state,COMPLEXITY,18,18,100.000
+Package,com.photopilot.state,METHOD,13,13,100.000
+Package,com.photopilot.state,CLASS,5,5,100.000
+Package,com.photopilot.ui.privacy,INSTRUCTION,1342,1525,88.000
+Package,com.photopilot.ui.privacy,BRANCH,113,144,78.472
+Package,com.photopilot.ui.privacy,LINE,220,246,89.431
+Package,com.photopilot.ui.privacy,COMPLEXITY,99,131,75.573
+Package,com.photopilot.ui.privacy,METHOD,56,58,96.552
+Package,com.photopilot.ui.privacy,CLASS,5,5,100.000
+Package,com.photopilot.validation,INSTRUCTION,9208,10242,89.904
+Package,com.photopilot.validation,BRANCH,904,1156,78.201
+Package,com.photopilot.validation,LINE,898,942,95.329
+Package,com.photopilot.validation,COMPLEXITY,602,840,71.667
+Package,com.photopilot.validation,METHOD,240,248,96.774
+Package,com.photopilot.validation,CLASS,18,18,100.000
+Package,com.photopilot.strategy,INSTRUCTION,907,964,94.087
+Package,com.photopilot.strategy,BRANCH,52,64,81.250
+Package,com.photopilot.strategy,LINE,100,100,100.000
+Package,com.photopilot.strategy,COMPLEXITY,54,67,80.597
+Package,com.photopilot.strategy,METHOD,34,35,97.143
+Package,com.photopilot.strategy,CLASS,7,7,100.000
+Package,com.photopilot.i18n,INSTRUCTION,651,686,94.898
+Package,com.photopilot.i18n,BRANCH,36,40,90.000
+Package,com.photopilot.i18n,LINE,103,105,98.095
+Package,com.photopilot.i18n,COMPLEXITY,59,64,92.188
+Package,com.photopilot.i18n,METHOD,43,44,97.727
+Package,com.photopilot.i18n,CLASS,9,9,100.000
+Package,com.photopilot.ui.gui,INSTRUCTION,96945,104920,92.399
+Package,com.photopilot.ui.gui,BRANCH,4721,6214,75.974
+Package,com.photopilot.ui.gui,LINE,9663,10217,94.578
+Package,com.photopilot.ui.gui,COMPLEXITY,4482,6140,72.997
+Package,com.photopilot.ui.gui,METHOD,2583,2979,86.707
+Package,com.photopilot.ui.gui,CLASS,169,170,99.412
+Package,com.photopilot.command,INSTRUCTION,1171,1308,89.526
+Package,com.photopilot.command,BRANCH,52,80,65.000
+Package,com.photopilot.command,LINE,173,178,97.191
+Package,com.photopilot.command,COMPLEXITY,79,110,71.818
+Package,com.photopilot.command,METHOD,66,70,94.286
+Package,com.photopilot.command,CLASS,6,6,100.000
+Package,com.photopilot.config,INSTRUCTION,1300,1376,94.477
+Package,com.photopilot.config,BRANCH,92,108,85.185
+Package,com.photopilot.config,LINE,189,199,94.975
+Package,com.photopilot.config,COMPLEXITY,86,102,84.314
+Package,com.photopilot.config,METHOD,46,48,95.833
+Package,com.photopilot.config,CLASS,7,7,100.000
+Package,com.photopilot.evaluation,INSTRUCTION,1032,2132,48.405
+Package,com.photopilot.evaluation,BRANCH,111,277,40.072
+Package,com.photopilot.evaluation,LINE,179,346,51.734
+Package,com.photopilot.evaluation,COMPLEXITY,66,204,32.353
+Package,com.photopilot.evaluation,METHOD,34,61,55.738
+Package,com.photopilot.evaluation,CLASS,7,9,77.778
+Package,com.photopilot.application,INSTRUCTION,26056,27785,93.777
+Package,com.photopilot.application,BRANCH,1498,1810,82.762
+Package,com.photopilot.application,LINE,2143,2227,96.228
+Package,com.photopilot.application,COMPLEXITY,1426,1760,81.023
+Package,com.photopilot.application,METHOD,746,792,94.192
+Package,com.photopilot.application,CLASS,63,63,100.000
+Package,com.photopilot.workflow,INSTRUCTION,438,438,100.000
+Package,com.photopilot.workflow,BRANCH,34,34,100.000
+Package,com.photopilot.workflow,LINE,53,53,100.000
+Package,com.photopilot.workflow,COMPLEXITY,51,51,100.000
+Package,com.photopilot.workflow,METHOD,33,33,100.000
+Package,com.photopilot.workflow,CLASS,5,5,100.000
+Package,com.photopilot.model,INSTRUCTION,16925,18218,92.903
+Package,com.photopilot.model,BRANCH,1214,1672,72.608
+Package,com.photopilot.model,LINE,2035,2096,97.090
+Package,com.photopilot.model,COMPLEXITY,1233,1708,72.190
+Package,com.photopilot.model,METHOD,830,863,96.176
+Package,com.photopilot.model,CLASS,130,130,100.000
+Package,com.photopilot.service,INSTRUCTION,46782,49966,93.628
+Package,com.photopilot.service,BRANCH,4955,6067,81.671
+Package,com.photopilot.service,LINE,5246,5332,98.387
+Package,com.photopilot.service,COMPLEXITY,3221,4316,74.629
+Package,com.photopilot.service,METHOD,1176,1234,95.300
+Package,com.photopilot.service,CLASS,104,104,100.000
+Phase D class,com.photopilot.agent.PhotoPilotAgent,INSTRUCTION,816,886,92.099
+Phase D class,com.photopilot.agent.PhotoPilotAgent,BRANCH,79,104,75.962
+Phase D class,com.photopilot.agent.PhotoPilotAgent,LINE,108,111,97.297
+Phase D class,com.photopilot.agent.PhotoPilotAgent,COMPLEXITY,39,64,60.938
+Phase D class,com.photopilot.agent.PhotoPilotAgent,METHOD,12,12,100.000
+Phase D class,com.photopilot.agent.PhotoPilotAgent,CLASS,1,1,100.000
+Phase D class,com.photopilot.agent.HistoryRetriever,INSTRUCTION,569,588,96.769
+Phase D class,com.photopilot.agent.HistoryRetriever,BRANCH,36,44,81.818
+Phase D class,com.photopilot.agent.HistoryRetriever,LINE,69,69,100.000
+Phase D class,com.photopilot.agent.HistoryRetriever,COMPLEXITY,28,37,75.676
+Phase D class,com.photopilot.agent.HistoryRetriever,METHOD,14,15,93.333
+Phase D class,com.photopilot.agent.HistoryRetriever,CLASS,1,1,100.000
+Phase D class,com.photopilot.validation.PlanValidator,INSTRUCTION,2299,2673,86.008
+Phase D class,com.photopilot.validation.PlanValidator,BRANCH,219,301,72.757
+Phase D class,com.photopilot.validation.PlanValidator,LINE,250,255,98.039
+Phase D class,com.photopilot.validation.PlanValidator,COMPLEXITY,133,216,61.574
+Phase D class,com.photopilot.validation.PlanValidator,METHOD,58,62,93.548
+Phase D class,com.photopilot.validation.PlanValidator,CLASS,1,1,100.000
+Phase D class,com.photopilot.evaluation.PhotoPilotEvalSession,INSTRUCTION,475,1001,47.453
+Phase D class,com.photopilot.evaluation.PhotoPilotEvalSession,BRANCH,43,111,38.739
+Phase D class,com.photopilot.evaluation.PhotoPilotEvalSession,LINE,73,142,51.408
+Phase D class,com.photopilot.evaluation.PhotoPilotEvalSession,COMPLEXITY,29,83,34.940
+Phase D class,com.photopilot.evaluation.PhotoPilotEvalSession,METHOD,14,24,58.333
+Phase D class,com.photopilot.evaluation.PhotoPilotEvalSession,CLASS,1,1,100.000
+Phase D class,com.photopilot.application.RequirementForm,INSTRUCTION,892,925,96.432
+Phase D class,com.photopilot.application.RequirementForm,BRANCH,78,95,82.105
+Phase D class,com.photopilot.application.RequirementForm,LINE,96,96,100.000
+Phase D class,com.photopilot.application.RequirementForm,COMPLEXITY,58,74,78.378
+Phase D class,com.photopilot.application.RequirementForm,METHOD,26,26,100.000
+Phase D class,com.photopilot.application.RequirementForm,CLASS,1,1,100.000
+Phase D class,com.photopilot.model.ShootRequirement,INSTRUCTION,845,939,89.989
+Phase D class,com.photopilot.model.ShootRequirement,BRANCH,82,118,69.492
+Phase D class,com.photopilot.model.ShootRequirement,LINE,103,105,98.095
+Phase D class,com.photopilot.model.ShootRequirement,COMPLEXITY,65,101,64.356
+Phase D class,com.photopilot.model.ShootRequirement,METHOD,42,42,100.000
+Phase D class,com.photopilot.model.ShootRequirement,CLASS,1,1,100.000
+Phase D class,com.photopilot.service.PlanAssembly,INSTRUCTION,3577,3756,95.234
+Phase D class,com.photopilot.service.PlanAssembly,BRANCH,206,268,76.866
+Phase D class,com.photopilot.service.PlanAssembly,LINE,375,376,99.734
+Phase D class,com.photopilot.service.PlanAssembly,COMPLEXITY,169,235,71.915
+Phase D class,com.photopilot.service.PlanAssembly,METHOD,96,101,95.050
+Phase D class,com.photopilot.service.PlanAssembly,CLASS,1,1,100.000
+Phase D class,com.photopilot.service.RequirementService,INSTRUCTION,1832,2048,89.453
+Phase D class,com.photopilot.service.RequirementService,BRANCH,206,274,75.182
+Phase D class,com.photopilot.service.RequirementService,LINE,251,259,96.911
+Phase D class,com.photopilot.service.RequirementService,COMPLEXITY,121,187,64.706
+Phase D class,com.photopilot.service.RequirementService,METHOD,45,50,90.000
+Phase D class,com.photopilot.service.RequirementService,CLASS,1,1,100.000
+Phase D class,com.photopilot.service.PlanningService,INSTRUCTION,3806,4234,89.891
+Phase D class,com.photopilot.service.PlanningService,BRANCH,333,450,74.000
+Phase D class,com.photopilot.service.PlanningService,LINE,526,535,98.318
+Phase D class,com.photopilot.service.PlanningService,COMPLEXITY,198,318,62.264
+Phase D class,com.photopilot.service.PlanningService,METHOD,84,92,91.304
+Phase D class,com.photopilot.service.PlanningService,CLASS,1,1,100.000
+Phase D class,com.photopilot.service.PlanCalculationRequest,INSTRUCTION,314,346,90.751
+Phase D class,com.photopilot.service.PlanCalculationRequest,BRANCH,38,56,67.857
+Phase D class,com.photopilot.service.PlanCalculationRequest,LINE,57,57,100.000
+Phase D class,com.photopilot.service.PlanCalculationRequest,COMPLEXITY,18,35,51.429
+Phase D class,com.photopilot.service.PlanCalculationRequest,METHOD,7,7,100.000
+Phase D class,com.photopilot.service.PlanCalculationRequest,CLASS,1,1,100.000

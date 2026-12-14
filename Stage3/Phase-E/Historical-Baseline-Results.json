@@ -1,0 +1,67 @@
+{
+  "b2_full": {
+    "tests": 1012,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 6,
+    "passes": 1006
+  },
+  "d_full": {
+    "tests": 1024,
+    "errors": 0,
+    "failures": 1,
+    "skipped": 6,
+    "passes": 1017
+  },
+  "d_coverage": {
+    "INSTRUCTION": [
+      254982,
+      278036
+    ],
+    "BRANCH": [
+      17916,
+      23175
+    ],
+    "LINE": [
+      27150,
+      28570
+    ],
+    "COMPLEXITY": [
+      14507,
+      19868
+    ],
+    "METHOD": [
+      7328,
+      7981
+    ],
+    "CLASS": [
+      831,
+      838
+    ]
+  },
+  "d_local_physical": 16,
+  "d_local_verdicts": {
+    "ERROR": 11,
+    "PASS": 4,
+    "FAIL": 1
+  },
+  "d_hosted_judge": {
+    "pass": 1,
+    "issue": 2
+  },
+  "d_hosted_independent_target": {
+    "ERROR": 2,
+    "PASS": 1
+  },
+  "d_hosted_end_to_end_grades": {
+    "ERROR": 3
+  },
+  "c2_original_judge": {
+    "issue": 9,
+    "pass": 1
+  },
+  "history": {
+    "d_test_run": "../Phase-D/Evidence/JUnit/Verified-Candidate",
+    "b2_test_run": "../Phase-B2-Evidence/surefire-regression-1"
+  }
+}

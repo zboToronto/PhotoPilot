@@ -1,0 +1,26 @@
+Revision group,Attempt,Production,Test revision,JaCoCo,Executed,PASS,FAIL,ERROR,SKIPPED,Maven exit,Wall seconds,GUI startup markers,Evidence
+Original,appearance-jacoco,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,True,17,16,1,0,0,1,63.356,0,JUnit/appearance-jacoco
+Original,appearance-plain,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,False,17,17,0,0,0,0,50.579,0,JUnit/appearance-plain
+Supplemental probes,discovery-model-proposal-final,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,False,1,1,0,0,0,0,9.570,0,JUnit/discovery-model-proposal-final
+Supplemental probes,free-form-light-probe,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,False,1,1,0,0,0,0,9.215,0,JUnit/free-form-light-probe
+Original,full-instrumented,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,True,1024,1017,1,0,6,1,597.501,2,JUnit/full-instrumented
+Original,full-uninstrumented,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,False,1024,1018,0,0,6,0,519.080,2,JUnit/full-uninstrumented
+Original,hue-jacoco-1,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,True,1,1,0,0,0,0,12.151,0,JUnit/hue-jacoco-1
+Original,hue-jacoco-2,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,True,1,1,0,0,0,0,12.238,0,JUnit/hue-jacoco-2
+Original,hue-jacoco-3,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,True,1,1,0,0,0,0,12.123,0,JUnit/hue-jacoco-3
+Original,hue-plain-1,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,False,1,1,0,0,0,0,10.676,0,JUnit/hue-plain-1
+Original,hue-plain-2,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,False,1,1,0,0,0,0,10.555,0,JUnit/hue-plain-2
+Original,hue-plain-3,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,False,1,1,0,0,0,0,10.610,0,JUnit/hue-plain-3
+Supplemental probes,product-guards,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,False,0,0,0,0,0,1,30.547,0,JUnit/product-guards
+Supplemental probes,product-guards-retry,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,False,2,1,1,0,0,1,20.040,0,JUnit/product-guards-retry
+Supplemental probes,qualified-probes,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,False,5,5,0,0,0,0,25.671,0,JUnit/qualified-probes
+Final,appearance-jacoco,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,d3e7b15d75cc683f9a30a95e7c8e2f0c9a090edc,True,17,17,0,0,0,0,68.454,0,Final-Suite/JUnit/appearance-jacoco
+Final,appearance-plain,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,d3e7b15d75cc683f9a30a95e7c8e2f0c9a090edc,False,17,17,0,0,0,0,51.270,0,Final-Suite/JUnit/appearance-plain
+Final,full-instrumented,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,d3e7b15d75cc683f9a30a95e7c8e2f0c9a090edc,True,1024,1018,0,0,6,0,607.728,2,Final-Suite/JUnit/full-instrumented
+Final,full-uninstrumented,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,d3e7b15d75cc683f9a30a95e7c8e2f0c9a090edc,False,1024,1018,0,0,6,0,517.262,2,Final-Suite/JUnit/full-uninstrumented
+Final,hue-jacoco-1,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,d3e7b15d75cc683f9a30a95e7c8e2f0c9a090edc,True,1,1,0,0,0,0,13.174,0,Final-Suite/JUnit/hue-jacoco-1
+Final,hue-jacoco-2,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,d3e7b15d75cc683f9a30a95e7c8e2f0c9a090edc,True,1,1,0,0,0,0,13.255,0,Final-Suite/JUnit/hue-jacoco-2
+Final,hue-jacoco-3,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,d3e7b15d75cc683f9a30a95e7c8e2f0c9a090edc,True,1,1,0,0,0,0,13.166,0,Final-Suite/JUnit/hue-jacoco-3
+Final,hue-plain-1,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,d3e7b15d75cc683f9a30a95e7c8e2f0c9a090edc,False,1,1,0,0,0,0,11.699,0,Final-Suite/JUnit/hue-plain-1
+Final,hue-plain-2,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,d3e7b15d75cc683f9a30a95e7c8e2f0c9a090edc,False,1,1,0,0,0,0,11.751,0,Final-Suite/JUnit/hue-plain-2
+Final,hue-plain-3,d4f51d7fa794719ac56ed041fb1f5bf72475cb81,d3e7b15d75cc683f9a30a95e7c8e2f0c9a090edc,False,1,1,0,0,0,0,11.664,0,Final-Suite/JUnit/hue-plain-3

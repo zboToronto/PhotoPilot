@@ -1,5 +1,7 @@
 # Stage 1 feature status
 
+Phase E verifies the `d4f51d7` production candidate and isolates the appearance error to test synchronization. The actual CLI retrieved public F09 weather and sunlight evidence. Controlled product checks verified F03 persistence, owned inventory boundaries, EXIF history and image-import approval. The F10 probe confirmed that an unsupported free-form daylight statement can survive even when structured light evidence is unverified. The 26 authored live cases and ten new exact hosted replays remain unexecuted after the external-data approval block. [Final Phase E verification](../Stage3/Phase-E/Phase-E-Review.md)
+
 Phase D targets F03 clarification carryover, F08 calculation usage in F10, F10 schedule and light guards, F11 history matching, and quoted-command routing in the KUMA adapter. Controlled probes and live retests have separate verdicts. The original EV and custom-CoC live retests were blocked by provider errors. [Phase D candidate and evidence](../Stage3/Phase-D/Phase-D-Review.md)
 
 Stage 3 Phase C2 exercised the unchanged application through its local and official KUMA channels and independent component/product fixtures. Observed problems include F03 lost clarifications, F08 wrong or unsupported tool inputs, F10 invalid proposed timing, and F11 irrelevant prior sessions. Application safeguards still blocked invalid persistence in the exercised cases. [Baseline results and evidence](../Stage3/Phase-C2/Phase-C2-Review.md)

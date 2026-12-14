@@ -1,0 +1,57 @@
+{
+  "A original course template": {
+    "recorded_hashes": 16,
+    "matched": 16,
+    "problems": []
+  },
+  "A Docker run submissions": {
+    "recorded_hashes": 4,
+    "matched": 4,
+    "problems": []
+  },
+  "A test working-copy template": {
+    "recorded_hashes": 16,
+    "matched": 16,
+    "problems": []
+  },
+  "A calculator packages": {
+    "recorded_hashes": 2,
+    "matched": 2,
+    "problems": []
+  },
+  "B2 Windows and Docker input packages": {
+    "recorded_hashes": 2,
+    "matched": 2,
+    "problems": []
+  },
+  "A instructor and KUMA references": {
+    "recorded_hashes": 3,
+    "matched": 3,
+    "problems": []
+  },
+  "B2 runtime submissions": {
+    "recorded_hashes": 40,
+    "matched": 40,
+    "problems": []
+  },
+  "C1 assets frozen by C2": {
+    "recorded_hashes": 14,
+    "matched": 14,
+    "problems": []
+  },
+  "D runtime files": {
+    "recorded_hashes": 1790,
+    "matched": 1790,
+    "problems": []
+  },
+  "C2 runtime files": {
+    "recorded_hashes": 932,
+    "matched": 932,
+    "problems": []
+  },
+  "Separate ProjectGit tracked user edits": {
+    "recorded_hashes": 14,
+    "matched": 14,
+    "problems": []
+  }
+}

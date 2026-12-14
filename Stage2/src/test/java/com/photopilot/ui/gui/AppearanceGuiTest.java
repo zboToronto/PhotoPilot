@@ -136,7 +136,7 @@ class AppearanceGuiTest {
             var backdrop = fx(() -> (ThemeBackdrop) workspace.lookup("#theme-backdrop"));
             Color previous = null;
             for (int hue : new int[] { 0, 60, 120, 190, 280 }) {
-                action(() -> slider.setValue(hue)); settle();
+                action(() -> slider.setValue(hue)); BackdropGuiTest.await(backdrop);
                 assertEquals(hue, ThemeManager.get().customHue()); assertTrue(ThemeManager.get().theme().custom());
                 var family = Theme.Family.custom(hue);
                 // Controls, the swatch preview and the background all follow the hue together, live.
