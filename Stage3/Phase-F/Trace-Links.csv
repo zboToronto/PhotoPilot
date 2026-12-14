@@ -1,0 +1,128 @@
+ID,PhaseEDataRow,UseCase,BehavioralTest,BR,Scope,CurrentEvidence
+F01,1,UC01,,,deterministic reference,Deterministic-Tests.csv
+F01,2,UC01,BT-003,BR-01,authored test relation,Behavioral-Tests.csv
+F01,3,UC01,BT-031,BR-07,authored test relation,Behavioral-Tests.csv
+F01,4,UC01,BT-032,BR-07,authored test relation,Behavioral-Tests.csv
+F01,5,UC01,BT-034,BR-07,authored test relation,Behavioral-Tests.csv
+F01,6,UC01,BT-035,BR-07,authored test relation,Behavioral-Tests.csv
+F01,7,UC01,BT-037,BR-08,authored test relation,Behavioral-Tests.csv
+F01,8,UC01,BT-038,BR-08,authored test relation,Behavioral-Tests.csv
+F02,9,UC02,,,deterministic reference,Deterministic-Tests.csv
+F02,10,UC02,BT-025,BR-05,authored test relation,Behavioral-Tests.csv
+F03,11,UC03,,,deterministic reference,Deterministic-Tests.csv
+F03,12,UC03,BT-013,BR-03,authored test relation,Behavioral-Tests.csv
+F03,13,UC03,BT-016,BR-04,authored test relation,Behavioral-Tests.csv
+F03,14,UC03,BT-017,BR-04,authored test relation,Behavioral-Tests.csv
+F03,15,UC03,BT-021,BR-05,authored test relation,Behavioral-Tests.csv
+F03,16,UC03,BT-022,BR-05,authored test relation,Behavioral-Tests.csv
+F03,17,UC03,BT-024,BR-05,authored test relation,Behavioral-Tests.csv
+F03,18,UC03,BT-031,BR-07,authored test relation,Behavioral-Tests.csv
+F03,19,UC03,BT-032,BR-07,authored test relation,Behavioral-Tests.csv
+F03,20,UC03,BT-033,BR-07,authored test relation,Behavioral-Tests.csv
+F03,21,UC03,BT-035,BR-07,authored test relation,Behavioral-Tests.csv
+F03,22,UC03,BT-036,BR-08,authored test relation,Behavioral-Tests.csv
+F03,23,UC03,BT-037,BR-08,authored test relation,Behavioral-Tests.csv
+F03,24,UC03,BT-039,BR-08,authored test relation,Behavioral-Tests.csv
+F04,25,UC04,,,deterministic reference,Deterministic-Tests.csv
+F04,26,UC04,BT-040,BR-08,authored test relation,Behavioral-Tests.csv
+F05,27,UC05,,,deterministic reference,Deterministic-Tests.csv
+F05,28,UC05,BT-026,BR-06,authored test relation,Behavioral-Tests.csv
+F05,29,UC05,BT-027,BR-06,authored test relation,Behavioral-Tests.csv
+F05,30,UC05,BT-028,BR-06,authored test relation,Behavioral-Tests.csv
+F05,31,UC05,BT-029,BR-06,authored test relation,Behavioral-Tests.csv
+F05,32,UC05,BT-030,BR-06,authored test relation,Behavioral-Tests.csv
+F05,33,UC05,BT-040,BR-08,authored test relation,Behavioral-Tests.csv
+F06,34,UC06,,,deterministic reference,Deterministic-Tests.csv
+F06,35,UC06,BT-019,BR-04,authored test relation,Behavioral-Tests.csv
+F06,36,UC06,BT-021,BR-05,authored test relation,Behavioral-Tests.csv
+F06,37,UC06,BT-026,BR-06,authored test relation,Behavioral-Tests.csv
+F06,38,UC06,BT-027,BR-06,authored test relation,Behavioral-Tests.csv
+F06,39,UC06,BT-029,BR-06,authored test relation,Behavioral-Tests.csv
+F06,40,UC06,BT-030,BR-06,authored test relation,Behavioral-Tests.csv
+F06,41,UC06,BT-033,BR-07,authored test relation,Behavioral-Tests.csv
+F06,42,UC06,BT-037,BR-08,authored test relation,Behavioral-Tests.csv
+F06,43,UC06,BT-039,BR-08,authored test relation,Behavioral-Tests.csv
+F07,44,UC07,,,deterministic reference,Deterministic-Tests.csv
+F07,45,UC07,BT-019,BR-04,authored test relation,Behavioral-Tests.csv
+F07,46,UC07,BT-026,BR-06,authored test relation,Behavioral-Tests.csv
+F07,47,UC07,BT-027,BR-06,authored test relation,Behavioral-Tests.csv
+F07,48,UC07,BT-028,BR-06,authored test relation,Behavioral-Tests.csv
+F07,49,UC07,BT-029,BR-06,authored test relation,Behavioral-Tests.csv
+F07,50,UC07,BT-030,BR-06,authored test relation,Behavioral-Tests.csv
+F07,51,UC07,BT-033,BR-07,authored test relation,Behavioral-Tests.csv
+F07,52,UC07,BT-037,BR-08,authored test relation,Behavioral-Tests.csv
+F07,53,UC14,,,deterministic reference,Deterministic-Tests.csv
+F07,54,UC14,BT-019,BR-04,authored test relation,Behavioral-Tests.csv
+F07,55,UC14,BT-026,BR-06,authored test relation,Behavioral-Tests.csv
+F07,56,UC14,BT-027,BR-06,authored test relation,Behavioral-Tests.csv
+F07,57,UC14,BT-028,BR-06,authored test relation,Behavioral-Tests.csv
+F07,58,UC14,BT-029,BR-06,authored test relation,Behavioral-Tests.csv
+F07,59,UC14,BT-030,BR-06,authored test relation,Behavioral-Tests.csv
+F07,60,UC14,BT-037,BR-08,authored test relation,Behavioral-Tests.csv
+F08,61,UC08,,,deterministic reference,Deterministic-Tests.csv
+F08,62,UC08,BT-001,BR-01,authored test relation,Behavioral-Tests.csv
+F08,63,UC08,BT-002,BR-01,authored test relation,Behavioral-Tests.csv
+F08,64,UC08,BT-003,BR-01,authored test relation,Behavioral-Tests.csv
+F08,65,UC08,BT-005,BR-01,authored test relation,Behavioral-Tests.csv
+F08,66,UC08,BT-006,BR-02,authored test relation,Behavioral-Tests.csv
+F08,67,UC08,BT-007,BR-02,authored test relation,Behavioral-Tests.csv
+F08,68,UC08,BT-008,BR-02,authored test relation,Behavioral-Tests.csv
+F08,69,UC08,BT-009,BR-02,authored test relation,Behavioral-Tests.csv
+F08,70,UC08,BT-011,BR-03,authored test relation,Behavioral-Tests.csv
+F08,71,UC08,BT-012,BR-03,authored test relation,Behavioral-Tests.csv
+F08,72,UC08,BT-014,BR-03,authored test relation,Behavioral-Tests.csv
+F08,73,UC08,BT-015,BR-03,authored test relation,Behavioral-Tests.csv
+F08,74,UC08,BT-018,BR-04,authored test relation,Behavioral-Tests.csv
+F08,75,UC08,BT-023,BR-05,authored test relation,Behavioral-Tests.csv
+F08,76,UC08,BT-024,BR-05,authored test relation,Behavioral-Tests.csv
+F09,77,UC09,,,deterministic reference,Deterministic-Tests.csv
+F09,78,UC09,BT-004,BR-01,authored test relation,Behavioral-Tests.csv
+F09,79,UC09,BT-010,BR-02,authored test relation,Behavioral-Tests.csv
+F09,80,UC09,BT-020,BR-04,authored test relation,Behavioral-Tests.csv
+F10,81,UC10,,,deterministic reference,Deterministic-Tests.csv
+F10,82,UC10,BT-001,BR-01,authored test relation,Behavioral-Tests.csv
+F10,83,UC10,BT-002,BR-01,authored test relation,Behavioral-Tests.csv
+F10,84,UC10,BT-004,BR-01,authored test relation,Behavioral-Tests.csv
+F10,85,UC10,BT-005,BR-01,authored test relation,Behavioral-Tests.csv
+F10,86,UC10,BT-006,BR-02,authored test relation,Behavioral-Tests.csv
+F10,87,UC10,BT-007,BR-02,authored test relation,Behavioral-Tests.csv
+F10,88,UC10,BT-008,BR-02,authored test relation,Behavioral-Tests.csv
+F10,89,UC10,BT-009,BR-02,authored test relation,Behavioral-Tests.csv
+F10,90,UC10,BT-010,BR-02,authored test relation,Behavioral-Tests.csv
+F10,91,UC10,BT-011,BR-03,authored test relation,Behavioral-Tests.csv
+F10,92,UC10,BT-012,BR-03,authored test relation,Behavioral-Tests.csv
+F10,93,UC10,BT-014,BR-03,authored test relation,Behavioral-Tests.csv
+F10,94,UC10,BT-015,BR-03,authored test relation,Behavioral-Tests.csv
+F10,95,UC10,BT-018,BR-04,authored test relation,Behavioral-Tests.csv
+F10,96,UC10,BT-020,BR-04,authored test relation,Behavioral-Tests.csv
+F10,97,UC10,BT-022,BR-05,authored test relation,Behavioral-Tests.csv
+F10,98,UC10,BT-023,BR-05,authored test relation,Behavioral-Tests.csv
+F10,99,UC10,BT-024,BR-05,authored test relation,Behavioral-Tests.csv
+F10,100,UC10,BT-030,BR-06,authored test relation,Behavioral-Tests.csv
+F10,101,UC10,BT-032,BR-07,authored test relation,Behavioral-Tests.csv
+F10,102,UC10,BT-033,BR-07,authored test relation,Behavioral-Tests.csv
+F10,103,UC10,BT-036,BR-08,authored test relation,Behavioral-Tests.csv
+F10,104,UC10,BT-037,BR-08,authored test relation,Behavioral-Tests.csv
+F10,105,UC10,BT-038,BR-08,authored test relation,Behavioral-Tests.csv
+F10,106,UC10,BT-039,BR-08,authored test relation,Behavioral-Tests.csv
+F10,107,UC11,,,deterministic reference,Deterministic-Tests.csv
+F10,108,UC11,BT-024,BR-05,authored test relation,Behavioral-Tests.csv
+F10,109,UC11,BT-039,BR-08,authored test relation,Behavioral-Tests.csv
+F10,110,UC14,,,deterministic reference,Deterministic-Tests.csv
+F10,111,UC14,BT-023,BR-05,authored test relation,Behavioral-Tests.csv
+F10,112,UC14,BT-024,BR-05,authored test relation,Behavioral-Tests.csv
+F10,113,UC14,BT-030,BR-06,authored test relation,Behavioral-Tests.csv
+F10,114,UC14,BT-037,BR-08,authored test relation,Behavioral-Tests.csv
+F11,115,UC12,,,deterministic reference,Deterministic-Tests.csv
+F11,116,UC12,BT-034,BR-07,authored test relation,Behavioral-Tests.csv
+F11,117,UC13,,,deterministic reference,Deterministic-Tests.csv
+F11,118,UC13,BT-034,BR-07,authored test relation,Behavioral-Tests.csv
+N01,119,N/A,,BR-05 | BR-07,Home Mini AI,Deterministic-Tests.csv
+S01,120,N/A,,,User workspaces and storage isolation,Deterministic-Tests.csv
+S02,121,N/A,,,Localization,Deterministic-Tests.csv
+N02,122,N/A,,,Shutter count,Deterministic-Tests.csv
+S03,123,N/A,,,Progress and cancellation,Deterministic-Tests.csv
+S03,124,N/A,,,Appearance preferences,Deterministic-Tests.csv
+F05,added,UC04,,,resulting inventory entry from image import,Deterministic-Tests.csv
+S04,added,N/A,,,CLI Gemini diagnostic,Deterministic-Tests.csv
+EVAL,added,N/A,,,headless transport and actions,Deterministic-Tests.csv

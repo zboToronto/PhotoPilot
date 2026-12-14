@@ -1,0 +1,316 @@
+{
+  "production_and_tests": "24f31faa77cfcf09db648fb7ab67f2a09db73d20",
+  "environment": {
+    "desktop": "Windows 11 x64, Microsoft JDK 21.0.13.0.2+1, Maven 3.9.9",
+    "deployment": "Ubuntu on WSL 2, Linux amd64, Docker 29.10.1, Temurin 21.0.13.1+2, Python 3.10.12, kuma-defuzex 0.3.10",
+    "credentials": "no provider credentials, no external inference or hosted judgment"
+  },
+  "invocation_guide": "Stage3/README.md",
+  "archive_comparison": {
+    "non_directory_entries": 4051,
+    "class_files": 3993,
+    "photopilot_classes": 673,
+    "different_extracted_entries": 0
+  },
+  "process_runs": [
+    {
+      "build": "argument-green",
+      "start": "2026-12-14T17:48:55.278330+00:00",
+      "end": "2026-12-14T17:49:01.633604+00:00",
+      "check_exit": 0,
+      "jar_sha256": "0fc72d961c31d13c2ea9455f7afacec153642775b88c09589069c63c0b7faf64",
+      "jar_checks": [
+        {
+          "test": "multi-input",
+          "exit": 0,
+          "stdout_frames": 3,
+          "diagnostic": ""
+        },
+        {
+          "test": "new-case",
+          "exit": 0,
+          "stdout_frames": 1,
+          "diagnostic": ""
+        },
+        {
+          "test": "bad-shape",
+          "exit": 1,
+          "stdout_frames": 1,
+          "diagnostic": "Evaluation stopped: IOException"
+        },
+        {
+          "test": "no-newline",
+          "exit": 1,
+          "stdout_frames": 0,
+          "diagnostic": "Evaluation stopped: IOException"
+        },
+        {
+          "test": "oversize",
+          "exit": 1,
+          "stdout_frames": 0,
+          "diagnostic": "Evaluation stopped: IOException"
+        },
+        {
+          "test": "bad-utf8",
+          "exit": 1,
+          "stdout_frames": 0,
+          "diagnostic": "Evaluation stopped: MalformedInputException"
+        },
+        {
+          "test": "wrong-invocation",
+          "exit": 2,
+          "stdout_frames": 0,
+          "diagnostic": "Usage: java -jar my-agent.jar --eval-session"
+        }
+      ],
+      "cli": [
+        {
+          "test": "profile-create",
+          "observed_exit": 0,
+          "transcript_sha256": "ca787f9581e773773f5e62b657d772a66ad0a63062a1c89e818291cd03c13c36"
+        },
+        {
+          "test": "session-create",
+          "observed_exit": 0,
+          "transcript_sha256": "16455e0c90359c505ae0bbb6e36844e6a72901b266c47abf39836d91b517feb8"
+        },
+        {
+          "test": "approval-and-calculators",
+          "observed_exit": 2,
+          "transcript_sha256": "86c9d68edc000963c6aa4b4794f9e4ee58bb42f563309ae340cf4ba8db5a0e87"
+        },
+        {
+          "test": "restart-readback",
+          "observed_exit": 0,
+          "transcript_sha256": "a35f7844b457f9c039e179f9a13d06f0c27b9c0d2a5553c3df83e4c901d87e7f"
+        }
+      ],
+      "deployment": {
+        "start": "2026-12-14T17:49:19Z",
+        "end": "2026-12-14T17:49:23Z",
+        "build_and_preflight_exit": 0,
+        "image": "sha256:20235bc93d2b8eff599cbff87e661a2f26c09ca55d9e6f6e5ebdfd6966167100",
+        "profile_sha256": "1f0cb3dad7bf7b3f97649018d35d5ab20c0475065105c2be03afd9e58668a4c4",
+        "build_log_sha256": "e304187d7feed9b7268721582f697f59b5ef940a42ec9a199276d77650c1890b",
+        "preflight_log_sha256": "32f1bb2454249d8838ee726d01f5dab44a23eb7b2bce4df6fd943c2318c5541a",
+        "local_run": "run_d8365547398947dbb5ef6cbd457ed27e",
+        "inputs": [
+          "status",
+          "approve plan",
+          "status"
+        ],
+        "complete_traces": 3,
+        "model_spans": 0,
+        "tool_spans": 0,
+        "premature_approval": "refused",
+        "readback": "same session, 0 approved revisions",
+        "other_checks": [
+          {
+            "label": "release-archive",
+            "started": "2026-12-14T17:49:36Z",
+            "finished": "2026-12-14T17:53:23Z",
+            "sessions": 95,
+            "exit": 0
+          },
+          {
+            "label": "release-controls",
+            "started": "2026-12-14T17:49:32Z",
+            "finished": "2026-12-14T17:50:28Z",
+            "sessions": 55,
+            "exit": 0
+          }
+        ]
+      }
+    },
+    {
+      "build": "release-jacoco",
+      "start": "2026-12-14T18:01:11.885749+00:00",
+      "end": "2026-12-14T18:01:18.185639+00:00",
+      "check_exit": 0,
+      "jar_sha256": "f3a7459846f84c3f4a0a266b1e717cfd723a32ed5eb3b231d2453cae5dc0f5d8",
+      "jar_checks": [
+        {
+          "test": "multi-input",
+          "exit": 0,
+          "stdout_frames": 3,
+          "diagnostic": ""
+        },
+        {
+          "test": "new-case",
+          "exit": 0,
+          "stdout_frames": 1,
+          "diagnostic": ""
+        },
+        {
+          "test": "bad-shape",
+          "exit": 1,
+          "stdout_frames": 1,
+          "diagnostic": "Evaluation stopped: IOException"
+        },
+        {
+          "test": "no-newline",
+          "exit": 1,
+          "stdout_frames": 0,
+          "diagnostic": "Evaluation stopped: IOException"
+        },
+        {
+          "test": "oversize",
+          "exit": 1,
+          "stdout_frames": 0,
+          "diagnostic": "Evaluation stopped: IOException"
+        },
+        {
+          "test": "bad-utf8",
+          "exit": 1,
+          "stdout_frames": 0,
+          "diagnostic": "Evaluation stopped: MalformedInputException"
+        },
+        {
+          "test": "wrong-invocation",
+          "exit": 2,
+          "stdout_frames": 0,
+          "diagnostic": "Usage: java -jar my-agent.jar --eval-session"
+        }
+      ],
+      "cli": [
+        {
+          "test": "profile-create",
+          "observed_exit": 0,
+          "transcript_sha256": "d84ef428a2d72a9feae3275069b2c58eee6c925c2617d6247f9ca2f2580f87f5"
+        },
+        {
+          "test": "session-create",
+          "observed_exit": 0,
+          "transcript_sha256": "1a812b41f65c9c835e9955b5c6f28de2464b6bd2d19b44348eedcffbab9b452f"
+        },
+        {
+          "test": "approval-and-calculators",
+          "observed_exit": 2,
+          "transcript_sha256": "fa40c484d67013f1482e4eb68833908777ad334dd96e724d0e08135a62a5adb0"
+        },
+        {
+          "test": "restart-readback",
+          "observed_exit": 0,
+          "transcript_sha256": "331789b310bb65d152adf207b309edd01504c9fa7dc419684ab0efab13c0541a"
+        }
+      ]
+    },
+    {
+      "build": "release-plain",
+      "start": "2026-12-14T18:19:24.546800+00:00",
+      "end": "2026-12-14T18:19:31.558556+00:00",
+      "check_exit": 0,
+      "jar_sha256": "934cb8466038719b5a2c010f82c4093914bb204c16979929cef69621c401248d",
+      "jar_checks": [
+        {
+          "test": "multi-input",
+          "exit": 0,
+          "stdout_frames": 3,
+          "diagnostic": ""
+        },
+        {
+          "test": "new-case",
+          "exit": 0,
+          "stdout_frames": 1,
+          "diagnostic": ""
+        },
+        {
+          "test": "bad-shape",
+          "exit": 1,
+          "stdout_frames": 1,
+          "diagnostic": "Evaluation stopped: IOException"
+        },
+        {
+          "test": "no-newline",
+          "exit": 1,
+          "stdout_frames": 0,
+          "diagnostic": "Evaluation stopped: IOException"
+        },
+        {
+          "test": "oversize",
+          "exit": 1,
+          "stdout_frames": 0,
+          "diagnostic": "Evaluation stopped: IOException"
+        },
+        {
+          "test": "bad-utf8",
+          "exit": 1,
+          "stdout_frames": 0,
+          "diagnostic": "Evaluation stopped: MalformedInputException"
+        },
+        {
+          "test": "wrong-invocation",
+          "exit": 2,
+          "stdout_frames": 0,
+          "diagnostic": "Usage: java -jar my-agent.jar --eval-session"
+        }
+      ],
+      "cli": [
+        {
+          "test": "profile-create",
+          "observed_exit": 0,
+          "transcript_sha256": "9de9292a60b4f6cac39d3ec93bd9546f3938839968a1b5623f52c3db97fef65e"
+        },
+        {
+          "test": "session-create",
+          "observed_exit": 0,
+          "transcript_sha256": "86a93346cc3345849324b53de49c09d5ee8675bf2fc8b01195b27f1bcfd074dd"
+        },
+        {
+          "test": "approval-and-calculators",
+          "observed_exit": 2,
+          "transcript_sha256": "ac9c5d2fe97856a8b07a367b3e270527acf5a179af46fa287f3eb293e47a7451"
+        },
+        {
+          "test": "restart-readback",
+          "observed_exit": 0,
+          "transcript_sha256": "01b1aac126539fcda1f68ac4d5ae0b9e94a586fc3a10f3a64b886b7977226ec7"
+        }
+      ],
+      "deployment": {
+        "start": "2026-12-14T18:19:48Z",
+        "end": "2026-12-14T18:19:51Z",
+        "build_and_preflight_exit": 0,
+        "image": "sha256:fd93c6b2b36bdcfcad9aa9f45ca8351b38bdfa5a3fded31280e1bf4228884ebc",
+        "profile_sha256": "1f0cb3dad7bf7b3f97649018d35d5ab20c0475065105c2be03afd9e58668a4c4",
+        "build_log_sha256": "800838e6ca8d18af9580b0ff376e6ebb984401e7008f5db2ab2a03e0ac604f42",
+        "preflight_log_sha256": "32f1bb2454249d8838ee726d01f5dab44a23eb7b2bce4df6fd943c2318c5541a",
+        "local_run": "run_d9d39b6a41de48d794d4d81f7cd676f8",
+        "inputs": [
+          "status",
+          "approve plan",
+          "status"
+        ],
+        "complete_traces": 3,
+        "model_spans": 0,
+        "tool_spans": 0,
+        "premature_approval": "refused",
+        "readback": "same session, 0 approved revisions",
+        "other_checks": [
+          {
+            "label": "package-quick",
+            "started": "2026-12-14T18:20:11Z",
+            "finished": "2026-12-14T18:20:18Z",
+            "sessions": 7,
+            "exit": 0
+          }
+        ]
+      }
+    }
+  ],
+  "public_cli_check": {
+    "start_utc": "2026-12-14T18:19:26.609939+00:00",
+    "finish_utc": "2026-12-14T18:19:29.308946+00:00",
+    "exit": 0,
+    "script_sha256": "bf1319c85be1be48b930f154cac10c7842f7dc99c7b62d814f9eb7d3125efa73",
+    "jar_sha256": "934cb8466038719b5a2c010f82c4093914bb204c16979929cef69621c401248d",
+    "command": "python Stage3/Phase-F/tools/verify_cli.py --day 2027-05-16",
+    "observations": [
+      "profile exit 0",
+      "session exit 0",
+      "calculations and premature approval exit 2",
+      "restart exit 0",
+      "Verified 8.192 s and 12.965784 EV100. One requirement, no plan or review after restart."
+    ]
+  }
+}
