@@ -27,6 +27,8 @@ def raw_bundle(evidence, folder):
     for case in folder.glob("run_*-case.json"):
         report, retrieval = locate_report(folder, case.name.removesuffix("-case.json"))
         if retrieval == "SDK same-operation recovery":
+            # The post-run convenience copy was absent in the historical archive.
+            case_files = [path for path in case_files if path.name != report.name]
             case_files.append(report)
     return [raw_item(evidence, file) for file in [*case_files, *logs, *retained]]
 
@@ -117,7 +119,7 @@ def main():
     })
     local_counts = Counter(row["Verdict"] for row in attempts)
     unique_counts = Counter(row["Result"] for row in results)
-    hosted_counts = Counter(row["Judge Status"] for row in hosted if row["Lifecycle"] == "report_ready")
+    hosted_counts = Counter(row["Judge Status"] for row in hosted if row["Lifecycle"] != "Incomplete")
     model_rows = [row for row in actual if row["mode"] == "live"]
     local_steps = [pair for row in model_rows for pair in row["steps"]]
     hosted_steps = [pair for _, folder in actual_hosted for pair in read_steps(folder)]
@@ -140,7 +142,8 @@ def main():
         "hosted_duration_attempt_seconds": sum(row["Seconds"] for row in hosted),
         "hosted_attempts": len(hosted), "hosted_generated": sum(bool(row["Run ID"]) for row in hosted),
         "hosted_judge": dict(hosted_counts), "hosted_complete": sum(hosted_counts.values()),
-        "hosted_independent": dict(Counter(row["Independent Verdict"] for row in hosted if row["Lifecycle"] == "report_ready")),
+        "hosted_explicit_report_ready": sum(row["Lifecycle"] == "report_ready" for row in hosted),
+        "hosted_independent": dict(Counter(row["Independent Verdict"] for row in hosted if row["Lifecycle"] != "Incomplete")),
     }
     assert sum(unique_counts.values()) == 40 and sum(local_counts.values()) == len(attempts)
     assert stats["local_logical_started"] <= 52

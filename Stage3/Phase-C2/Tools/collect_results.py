@@ -120,7 +120,8 @@ def attempt_summary(row, judge, evidence, spec):
 def locate_report(folder, run_id):
     """Return the runner's original report or the SDK-normalized same-operation recovery."""
     direct = folder / f"{run_id}.json"
-    if run_id and direct.is_file():
+    # The later top-level recovery copy must never imply original runner success.
+    if run_id and direct.is_file() and not (folder / "judge-resume.log").is_file():
         return direct, "official runner"
     receipt = folder / "judge-resume.log"
     if run_id and receipt.is_file():
@@ -148,13 +149,18 @@ def hosted_records(evidence, reviews):
         report_path, retrieval = locate_report(folder, run_id)
         case = load(case_file).get("case", {}) if case_file else {}
         report = load(report_path) if report_path and report_path.exists() else {}
-        verified = retrieval == "SDK same-operation recovery" or "Run state: report_ready" in log
-        check = "report_ready" if verified and report.get("run_id") == run_id and run_id else "Incomplete"
+        ready = any(line.strip() == "Run state: report_ready" for line in log.splitlines())
+        check = "Incomplete"
+        if run_id and report.get("run_id") == run_id and report.get("extensions", {}).get("case_id") == case.get("case_id"):
+            if ready and int(rc) == 0 and retrieval == "official runner":
+                check = "report_ready"
+            elif retrieval == "SDK same-operation recovery":
+                check = "recovered_without_report_ready"
         received = read_steps(folder)
         human = reviews.get(slot, {})
-        if check == "report_ready":
+        if check != "Incomplete":
             assert report.get("status"), slot
-        category = "ERROR" if check != "report_ready" else human.get("verdict", "ERROR")
+        category = "ERROR" if check == "Incomplete" else human.get("verdict", "ERROR")
         error = next((line for line in reversed(log.splitlines()) if line.startswith("kuma.errors.")), "")
         runs.append({
             "Slot": slot, "Run ID": run_id, "Case ID": case.get("case_id", ""), "Title": clean(case.get("title")),
@@ -173,8 +179,8 @@ def hosted_records(evidence, reviews):
             "Failure ID": human.get("failure", ""),
             "Evidence Directory": file_ref(evidence, folder),
         })
-    assert len({row["Run ID"] for row in runs if row["Lifecycle"] == "report_ready"}) == sum(
-        row["Lifecycle"] == "report_ready" for row in runs)
+    assert len({row["Run ID"] for row in runs if row["Lifecycle"] != "Incomplete"}) == sum(
+        row["Lifecycle"] != "Incomplete" for row in runs)
     return runs
 
 

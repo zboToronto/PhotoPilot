@@ -1,6 +1,7 @@
 # Official hosted KUMA Case reviews
 
 **10 of 10 required distinct official Cases have a retrieved final report.**
+Nine original logs show `report_ready`. Case 04 has a same-operation recovery. See the [technical record](../Phase-F/cases/README.md).
 The Judge's original status is retained separately from the independent scope and behavioral assessment.
 Full generated Inputs, matching transcripts and trace references are in the local evidence directories.
 See [Official-KUMA-Results.csv](Official-KUMA-Results.csv) and [Runtime-Evidence-Index.json](Runtime-Evidence-Index.json).

@@ -15,7 +15,7 @@ Start with the [Phase C1 review](Phase-C1-Review.md). All Phase C1 artifacts are
 | [Potential-Defects.md](Potential-Defects.md) | Source-based candidates for Phase D |
 | [Phase-C2-Execution-Plan.md](Phase-C2-Execution-Plan.md) | Immutable baseline, reproducible commands, counts and completion criteria |
 | [Offline-Validation.log](Offline-Validation.log) | Observed SDK, definition, fixture and integrity validation |
-| [Official generator profile](../course-demo/requirement.md) | Supported KUMA configuration aligned with BR-01–08 |
+| [Original official generator profile](Original-Official-Profile.md) | Frozen C2 profile aligned with BR-01–08. The [current profile](../course-demo/requirement.md) also describes explicit replacement. |
 | [Local fixture and input catalog](../course-demo/self-check/phase-c1/README.md) | Inputs, numeric fixtures, seven loopback scripts and offline validator |
 
 The checked-in Python helper starts a local Gemini-shaped endpoint for the existing preflight only. The build, official runner, preflight runner and Java production code remain at the B2 snapshot. Stage 2 report files and the Stage 1 submission were preserved. The two project tracking documents link to the C1 evidence.

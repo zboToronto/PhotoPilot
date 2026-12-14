@@ -54,10 +54,14 @@ with (original / "Official-KUMA-Results.csv").open(newline="", encoding="utf-8")
             rendered = redact(str(response["output"])) if response else None
             trace = (response or {}).get("extensions", {}).get("trace_evidence", {})
             spans = trace.get("spans", [])
+            # Capture quality belongs to the submission envelope. The extension holds span details.
+            capture = response["capture_status"]["traces"]
+            assert capture["status"] in {"complete", "partial"}
+            assert trace["run_id"] == run and trace["case_id"] == case["case_id"] and trace["input_id"] == key
             excerpts.append({"ordinal": ordinal, "step_id": key, "input_excerpt": redact(step["prompt"]),
                              "app_response_excerpt": rendered[:3800] if rendered else rendered,
                              "response_truncated": bool(rendered and len(rendered) > 3800),
-                             "trace_status": trace.get("status"),
+                             "trace_status": capture["status"],
                              "observed_model_spans": sum(s["name"].startswith("chat Gemini") for s in spans),
                              "observed_executed_tool_spans": sum(s["name"].startswith("execute_tool") for s in spans)})
         items.append({"slot": row["Slot"], "case_id": row["Case ID"], "run_id": run,
@@ -70,8 +74,9 @@ with (original / "Official-KUMA-Results.csv").open(newline="", encoding="utf-8")
                       "independent_c2_verdict": row["Independent Verdict"], "steps": excerpts})
 assert len(items) == 10
 assert sum(len(row["steps"]) for row in items) == 98
+assert sum(step["trace_status"] == "complete" for row in items for step in row["steps"]) == 87
 result = {"scope": "Derived, redacted excerpts for the ten original C2 hosted pairs. Judge status is copied verbatim.",
           "limitations": "This export omits signing material, account, provider metadata and traces. It cannot be used as a signed replay artifact.",
           "production": "ba6a64ae54a1f1da2f29f4c897a33ad47f900118",
           "results": items}
-(phase / "Public-Original-KUMA-Excerpts.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+(phase / "Public-Original-KUMA-Excerpts.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")

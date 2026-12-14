@@ -4606,7 +4606,7 @@
     {
       "slot": "05",
       "run_id": "run_3f1a44c95ba44272a8fcc746cb9b357b",
-      "lifecycle": "report_ready",
+      "lifecycle": "recovered_without_report_ready",
       "judge": "issue",
       "files": [
         {

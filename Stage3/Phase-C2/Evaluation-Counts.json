@@ -57,6 +57,7 @@
     "pass": 1
   },
   "hosted_complete": 10,
+  "hosted_explicit_report_ready": 9,
   "hosted_independent": {
     "FAIL": 3,
     "ERROR": 7
