@@ -31,6 +31,24 @@ class RequirementWorkflowTest {
     }
     PhotographySession session() { return ok(app.facade().sessions().create("Airshow", LocalDate.of(2026, 11, 14))); }
     Path store() { return app.storageScope().sessionsDirectory().resolve("sessions.json"); }
+    @Test void aProviderFailureInvalidatesOnlyDraftConfirmationAndLeavesTheStoredVersionIntact() throws Exception {
+        var session = session();
+        gemini.reply(AIRSHOW);
+        var saved = ok(app.facade().planning().confirm(session.id(), ok(app.facade().parse(session.id(), AIRSHOW_REQUEST))));
+        var draft = saved.asDraft();
+        byte[] before = Files.readAllBytes(store());
+        gemini.status(503, "");
+        fails(app.facade().planning().clarify(session.id(), draft, "Change duration to 45 minutes."), "ai.error.serviceUnavailable");
+        assertEquals(saved.duration(), draft.duration());
+        fails(app.facade().planning().confirm(session.id(), draft), "requirement.error.clarificationPending");
+        assertArrayEquals(before, Files.readAllBytes(store()));
+        assertTrue(saved.reviewFields().isEmpty());
+        gemini.reply(output("{\"durationMinutes\":45}"));
+        var repaired = ok(app.facade().planning().clarify(session.id(), draft, "Change duration to 45 minutes."));
+        assertEquals(Optional.of(Duration.ofMinutes(45)), ok(app.facade().planning().confirm(session.id(), repaired)).duration());
+        assertEquals(saved.subject(), repaired.subject());
+    }
+
     static String output(String fields) {
         var base = new LinkedHashMap<String, String>();
         for (String key : List.of("subject", "date", "startTime", "timeWindow", "location", "durationMinutes", "cameraCount",

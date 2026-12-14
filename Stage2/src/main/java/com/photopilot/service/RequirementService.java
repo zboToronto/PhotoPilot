@@ -130,8 +130,14 @@ public class RequirementService {
         var prompt = new AgentContext(UUID.randomUUID(), messages, evidence(draft), List.of(), Optional.empty())
             .withResponseSchema(RequirementExtraction.SCHEMA);
         var extracted = agent.run(TASK + "\n" + CLARIFY, prompt, RequirementExtraction.class);
-        if (extracted.isSuccess()) com.photopilot.progress.Progress.validating("requirement.draft");
-        if (!extracted.isSuccess()) return Result.failure(extracted);
+        if (!extracted.isSuccess()) {
+            if (draft.confirmed()) return Result.failure(extracted);
+            draft.markClarificationPending();
+            var failures = new ArrayList<>(extracted.messages());
+            failures.add(LocalizedMessage.of("requirement.clarificationFailed"));
+            return Result.failures(failures);
+        }
+        com.photopilot.progress.Progress.validating("requirement.draft");
         var change = extracted.value().orElseThrow();
         // A clock-time-only answer inherits the reviewed date so that conversion can construct a timestamp.
         var parsed = toDraft(combined, change, change.date() == null ? draft.date() : Optional.empty());

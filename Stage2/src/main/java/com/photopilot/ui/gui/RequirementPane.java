@@ -168,7 +168,10 @@ final class RequirementPane extends VBox implements SessionScoped {
         PhotographySession target = draftSession; String text = answers.getText();
         message(() -> localization.text("requirement.clarifying"));
         run(OperationKind.REQUIREMENT_CLARIFY, () -> app.planning().clarify(target.id(), current, text), updated -> { answers.clear(); open(target, updated, "requirement.parsed"); },
-            failure -> message(() -> localization.text("requirement.aiFailed", String.join("; ", failure.errors(localization)))));
+            failure -> {
+                if (failure.hasError("requirement.clarificationFailed")) open(target, current, "requirement.clarificationFailed");
+                message(() -> String.join(" ", failure.errors(localization)));
+            });
     }
     private void confirm() {
         var current = current(); if (current == null) return;
@@ -257,8 +260,9 @@ final class RequirementPane extends VBox implements SessionScoped {
             hide(unspecified); return;
         }
         var requirement = applied.value().orElseThrow(); var problems = requirement.problems();
-        texts.bind(validation.textProperty(), () -> problems.isEmpty() ? localization.text("requirement.valid")
-            : localization.text("requirement.problems", String.join(" ", problems.stream().map(p -> p.message().render(localization)).toList())));
+        texts.bind(validation.textProperty(), () -> requirement.clarificationProblem().map(issue -> issue.render(localization))
+            .orElseGet(() -> problems.isEmpty() ? localization.text("requirement.valid")
+                : localization.text("requirement.problems", String.join(" ", problems.stream().map(p -> p.message().render(localization)).toList()))));
         var missing = requirement.unspecifiedFields();
         texts.bind(unspecified.textProperty(), () -> localization.text("requirement.unspecifiedList", names(missing)));
         if (missing.isEmpty()) hide(unspecified); else show(unspecified);

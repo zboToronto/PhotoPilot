@@ -91,11 +91,16 @@ final class PhotoPilotEvalSession {
             return "The session changed after this draft. Start a new brief.";
         }
         var result = clarification ? app.planning().clarify(sessionId, brief.draft(), text) : app.parse(sessionId, text);
-        if (!result.isSuccess()) return refused(result);
+        if (!result.isSuccess()) {
+            if (brief == null || text.isBlank()) return refused(result);
+            if (!clarification) brief.draft().markClarificationPending();
+            return refused(result) + "\n" + describeBrief("Retained draft (unsaved).", brief.draft());
+        }
         clearPlan();
         needs = null;
         brief = new Pending<>(expected, result.value().orElseThrow());
-        return describeBrief("Requirement draft awaiting confirmation.", brief.draft());
+        return describeBrief(brief.draft().clarificationProblem().isPresent()
+            ? "Requirement draft needs review." : "Requirement draft awaiting confirmation.", brief.draft());
     }
 
     private String confirmBrief() {
@@ -111,6 +116,7 @@ final class PhotoPilotEvalSession {
     private String describeBrief(String heading, ShootRequirement requirement) {
         List<String> lines = new ArrayList<>(RequirementForm.describe(requirement, language));
         if (!requirement.confirmed()) {
+            requirement.clarificationProblem().ifPresent(issue -> lines.add("Confirmation blocked. " + issue.render(language)));
             requirement.clarificationQuestions().forEach(question -> lines.add("Clarification: " + question));
             if (!requirement.reviewFields().isEmpty()) {
                 lines.add("Fields to review: " + String.join(", ", new java.util.TreeSet<>(requirement.reviewFields())));
@@ -215,6 +221,7 @@ final class PhotoPilotEvalSession {
         lines.add("Approved plan revisions: " + session.plans().size() + ".");
         lines.add("Pending draft: " + (brief != null ? "requirement" : needs != null ? "gear needs" : plan != null ? "plan" : "none") + ".");
         session.requirements().ifPresent(requirement -> lines.addAll(RequirementForm.describe(requirement, language)));
+        if (brief != null) lines.add(describeBrief("Current draft (unsaved).", brief.draft()));
         return String.join("\n", lines);
     }
 

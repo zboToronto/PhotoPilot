@@ -108,10 +108,7 @@ final class RequirementCommands {
         String answers = line.strip().split("\\s+").length < 3 ? "" : remainder(line, 2);
         output.println(localization.text("requirement.clarifying"));
         var updated = CliProgress.run(OperationKind.REQUIREMENT_CLARIFY, () -> app.planning().clarify(state.session.id(), state.draft, answers));
-        if (!updated.isSuccess()) {
-            output.println(localization.text("requirement.aiFailed", String.join("; ", updated.errors(localization))));
-            return 2;
-        }
+        if (!report(updated)) return 2;
         state.draft = updated.value().orElseThrow(); output.println(localization.text("requirement.parsed")); showDraft(); return 0;
     }
     private int confirm() {
@@ -146,8 +143,9 @@ final class RequirementCommands {
                 output.println(localization.text("requirement.cli.question", i + 1, draft.clarificationQuestions().get(i)));
         }
         var problems = draft.problems();
-        output.println(problems.isEmpty() ? localization.text("requirement.valid") : localization.text("requirement.problems",
-            String.join(" ", problems.stream().map(problem -> problem.message().render(localization)).toList())));
+        output.println(draft.clarificationProblem().map(issue -> issue.render(localization)).orElseGet(() ->
+            problems.isEmpty() ? localization.text("requirement.valid") : localization.text("requirement.problems",
+                String.join(" ", problems.stream().map(problem -> problem.message().render(localization)).toList()))));
         if (state.session.requirements().isPresent()) output.println(localization.text("requirement.cli.replaces"));
         output.println(localization.text("requirement.cli.next"));
     }

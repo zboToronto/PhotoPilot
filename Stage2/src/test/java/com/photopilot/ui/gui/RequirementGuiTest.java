@@ -89,6 +89,34 @@ class RequirementGuiTest {
         } finally { action(() -> { if (stage != null) stage.close(); }); restartedExecutor.shutdownNow(); restartedExecutor.awaitTermination(10, TimeUnit.SECONDS); }
     }
 
+    @Test void failedClarificationRetainsVisibleAnswersAndRequiresAReviewedCorrection() throws Exception {
+        var executor = Executors.newSingleThreadExecutor();
+        try (var gemini = new FakeGemini(); var app = new ApplicationBootstrap(gemini.environment(root))) {
+            var id = app.facade().sessions().create("Airshow", LocalDate.of(2027, 5, 16)).value().orElseThrow().id();
+            launch(app, executor);
+            gemini.reply(FakeGemini.AIRSHOW).status(503, "");
+            action(() -> ((TextArea) pane.lookup("#requirement-request")).setText(FakeGemini.AIRSHOW_REQUEST));
+            click("requirement-analyze"); ready();
+            field("cameraCount", "1");
+            action(() -> ((TextArea) pane.lookup("#requirement-answers")).setText("45 minutes"));
+            click("requirement-clarify"); ready();
+            assertTrue(fx(() -> pane.feedbackText().contains("Previous draft retained")));
+            assertEquals("45 minutes", fx(() -> ((TextArea) pane.lookup("#requirement-answers")).getText()));
+            assertEquals("1", field("cameraCount"));
+            click("requirement-confirm"); ready();
+            assertTrue(app.facade().sessions().open(id).value().orElseThrow().requirements().isEmpty());
+            field("duration", "45m");
+            click("requirement-confirm"); ready();
+            var saved = app.facade().planning().requirement(id).value().orElseThrow();
+            assertEquals(java.time.Duration.ofMinutes(45), saved.duration().orElseThrow());
+            assertEquals(Optional.of(1), saved.cameraCount());
+        } finally {
+            action(() -> { if (stage != null) stage.close(); });
+            executor.shutdownNow();
+            executor.awaitTermination(10, TimeUnit.SECONDS);
+        }
+    }
+
     @Test void aiFailureKeepsTheRequestAndManualEntryConfirms() throws Exception {
         var executor = Executors.newSingleThreadExecutor();
         try (var gemini = new FakeGemini(); var app = new ApplicationBootstrap(gemini.environment(root))) {

@@ -43,6 +43,66 @@ class PhotoPilotEvalProtocolTest {
         }
     }
 
+    private static Map<String, String> offline(FakeGemini gemini) {
+        return Map.of("LLM_API_KEY", FakeGemini.KEY, "GEMINI_ENDPOINT", gemini.endpoint(),
+            "GEMINI_MODEL", "test-model", "PHOTOPILOT_EVAL_ALLOW_LOOPBACK", "1", "GEMINI_TIMEOUT_SECONDS", "5");
+    }
+
+    @Test void failedClarificationsKeepThePreviousDraftVisibleAndBlockedUntilARealUpdate() throws Exception {
+        for (String failure : List.of("503", "malformed", "timeout")) {
+            try (var gemini = new FakeGemini()) {
+                gemini.reply("""
+                    {"subject":"Shorebirds","lensChangesAllowed":false,"durationMinutes":30}
+                    """);
+                switch (failure) {
+                    case "503" -> gemini.status(503, "");
+                    case "malformed" -> gemini.reply("{bad");
+                    case "timeout" -> gemini.replyWith(body -> {
+                        try { Thread.sleep(5500); } catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); }
+                        return "{}";
+                    });
+                }
+                gemini.reply("{\"durationMinutes\":45}");
+                var replies = evaluate(offline(gemini), "Brief: Shorebirds, no lens changes, 30 minutes.",
+                    "Clarify: Use 45 minutes.", "status", "confirm brief", "status",
+                    "Clarify: Use 45 minutes.", "confirm brief", "status");
+                var error = answer(replies, 1);
+                assertTrue(error.contains(switch (failure) {
+                    case "503" -> "HTTP 503";
+                    case "timeout" -> "timed out";
+                    default -> "expected requirement format";
+                }), error);
+                assertAll(failure,
+                    () -> assertTrue(error.contains("Previous draft retained"), error),
+                    () -> assertTrue(answer(replies, 2).contains("Confirmation blocked")),
+                    () -> assertTrue(answer(replies, 2).lines().anyMatch("Expected duration: 30m"::equals)),
+                    () -> assertFalse(answer(replies, 3).contains("Confirmed requirement saved.")),
+                    () -> assertTrue(answer(replies, 4).contains("Confirmed requirement: no.")),
+                    () -> assertTrue(answer(replies, 6).contains("Confirmed requirement saved.")),
+                    () -> assertTrue(answer(replies, 7).lines().anyMatch("Expected duration: 45m"::equals)),
+                    () -> assertTrue(answer(replies, 7).lines().anyMatch("Lens changes: Avoid lens changes"::equals)),
+                    () -> assertEquals(3, gemini.requests.size()));
+            }
+        }
+    }
+
+    @Test void unchangedOrConflictingClarificationsNeverReplaceAnAlreadyConfirmedBrief() throws Exception {
+        for (String reply : List.of("{\"subject\":\"Portrait\",\"cameraCount\":1}",
+                "{\"flaggedFields\":[\"cameraCount\"],\"clarificationQuestions\":[\"One or two?\"]}")) {
+            try (var gemini = new FakeGemini()) {
+                gemini.reply("{\"subject\":\"Birds\"}").reply("{\"subject\":\"Portrait\",\"cameraCount\":1}").reply(reply);
+                var replies = evaluate(offline(gemini), "Brief: Birds", "confirm brief", "Brief: Portrait with one camera",
+                    "Clarify: Use two cameras.", "confirm brief", "status", "reject draft", "status");
+                assertFalse(answer(replies, 4).contains("Confirmed requirement saved."));
+                assertTrue(answer(replies, 5).contains("Confirmation blocked"));
+                assertTrue(answer(replies, 5).contains("Pending draft: requirement."));
+                assertTrue(answer(replies, 7).contains("Birds"));
+                assertFalse(answer(replies, 7).contains("Portrait"));
+                assertTrue(answer(replies, 7).contains("Pending draft: none."));
+            }
+        }
+    }
+
     @Test void compoundCommandsAndQuotedGearCannotSeedAnInitialBriefAfterProviderFailure() throws Exception {
         try (var gemini = new FakeGemini()) {
             gemini.status(503, "");

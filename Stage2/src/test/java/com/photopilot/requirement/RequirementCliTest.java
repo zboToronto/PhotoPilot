@@ -46,6 +46,34 @@ class RequirementCliTest {
         }
     }
 
+    @Test void failedClarificationNeedsRetryOrManualCorrectionBeforeSavingAndReopening() throws Exception {
+        UUID id;
+        try (var gemini = new FakeGemini(); var app = new ApplicationBootstrap(gemini.environment(root))) {
+            var bytes = new ByteArrayOutputStream();
+            var cli = new PhotoPilotCLI(app.facade(), new ImagePrivacyBoundary(), new Scanner(""),
+                new PrintStream(bytes, true, StandardCharsets.UTF_8), app.localization());
+            id = app.facade().sessions().create("Airshow", LocalDate.of(2027, 5, 16)).value().orElseThrow().id();
+            gemini.reply(AIRSHOW).status(503, "");
+            assertEquals(0, cli.execute("requirement parse " + id + " " + AIRSHOW_REQUEST));
+            Path file = app.storageScope().sessionsDirectory().resolve("sessions.json");
+            byte[] before = Files.readAllBytes(file);
+            assertEquals(2, cli.execute("requirement clarify It is now a 45 minute shoot"));
+            assertTrue(text(bytes).contains("Previous draft retained"));
+            assertEquals(0, cli.execute("requirement draft"));
+            assertTrue(text(bytes).contains("Expected duration: 3h"));
+            assertEquals(0, cli.execute("requirement set duration=180m"));
+            assertEquals(2, cli.execute("requirement confirm"));
+            assertArrayEquals(before, Files.readAllBytes(file));
+            assertEquals(0, cli.execute("requirement set duration=45m"));
+            assertEquals(0, cli.execute("requirement confirm"));
+        }
+        try (var gemini = new FakeGemini(); var restarted = new ApplicationBootstrap(gemini.environment(root))) {
+            var saved = restarted.facade().planning().requirement(id).value().orElseThrow();
+            assertEquals(java.time.Duration.ofMinutes(45), saved.duration().orElseThrow());
+            assertEquals(Optional.of(2), saved.cameraCount());
+        }
+    }
+
     @Test void cliCancelAndAiFailureKeepStoredDataAndOfferManualEntry() throws Exception {
         try (var gemini = new FakeGemini(); var app = new ApplicationBootstrap(gemini.environment(root))) {
             var bytes = new ByteArrayOutputStream();

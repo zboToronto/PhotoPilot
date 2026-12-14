@@ -127,10 +127,27 @@ public class ShootRequirement {
         return found.isEmpty() ? Result.success(this) : Result.failures(found.stream().map(Problem::message).toList());
     }
 
+    /** A failed extraction returns no replacement. Guard the retained draft, never a stored requirement. */
+    public void markClarificationPending() {
+        if (confirmed) return;
+        var fields = new HashSet<>(reviewFields());
+        fields.add(CLARIFICATION_PENDING);
+        reviewFields = Set.copyOf(fields);
+        manuallyEditedFields = Set.of();
+    }
+
+    public Optional<LocalizedMessage> clarificationProblem() {
+        if (reviewFields().contains(CLARIFICATION_PENDING))
+            return Optional.of(LocalizedMessage.of("requirement.error.clarificationPending"));
+        if (!clarificationConflicts().isEmpty())
+            return Optional.of(LocalizedMessage.of("requirement.error.clarificationConflict"));
+        return Optional.empty();
+    }
+
     /** Validated, explicitly confirmed copy. Clarification state belongs to the draft and is cleared. */
     public Result<ShootRequirement> confirm() {
-        if (reviewFields().contains(CLARIFICATION_PENDING)) return Result.failureKey("requirement.error.clarificationPending");
-        if (!clarificationConflicts().isEmpty()) return Result.failureKey("requirement.error.clarificationConflict");
+        var pending = clarificationProblem();
+        if (pending.isPresent()) return Result.failure(pending.get());
         var valid = validate();
         if (!valid.isSuccess()) return valid;
         return Result.success(new ShootRequirement(originalText, subject, goals, time, date, timeWindow, location, duration,
