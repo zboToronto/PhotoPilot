@@ -159,6 +159,7 @@ public final class ImportFixtures {
         public final List<String> requests = new CopyOnWriteArrayList<>();
         public final List<String> agents = new CopyOnWriteArrayList<>();
         public volatile int wikiStatus = 200, lensfunStatus = 200;
+        public final java.util.concurrent.atomic.AtomicInteger nextWikiStatus = new java.util.concurrent.atomic.AtomicInteger();
 
         public FakeCatalog() throws Exception {
             server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -166,7 +167,9 @@ public final class ImportFixtures {
                 requests.add(exchange.getRequestURI().toString()); agents.add(String.valueOf(exchange.getRequestHeaders().getFirst("User-Agent")));
                 var query = query(exchange.getRequestURI().getRawQuery());
                 String body;
-                if (wikiStatus != 200) body = "{}";
+                int once = nextWikiStatus.getAndSet(0);
+                int status = once == 0 ? wikiStatus : once;
+                if (status != 200) body = "{}";
                 else if ("query".equals(query.get("action"))) {
                     var hits = new JsonArray();
                     for (String title : searches.getOrDefault(query.get("srsearch"), List.of())) { var hit = new JsonObject(); hit.addProperty("title", title); hits.add(hit); }
@@ -179,7 +182,7 @@ public final class ImportFixtures {
                     else { var parse = new JsonObject(); parse.addProperty("title", query.get("page")); parse.addProperty("revid", 123456); parse.addProperty("wikitext", text); root.add("parse", parse); }
                     body = root.toString();
                 }
-                send(exchange, wikiStatus, body);
+                send(exchange, status, body);
             });
             server.createContext("/db/", exchange -> {
                 requests.add(exchange.getRequestURI().toString()); agents.add(String.valueOf(exchange.getRequestHeaders().getFirst("User-Agent")));

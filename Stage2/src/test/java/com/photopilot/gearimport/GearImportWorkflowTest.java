@@ -260,6 +260,28 @@ class GearImportWorkflowTest {
         assertEquals(3, stored().size());
     }
 
+    @Test void duplicateIncreaseAtTheIntegerLimitCannotOverflowOrReuseAnImportedDraft() throws Exception {
+        var item = com.photopilot.application.EquipmentForm.parse(EquipmentType.CAMERA, UUID.randomUUID(),
+            Map.of("brand", "Sony", "model", "α7 IV", "mount", "Sony E", "quantity", "2147483646"), null)
+            .value().orElseThrow();
+        assertTrue(service.add(item, false).isSuccess());
+        var draft = recognize(ImportFixtures.CAMERA);
+        var chosen = new GearImportDraft.Decision(false, false, Optional.of(item));
+        var maximum = service.confirm(draft, chosen).value().orElseThrow();
+        assertEquals(Integer.MAX_VALUE, maximum.quantity());
+        byte[] before = Files.readAllBytes(inventoryFile);
+        assertTrue(service.confirm(draft, chosen).hasError("import.error.alreadyImported"));
+        var next = recognize(ImportFixtures.CAMERA);
+        var overflow = service.confirm(next, new GearImportDraft.Decision(false, false, Optional.of(maximum)));
+        assertTrue(overflow.hasError("error.gear.quantity"), overflow.errors()::toString);
+        assertFalse(next.confirmed());
+        assertArrayEquals(before, Files.readAllBytes(inventoryFile));
+        assertEquals(1, stored().size());
+        assertEquals(Integer.MAX_VALUE, stored().getFirst().quantity());
+        assertTrue(service.confirm(next, new GearImportDraft.Decision(false, true, Optional.empty())).isSuccess());
+        assertEquals(2, stored().size());
+    }
+
     @Test void persistenceFailureAndCatalogueOutageAreReportedWithoutFalseSuccess() throws Exception {
         provider.failure = Result.failureKey("import.error.catalogNetwork", "Wikipedia");
         var draft = recognize(ImportFixtures.CAMERA);

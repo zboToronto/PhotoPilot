@@ -71,6 +71,73 @@ class EquipmentCatalogAdapterTest {
         assertEquals("67", variable.get("filterDiameterMm"));
     }
 
+    @Test void modelLookupDistinguishesEmptyInvalidUnavailableAndARealEquipmentRecord() {
+        assertTrue(adapter.lookup(null).hasError("import.error.identityRequired"));
+        assertTrue(adapter.lookup(" \t").hasError("import.error.identityRequired"));
+        assertTrue(catalog.requests.isEmpty());
+        assertTrue(adapter.lookup("unknown").value().orElseThrow().isEmpty());
+        var camera = adapter.lookup("Sony α7 IV").value().orElseThrow();
+        assertEquals(1, camera.size());
+        assertEquals(EquipmentType.CAMERA, camera.getFirst().type());
+        assertEquals("Sony α7 IV", camera.getFirst().model());
+        assertEquals("35.9", camera.getFirst().specifications().get("sensorWidthMm"));
+        assertTrue(camera.getFirst().validate().isSuccess());
+        var lens = adapter.lookup("Sony FE 24-70mm F2.8 GM").value().orElseThrow();
+        assertEquals(1, lens.size());
+        assertEquals(EquipmentType.LENS, lens.getFirst().type());
+        assertEquals("Sony FE 24-70mm F2.8 GM", lens.getFirst().model());
+        catalog.nextWikiStatus.set(503);
+        assertTrue(adapter.lookup("Sony α7 IV").hasError("import.error.catalogHttp"),
+            "an empty lens search cannot erase an unavailable camera search");
+        catalog.nextWikiStatus.set(503);
+        var partial = adapter.lookup("Sony FE 24-70mm F2.8 GM");
+        assertEquals(1, partial.value().orElseThrow().size());
+        assertEquals(List.of("Wikipedia"), partial.warnings());
+    }
+
+    @Test void malformedLensfunResponseIsNotCachedAsAValidCatalogue() {
+        catalog.files.put("mil-sony.xml", "<lensdatabase><camera>");
+        var first = adapter.search(EquipmentType.CAMERA, "Sony", "α7 IV", "");
+        assertEquals(List.of("Lensfun"), first.warnings());
+        assertEquals(List.of("Wikipedia"), first.value().orElseThrow().stream().map(SpecificationEvidence::source).toList());
+        catalog.files.put("mil-sony.xml", "<html>Temporarily down</html>");
+        assertEquals(List.of("Lensfun"), adapter.search(EquipmentType.CAMERA, "Sony", "α7 IV", "").warnings());
+        catalog.standard();
+        var second = adapter.search(EquipmentType.CAMERA, "Sony", "α7 IV", "");
+        assertTrue(second.warnings().isEmpty(), "a corrected response must be retried on the next user request");
+        assertEquals("Sony E", from(second.value().orElseThrow(), "Lensfun").values().get("mount"));
+        assertEquals(3, catalog.requests.stream().filter(x -> x.endsWith("/mil-sony.xml")).count());
+    }
+
+    @Test void cachedCatalogueKeepsItsRetrievalTimeUntilTheExactExpiryBoundary() {
+        var now = new java.util.concurrent.atomic.AtomicReference<>(Instant.parse("2026-11-03T15:00:00Z"));
+        Clock moving = new Clock() {
+            public java.time.ZoneId getZone() { return ZoneOffset.UTC; }
+            public Clock withZone(java.time.ZoneId zone) { return Clock.fixed(now.get(), zone); }
+            public Instant instant() { return now.get(); }
+        };
+        var source = new EquipmentCatalogAdapter(URI.create(catalog.wiki()), URI.create(catalog.lensfun()),
+            http, Duration.ofSeconds(5), moving);
+        var fetched = now.get();
+        for (long seconds : List.of(0L, 86_399L, 86_400L)) {
+            now.set(fetched.plusSeconds(seconds));
+            var records = source.search(EquipmentType.CAMERA, "Sony", "α7 IV", "").value().orElseThrow();
+            assertEquals(now.get(), from(records, "Wikipedia").retrievedAt());
+            assertEquals(seconds < 86_400 ? fetched : now.get(), from(records, "Lensfun").retrievedAt());
+            assertEquals(seconds < 86_400 ? 1 : 2, catalog.requests.stream().filter(x -> x.endsWith("/mil-sony.xml")).count());
+        }
+    }
+
+    @Test void onlyTheFirstFourDistinctWikiPagesCanSupplyEvidence() {
+        String model = "Sony α7 IV";
+        catalog.searches.put(model, List.of("one", "two", "three", "four", model));
+        assertTrue(adapter.search(EquipmentType.CAMERA, "", model, "").value().orElseThrow().isEmpty());
+        assertEquals(4, catalog.requests.stream().filter(x -> x.contains("action=parse")).count());
+        catalog.searches.put(model, List.of("one", "one", "two", "three", model));
+        assertEquals("Sony α7 IV", from(adapter.search(EquipmentType.CAMERA, "", model, "")
+            .value().orElseThrow(), "Wikipedia").model());
+    }
+
     @Test void unknownProductsAndPartialOutagesStayExplicit() {
         var none = adapter.search(EquipmentType.CAMERA, "Sony", "α99 XII", "");
         assertTrue(none.isSuccess());

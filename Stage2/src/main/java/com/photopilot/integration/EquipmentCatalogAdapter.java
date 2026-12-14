@@ -78,11 +78,14 @@ public class EquipmentCatalogAdapter implements EquipmentSpecificationProvider {
     public Result<List<Equipment>> lookup(String model) {
         if (model == null || model.isBlank()) return Result.failureKey("import.error.identityRequired");
         var items = new ArrayList<Equipment>();
-        Result<List<SpecificationEvidence>> last = Result.success(List.of());
+        Result<List<SpecificationEvidence>> failure = null;
         for (EquipmentType type : List.of(EquipmentType.CAMERA, EquipmentType.LENS)) {
-            last = search(type, "", model, "");
-            if (!last.isSuccess()) continue;
-            for (var record : last.value().orElseThrow()) {
+            var found = search(type, "", model, "");
+            if (!found.isSuccess()) {
+                if (failure == null) failure = found;
+                continue;
+            }
+            for (var record : found.value().orElseThrow()) {
                 var specs = new LinkedHashMap<>(record.values()); String weight = specs.remove("weightGrams");
                 var sources = new LinkedHashMap<String, String>(); specs.keySet().forEach(key -> sources.put(key, record.url().toString()));
                 new EquipmentData(type.name(), UUID.randomUUID().toString(), record.brand(), record.model(), 1,
@@ -90,7 +93,9 @@ public class EquipmentCatalogAdapter implements EquipmentSpecificationProvider {
                     .toEquipment().value().ifPresent(items::add);
             }
         }
-        return items.isEmpty() && !last.isSuccess() ? Result.failure(last) : Result.success(items);
+        if (failure == null) return Result.success(items);
+        // A model-only lookup has no maker slug and therefore uses Wikipedia for both types.
+        return items.isEmpty() ? Result.failure(failure) : new Result<>(Optional.of(List.copyOf(items)), List.of(), List.of(WIKIPEDIA));
     }
 
     @Override
@@ -331,10 +336,12 @@ public class EquipmentCatalogAdapter implements EquipmentSpecificationProvider {
         for (String file : files) {
             var fetched = lensfunFile(file + ".xml");
             if (!fetched.isSuccess()) return Result.failure(fetched);
-            var body = fetched.value().orElseThrow();
-            if (body.isEmpty()) continue;
-            var document = xml(body.get());
-            if (document == null) return Result.failureKey("import.error.catalogResponse", LENSFUN);
+            var entry = fetched.value().orElseThrow();
+            if (entry.body().isEmpty()) continue;
+            var document = xml(entry.body().get());
+            if (document == null || !"lensdatabase".equals(document.getDocumentElement().getTagName()))
+                return Result.failureKey("import.error.catalogResponse", LENSFUN);
+            lensfunFiles.put(file + ".xml", entry);
             var nodes = document.getElementsByTagName(type == EquipmentType.CAMERA ? "camera" : "lens");
             for (int i = 0; i < nodes.getLength(); i++) {
                 var element = (Element) nodes.item(i);
@@ -350,18 +357,21 @@ public class EquipmentCatalogAdapter implements EquipmentSpecificationProvider {
                 if (mounts.size() == 1) values.put("mount", mounts.getFirst());
                 String english = englishModel(element);
                 return Result.success(Optional.of(new SpecificationEvidence(LENSFUN, lensfun.resolve(file + ".xml"), type, maker,
-                    english.isEmpty() ? names.getFirst() : english, values, clock.instant())));
+                    english.isEmpty() ? names.getFirst() : english, values, entry.fetched())));
             }
         }
         return Result.success(Optional.empty());
     }
 
-    private Result<Optional<String>> lensfunFile(String file) {
+    private Result<Cached> lensfunFile(String file) {
         var cached = lensfunFiles.get(file);
-        if (cached != null && cached.fetched().plus(CACHE).isAfter(clock.instant())) return Result.success(cached.body());
+        if (cached != null && cached.fetched().plus(CACHE).isAfter(clock.instant())) return Result.success(cached);
         var fetched = fetch(lensfun.resolve(file), LENSFUN);
-        if (fetched.isSuccess()) lensfunFiles.put(file, new Cached(clock.instant(), fetched.value().orElseThrow()));
-        return fetched;
+        if (!fetched.isSuccess()) return Result.failure(fetched);
+        var entry = new Cached(clock.instant(), fetched.value().orElseThrow());
+        // A 404 is cacheable. A response body must first parse as a catalogue.
+        if (entry.body().isEmpty()) lensfunFiles.put(file, entry);
+        return Result.success(entry);
     }
 
     private static org.w3c.dom.Document xml(String body) {

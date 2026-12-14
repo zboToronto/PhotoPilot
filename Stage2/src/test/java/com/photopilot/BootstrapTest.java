@@ -62,35 +62,38 @@ class BootstrapTest {
         }
     }
 
-    @Test void facadeAndAdaptersNeverPretendFeaturesAreImplemented() throws Exception {
+    @Test void facadeCreatesADraftAndRejectsMissingPlanningReviewAndCalculationInputs() throws Exception {
         try (ApplicationBootstrap bootstrap = new ApplicationBootstrap(Map.of("PHOTOPILOT_DATA_DIR", temporary.toString(), "PHOTOPILOT_CONFIG_DIR", temporary.resolve("config").toString()))) {
             PhotoPilotFacade facade = bootstrap.facade();
             Result<PhotographySession> created = facade.createSession("bootstrap test fixture", LocalDate.of(2026, 1, 1));
             assertTrue(created.isSuccess(), created.errors().toString());
             assertEquals("DRAFT", created.value().orElseThrow().status());
-            assertFalse(facade.generatePlan(UUID.randomUUID()).isSuccess());
+            assertTrue(facade.generatePlan(UUID.randomUUID()).hasError("error.session.missing"));
             assertFalse(facade.analyze(UUID.randomUUID(), java.util.List.of()).isSuccess(), "F11 needs files and a completed session");
             assertFalse(facade.review(created.value().orElseThrow().id()).isSuccess(), "F11 review needs statistics, a plan and a completed session");
-            assertFalse(facade.calculate(null).isSuccess());
+            assertTrue(facade.calculate(null).hasError("error.calc.required"));
             LLMClient model = (LLMClient) field(field(facade.planning(), "agent"), "model");
             assertFalse(model.complete(null).isSuccess());
-            assertTrue(facade.sessions().search("anything").isSuccess());
+            assertTrue(facade.sessions().search("anything").value().orElseThrow().isEmpty());
+            var reopened = facade.sessions().open(created.value().orElseThrow().id()).value().orElseThrow();
+            assertTrue(reopened.requirements().isEmpty() && reopened.reviews().isEmpty() && reopened.plans().isEmpty());
         }
     }
 
-    @Test void cliHandlesHelpStatusEveryUnavailableFeatureUnknownInputAndExit() {
+    @Test void commandLoopRetainsFailureStatusAndStopsBeforeAnyPostExitWrite() {
         try (ApplicationBootstrap bootstrap = new ApplicationBootstrap(Map.of("PHOTOPILOT_DATA_DIR", temporary.toString(), "PHOTOPILOT_CONFIG_DIR", temporary.resolve("config").toString()))) {
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();
             PhotoPilotCLI cli = new PhotoPilotCLI(bootstrap.facade(), new ImagePrivacyBoundary(),
-                new Scanner("help\nstatus\nf01\nunknown\nexit\nf02\n"), new PrintStream(bytes, true, StandardCharsets.UTF_8));
+                new Scanner("help\nstatus\nf01\nunknown\nexit\nsession create title=Unexpected date=2027-05-16\n"),
+                new PrintStream(bytes, true, StandardCharsets.UTF_8));
             cli.run(new String[0]);
             String output = bytes.toString(StandardCharsets.UTF_8);
-            for (int i = 1; i <= 11; i++) assertTrue(output.contains("F%02d ".formatted(i)));
+            assertEquals(2, cli.exitCode(), "a later exit cannot mask a failed command");
+            assertTrue(output.contains("F01 runs session list"));
             assertTrue(output.contains("0 session(s)"));
             assertTrue(output.contains("Unknown command"));
             assertTrue(output.endsWith("PhotoPilot closed." + System.lineSeparator()));
-            assertFalse(output.contains("Not implemented: F02"));
-            for (int i = 1; i <= 11; i++) assertEquals(0, cli.execute("F%02d".formatted(i)), "F%02d".formatted(i));
+            assertTrue(bootstrap.facade().sessions().search("").value().orElseThrow().isEmpty());
             assertEquals(11, FeatureCatalog.lines().size());
             assertEquals(1, cli.execute("exit"));
         }

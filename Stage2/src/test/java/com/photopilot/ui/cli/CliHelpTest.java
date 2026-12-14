@@ -42,7 +42,7 @@ class CliHelpTest {
             assertTrue(help.output().contains("Feature aliases run real commands of their feature:"), help.output());
             for (var alias : CliCommandCatalog.ALIASES) {
                 String line = alias.feature() + " runs " + String.join(" + ", alias.commands()) + " (" + app.localization().text("catalog." + alias.feature()) + ")";
-                assertTrue(help.output().contains(line), "missing: " + line + "\n" + help.output());
+                assertEquals(1, help.output().lines().map(String::strip).filter(line::equals).count(), line);
             }
             assertTrue(help.output().contains("F01 runs session list (Photography Session and History Management)"));
             assertTrue(help.output().contains("F06 runs needs help + capability"));
@@ -76,7 +76,9 @@ class CliHelpTest {
                 var direct = run(app, spelling);
                 var expected = new StringBuilder(); int code = 0;
                 for (String command : alias.commands()) { var r = run(app, command); expected.append(r.output()); code = Math.max(code, r.code()); }
+                assertEquals(0, code, spelling + " must run real commands successfully");
                 assertEquals(code, direct.code(), spelling);
+                assertFalse(direct.output().contains("Not implemented: " + alias.feature()));
                 assertEquals(expected.toString(), direct.output(), spelling + " runs " + alias.commands());
                 assertFalse(direct.output().contains("Unknown command") || direct.output().contains("not available yet"), spelling + ": " + direct.output());
             }

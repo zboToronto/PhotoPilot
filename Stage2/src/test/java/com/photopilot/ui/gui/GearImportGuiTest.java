@@ -107,6 +107,16 @@ class GearImportGuiTest {
                 var cli = new PhotoPilotCLI(other.facade(), new ImagePrivacyBoundary(), new Scanner(""), new PrintStream(out, true, StandardCharsets.UTF_8));
                 assertEquals(0, cli.execute("gear list"));
                 assertTrue(out.toString(StandardCharsets.UTF_8).contains("Sony α7 IV | qty 2"));
+                var saved = other.facade().inventory().list("").value().orElseThrow().items().getFirst();
+                assertEquals(2, cli.execute("gear edit " + saved.id() + " quantity=0"));
+                assertEquals(2, other.facade().inventory().list("").value().orElseThrow().items().getFirst().quantity());
+                assertEquals(0, cli.execute("gear edit " + saved.id() + " quantity=3"));
+                var edited = other.facade().inventory().list("").value().orElseThrow().items().getFirst();
+                assertEquals(saved.id(), edited.id());
+                assertEquals(3, edited.quantity());
+                assertEquals(saved.verifiedFields(), edited.verifiedFields());
+                assertEquals(saved.sources(), edited.sources());
+                assertEquals(1, gemini.requests.size());
             }
         } finally {
             action(() -> { if (stage != null) stage.close(); }); executor.shutdownNow(); assertTrue(executor.awaitTermination(10, TimeUnit.SECONDS));

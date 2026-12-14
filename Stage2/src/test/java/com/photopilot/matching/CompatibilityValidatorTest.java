@@ -58,6 +58,24 @@ class CompatibilityValidatorTest {
         assertTrue(validator.validate(loadout(Map.of(gear.a1.id(), gear.zoom.id()), gear.a1, gear.zoom, gear.cpl, gear.fz, gear.sd)).isUsable());
     }
 
+    @Test void adjacentFilterDiametersAndUnavailableQuantitiesCannotBecomeValidByChangingOrder() {
+        for (double diameter : List.of(76.99, 77.0, 77.01)) {
+            var filter = filter("Named 77 mm", diameter, 10.0);
+            var expected = diameter == 77 ? Status.COMPATIBLE : Status.INCOMPATIBLE;
+            assertEquals(expected, status(filter, gear.zoom));
+            assertEquals(expected, status(gear.zoom, filter));
+            assertEquals(Status.UNVERIFIED, status(filter, gear.vintage));
+        }
+        var inventory = gear.inventory();
+        for (int count : List.of(1, 2, 3)) {
+            var cards = GearMatchingService.withQuantity(gear.sd.snapshot(), count);
+            var items = List.of(gear.a1.snapshot(), gear.zoom.snapshot(), cards);
+            var pack = new Loadout(GearMatchingService.candidateId(items), items, Map.of(gear.a1.id(), gear.zoom.id()),
+                new CompatibilityReport(false, List.of(), List.of(), List.of()), List.of(), List.of());
+            assertEquals(count <= 2, validator.availability(pack, inventory).isEmpty(), "selected SD cards: " + count);
+        }
+    }
+
     @Test void batteryTypeMustBeListedByTheCameraAndNamesProveNothing() {
         assertEquals(Status.COMPATIBLE, status(gear.a1, gear.fz));
         assertEquals(Status.INCOMPATIBLE, status(gear.a1, gear.canonBattery));
