@@ -1,5 +1,9 @@
 # PhotoPilot feature status
 
+## Supplemental Stage 3 evidence (2026-12-15)
+
+[Case 04 · incomplete](../Stage3/Phase-F-Supplement/Case04/README.md) on `bc517c6` exercised F03 clarification and confirmation, F06 profile review, F07 partial matching and F10 planning failure. No approved revision resulted. The four-session forecast and automatic revision conditions remain unsupported. Clarification failure protection passed the offline protocol checks. The live run did not exercise that branch. No KUMA judgment was accepted.
+
 ## Current Stage 3 verification (2026-12-14)
 
 The [technical release](../Stage3/Phase-F/README.md) uses Java and JUnit revision `24f31fa`. F03 guards retained drafts after failed clarification. F06–F07 separate stored and usable gear needs and make replacement explicit. F08–F10 enforce recognized calculation requests on generation and revision and check generated daylight and EV100 claims before saving. F04–F05 preserve catalogue age and failures. The opt-in adapter validates its JSON frames, retires superseded approvals and reports pending and usable state. See [design changes](../Stage3/Phase-F/Architecture.md), [feature and test map](../Stage3/Phase-F/Traceability.md) and [defect evidence](../Stage3/Phase-F/Defects.md).

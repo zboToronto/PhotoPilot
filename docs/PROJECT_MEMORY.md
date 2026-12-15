@@ -2,6 +2,12 @@
 
 The updated Stage 2 report includes the November 24 standalone CLI audit and execution screenshots. The 45-page PDF was exported from the submitted Word copy. All 18 UML links target the published diagrams, and the Word body and embedded figures match the supplied original. [Report and submission index](../Stage2/submission/README.md)
 
+## Stage 3 supplemental Case 04 attempt (2026-12-15)
+
+[Same signed Case, separate attempt](../Stage3/Phase-F-Supplement/Case04/README.md) at `bc517c6`. The Phase D saved-Case mechanism recorded ten Inputs and five Gemini calls. Clarification succeeded, planning returned HTTP 503 and KUMA separately reported insufficient quota on Judge submission. Exit 1. The lookup for this supplemental request returned `request_not_started`. No verdict, ready line or complete alternative record. The original ten outcomes are unchanged.
+
+The [receipt and checks](../Stage3/Phase-F-Supplement/Case04/Attempt.json) include a 12/12 offline protocol recheck after an initial JavaFX file access error. `python Stage3/Phase-F-Supplement/Case04/verify_attempt.py` checks the public evidence without contacting either provider.
+
 ## Stage 3 Phase F technical verification (2026-12-14)
 
 The isolated release preserves the Stage 1 and Stage 2 submissions and excludes unrelated local F02 edits. It integrates the D and E evidence without publishing three private request filenames. The original evaluation version is `ba6a64a`, the Phase E production reference is `d4f51d7` and the current Java and JUnit version is `24f31fa`. The [feature map](../Stage3/Phase-F/Traceability.md) and [supplemental design](../Stage3/Phase-F/Architecture.md) cover the adapter and application changes. Earlier entries describe historical versions.

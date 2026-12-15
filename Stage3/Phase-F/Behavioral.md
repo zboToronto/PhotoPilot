@@ -37,6 +37,10 @@ The [C1 definitions](../Phase-C1/Behavioral-Requirements.md) and [matrix](../Pha
 
 Thirteen designated-channel passes comprise seven frozen fault scripts, two no-model checks and four exact component or product checks. The other 27 remain `NOT_EXECUTED` in their specified channels. All 26 live designs had separate scripted checks. BT-032 used two processes, so 35 adapter designs produced 36 sessions. The BT-025 retrieval interface does not exist. A nearby F02 test injects a model proposal for a Vancouver event outside the Toronto window. It checks feasibility filtering only.
 
+## Live Case 04 attempt after release · 15 December 2026
+
+In the [separate attempt](../Phase-F-Supplement/Case04/README.md), clarification succeeded and the reviewed gear profile was usable. Gemini returned HTTP 503 at step 7. A separate quota rejection prevented a Judge report. The original 503 at step 2 was exercised in the controlled replay below. The live attempt had a different failure point and provides no hosted confirmation of that guard.
+
 ## Replayed outcomes
 
 The [original records](cases/README.md) retain their original Judge findings and trace counts. The [local excerpts](Case-Retests.json) identify the new local run for each original and align by step ordinal. The same stored model text can be inadequate for a new prompt, so the comparisons establish application behavior under those replies.

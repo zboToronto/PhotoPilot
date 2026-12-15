@@ -9,6 +9,7 @@ PhotoPilot is a Java 21 photography planner for the EECS 3311 course project. Th
 | Inspect | Where to start |
 | --- | --- |
 | Original official evaluation | [Ten Case and Judge records](Stage3/Phase-F/cases/README.md) · [Original agent profile](Stage3/Phase-C1/Original-Official-Profile.md) |
+| Supplemental Case 04 attempt | [Ten live Inputs, no accepted Judge operation](Stage3/Phase-F-Supplement/Case04/README.md) · 15 Dec 2026, incomplete |
 | Current agent | [Evaluation source](Stage2/src/kuma/java/com/photopilot/evaluation) · [Profile](Stage3/course-demo/requirement.md) · [Build](Stage2/pom.xml) |
 | Tests and evidence | [Technical results](Stage3/Phase-F/README.md) · [JUnit](Stage2/src/test/java/com/photopilot) · [Protocol tests](Stage2/src/kuma/test/com/photopilot/evaluation) |
 | Design and implementation | [Cross-stage traceability](Stage3/Phase-F/Traceability.md) · [Architecture changes](Stage3/Phase-F/Architecture.md) |

@@ -2,6 +2,10 @@
 
 [Build and tests](../README.md#build-and-tests) · [Test inventory](Deterministic-Tests.csv) · [All build attempts](Test-Runs.csv) · [Failing checks and rechecks](Regression-Pairs.csv) · [Coverage](Coverage.csv) · [Failure analysis](Defects.md)
 
+## Supplemental protocol checks on 2026-12-15
+
+On release `bc517c6`, seven offline JAR checks passed and a network-disabled three-Input preflight refused premature approval without changing status. After a local dependency access failure before test execution, an isolated offline build passed all 12 `PhotoPilotEvalProtocolTest` methods. The [execution record](../Phase-F-Supplement/Case04/README.md) keeps these checks separate from the full builds below. The official verifier rejected the supplemental attempt for missing Judge JSON after the KUMA quota error.
+
 ## Results on 2026-12-14
 
 | Independent Maven build | Classes | Reported | Executed | Passed | Failures | Errors | Skipped |

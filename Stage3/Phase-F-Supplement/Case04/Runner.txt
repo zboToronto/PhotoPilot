@@ -1,0 +1,59 @@
+"""Re-evaluate a preserved, signed official Case with the course Java protocol."""
+
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+sys.path.insert(0, "/lesson")
+from evaluate import check_trace
+from java_session import JavaSession
+from kuma import create_run, to_json
+from kuma.otlp import OtlpTraceReceiver
+
+
+def main():
+    results = Path("/results")
+    saved_case = results / "original-case.json"
+    if hashlib.sha256(saved_case.read_bytes()).hexdigest() != "903c59402a7be386a75e8f641a472e7830a4ce877df04d1293102e05dc994db2":
+        raise ValueError("Expected the original signed Case 04 artifact")
+    previous = json.loads(saved_case.read_text(encoding="utf-8"))["case"]
+    if previous["case_id"] != "case_eb8e27cdb3d146ff9fffa5cd88589ac0" or len(previous["steps"]) != 10:
+        raise ValueError("Expected the original ten Inputs")
+    with OtlpTraceReceiver() as receiver:
+        run = create_run(
+            repo_path="/workspace", storage_path=results, case_path=saved_case,
+            max_steps=len(previous["steps"]), judge=True, track_files=True,
+            upload_diff=False, save_local=True, trace_evidence=receiver.capture,
+            timeout=60, operation_wait_timeout=1800, max_retries=2,
+        )
+        try:
+            if run.run_id == "run_3f1a44c95ba44272a8fcc746cb9b357b":
+                raise RuntimeError("Run identity collision")
+            run.save_case(run.run_id + "-case.json")
+            if (results / (run.run_id + "-case.json")).read_bytes() != saved_case.read_bytes():
+                raise RuntimeError("Case artifact changed")
+            with JavaSession() as agent:
+                while (case_input := run.get_input(full=True)) is not None:
+                    with receiver.step() as settings:
+                        output = agent.ask(case_input.payload, settings)
+                    run.submit(output)
+                    check_trace(run.history[-1])
+            report = to_json(run.report)
+            (results / (run.run_id + ".json")).write_text(
+                json.dumps(report, indent=2), encoding="utf-8")
+            print("Original Case:", previous["case_id"])
+            print("New Run:", run.run_id)
+            print("Report:", run.run_id + ".json")
+            print("Run state:", run.state)
+            print("Status:", report["status"])
+            print("Issues:", len(report["issues"]))
+            print("Evidence gaps:", len(report["evidence_gaps"]))
+            print("Runtime warnings:", run.runtime_warnings)
+        finally:
+            if run.state in {"ready", "input_delivered"}:
+                run.cancel()
+
+
+if __name__ == "__main__":
+    main()

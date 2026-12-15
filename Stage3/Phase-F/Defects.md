@@ -20,6 +20,8 @@ In original [04](cases/Case-04.json) and [07](cases/Case-07.json), a failed seco
 
 `clarification-red` failed five methods. `clarification-green` passed 39/39 after `6e57448` changes. [Protocol tests][protocol] cover 503, timeout, malformed output, unchanged duration, conflict, retry and confirmation. The GUI, CLI and service tests check the retained data, manual recovery and persisted readback. [Original-derived replays](Case-Retests.json) now block steps 3–4 after the failed update. A refusal does not retrieve the missing answer. A valid partial reply can still require further user review.
 
+**15 Dec 2026 follow-up.** The [supplemental Case 04 attempt](../Phase-F-Supplement/Case04/README.md) saved the updated brief. It encountered HTTP 503 in planning, after clarification succeeded. The PF02 failure path remains covered by controlled tests. The incomplete attempt has no Judge verdict.
+
 ### PF03 · A superseded proposal survived a failed replacement
 
 A second `propose gear needs` or `generate plan` could fail with 503 and leave an earlier proposal ready for a bare confirmation. The [adapter][adapter] cleared the earlier draft only after success. It now clears the superseded proposal and dependent preview before attempting the replacement. `failedReplacementRequestsLeaveNoEarlierPlanOrNeedsAvailableForAccidentalApproval` in [the protocol suite][protocol] failed in `telemetry-red`. `telemetry-approval` passed 44/44 with the `4f688d8` change. The later approval is refused and the previously saved history survives. A fresh attempt is needed for a new proposal.

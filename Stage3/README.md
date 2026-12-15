@@ -14,6 +14,8 @@ PhotoPilot's English evaluation workflow covers requirements, gear needs, matchi
 
 **Historical evidence is ready to inspect.** Nine original runs have both files and an explicit ready line. [Case 04](Phase-F/cases/Case-04.json) has a recovered original report without that line. No student assessment is inferred from the Judge or engineering labels. The academic report follows independent review.
 
+**15 Dec 2026 · [Case 04 supplemental attempt](Phase-F-Supplement/Case04/README.md) is incomplete.** The released application processed the same ten signed Inputs. Gemini returned HTTP 503 during planning. KUMA separately rejected the Judge request for insufficient quota. No new verdict or `report_ready` was obtained. [Inspect the responses](Phase-F-Supplement/Case04/Attempt.json) or [check the public record offline](Phase-F-Supplement/Case04/verify_attempt.py).
+
 ## Requirements
 
 - Use Git, a full **JDK 21** with `JAVA_HOME` set and `java` on `PATH`, and Python 3.10+ for the local check scripts. Use `python3` in place of `python` where needed. The checked-in Maven wrapper downloads pinned Maven 3.9.9 and resolves JavaFX 21.0.6, JUnit 5 and other dependencies. A separate JavaFX SDK is unnecessary.
