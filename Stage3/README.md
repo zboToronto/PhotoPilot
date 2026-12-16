@@ -1,5 +1,7 @@
 # Stage 3 · Testing and validating PhotoPilot
 
+**[Testing and Validation Report (PDF, 20 pages)](stage3-report.pdf)** · Local setup and Codex collaboration (pp. 2–5) · Deterministic tests (pp. 6–8) · KUMA evaluation and ten Case reviews (pp. 9–15) · Improvements and retests (pp. 16–20)
+
 [Technical results](Phase-F/README.md) · [Ten original Cases](Phase-F/cases/README.md) · [Design changes](Phase-F/Architecture.md) · [Traceability](Phase-F/Traceability.md) · [Failure and retest records](Phase-F/Defects.md)
 
 PhotoPilot's English evaluation workflow covers requirements, gear needs, matching, plan generation, revision and explicit approval. One Java process serves a Case and maintains its state across Inputs. The next Case starts in a new temporary workspace with a synthetic body and zoom. See the [current agent profile](course-demo/requirement.md) for accepted commands and limitations.
@@ -12,7 +14,7 @@ PhotoPilot's English evaluation workflow covers requirements, gear needs, matchi
 | [Live preflight](#live-preflight) | A local session with real Gemini calls | Internet, authorized model credentials, possible charges |
 | [Official evaluation](#official-evaluation) | One new generated Case and hosted Judge operation | Internet, KUMA permissions and credits, model credentials and possible charges |
 
-**Historical evidence is ready to inspect.** Nine original runs have both files and an explicit ready line. [Case 04](Phase-F/cases/Case-04.json) has a recovered original report without that line. No student assessment is inferred from the Judge or engineering labels. The academic report follows independent review.
+Nine original runs have both files and an explicit `report_ready` line. [Case 04](Phase-F/cases/Case-04.json) has a recovered original Judge report without that line. Pages 12 and 18 of the report explain the recovery and the separate retest.
 
 **15 Dec 2026 · [Case 04 supplemental attempt](Phase-F-Supplement/Case04/README.md) is incomplete.** The released application processed the same ten signed Inputs. Gemini returned HTTP 503 during planning. KUMA separately rejected the Judge request for insufficient quota. No new verdict or `report_ready` was obtained. [Inspect the responses](Phase-F-Supplement/Case04/Attempt.json) or [check the public record offline](Phase-F-Supplement/Case04/verify_attempt.py).
 

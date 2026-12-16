@@ -4,7 +4,9 @@ PhotoPilot is a Java 21 photography planner for the EECS 3311 course project. Th
 
 ## Stage 3 testing and validation
 
-**[Start with the Stage 3 build and verification guide](Stage3/README.md).** It covers the headless Java entry point, deterministic tests, Docker preflight, controlled replays and a separate credit-consuming evaluation workflow. The technical release precedes the student's personal Case reviews and academic report.
+**[Stage 3 Testing and Validation Report (PDF)](Stage3/stage3-report.pdf)** · [Build and verification guide](Stage3/README.md)
+
+The report covers local setup, Codex collaboration, deterministic tests, all ten KUMA Case reviews and retest results. The individual reviews are on pages 11–15.
 
 | Inspect | Where to start |
 | --- | --- |

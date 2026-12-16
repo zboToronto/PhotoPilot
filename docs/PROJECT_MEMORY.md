@@ -1,5 +1,9 @@
 # PhotoPilot project memory
 
+## Stage 3 report (2026-12-15)
+
+The [final report](../Stage3/stage3-report.pdf) includes the ten individual reviews on pages 11–15. Its 22 internal links resolve, and all 111 GitHub links point to the repository or to files and directories in its history. Offline checks with `verify_cases.py`, `verify_ledger.py` and `verify_attempt.py` confirmed the ten original records, 98 Inputs, 569 build inputs and the incomplete supplemental attempt. The original Case 04 ready line remains unavailable.
+
 The updated Stage 2 report includes the November 24 standalone CLI audit and execution screenshots. The 45-page PDF was exported from the submitted Word copy. All 18 UML links target the published diagrams, and the Word body and embedded figures match the supplied original. [Report and submission index](../Stage2/submission/README.md)
 
 ## Stage 3 supplemental Case 04 attempt (2026-12-15)
